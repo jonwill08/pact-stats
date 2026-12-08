@@ -4896,5 +4896,158 @@
     ]
    }
   ]
+ },
+ {
+  "id": 333,
+  "full": true,
+  "date": "Dec 7",
+  "sides": [
+   {
+    "team": "Team Vee (LILVEEJR)",
+    "name": "",
+    "crew": "",
+    "pts": 50,
+    "players": [
+     {
+      "p": "CashoutAC",
+      "g": "A-",
+      "pts": 12,
+      "reb": 1,
+      "ast": 11,
+      "stl": 2,
+      "blk": 0,
+      "to": 3,
+      "fg": "5/12",
+      "tp": "2/5",
+      "ft": "0/0"
+     },
+     {
+      "p": "IvFlight",
+      "g": "B+",
+      "pts": 9,
+      "reb": 2,
+      "ast": 4,
+      "stl": 0,
+      "blk": 0,
+      "to": 2,
+      "fg": "4/7",
+      "tp": "1/4",
+      "ft": "0/0"
+     },
+     {
+      "p": "LILVEEJR",
+      "g": "B+",
+      "pts": 7,
+      "reb": 1,
+      "ast": 2,
+      "stl": 3,
+      "blk": 2,
+      "to": 0,
+      "fg": "3/8",
+      "tp": "1/2",
+      "ft": "0/0"
+     },
+     {
+      "p": "Sam_iwnl1",
+      "g": "C+",
+      "pts": 2,
+      "reb": 8,
+      "ast": 2,
+      "stl": 4,
+      "blk": 4,
+      "to": 1,
+      "fg": "1/9",
+      "tp": "0/8",
+      "ft": "0/0"
+     },
+     {
+      "p": "StayPaidTwan",
+      "g": "A-",
+      "pts": 20,
+      "reb": 11,
+      "ast": 1,
+      "stl": 0,
+      "blk": 1,
+      "to": 2,
+      "fg": "10/15",
+      "tp": "0/1",
+      "ft": "0/0"
+     }
+    ]
+   },
+   {
+    "team": "Team Cut (cutcarter)",
+    "name": "",
+    "crew": "",
+    "pts": 62,
+    "players": [
+     {
+      "p": "cutcarter",
+      "g": "D+",
+      "pts": 2,
+      "reb": 1,
+      "ast": 6,
+      "stl": 2,
+      "blk": 0,
+      "to": 1,
+      "fg": "0/7",
+      "tp": "0/3",
+      "ft": "2/4"
+     },
+     {
+      "p": "EXGKILLA",
+      "g": "A-",
+      "pts": 31,
+      "reb": 0,
+      "ast": 3,
+      "stl": 3,
+      "blk": 0,
+      "to": 3,
+      "fg": "13/17",
+      "tp": "4/6",
+      "ft": "1/2"
+     },
+     {
+      "p": "bruisercarter",
+      "g": "B+",
+      "pts": 16,
+      "reb": 0,
+      "ast": 1,
+      "stl": 3,
+      "blk": 0,
+      "to": 0,
+      "fg": "6/11",
+      "tp": "4/7",
+      "ft": "0/0"
+     },
+     {
+      "p": "Mohskee420",
+      "g": "C",
+      "pts": 6,
+      "reb": 12,
+      "ast": 3,
+      "stl": 0,
+      "blk": 2,
+      "to": 3,
+      "fg": "2/10",
+      "tp": "0/3",
+      "ft": "2/2"
+     },
+     {
+      "p": "jolo117",
+      "g": "B",
+      "pts": 7,
+      "reb": 15,
+      "ast": 3,
+      "stl": 0,
+      "blk": 0,
+      "to": 2,
+      "fg": "2/3",
+      "tp": "1/2",
+      "ft": "2/2"
+     }
+    ]
+   }
+  ]
  }
 ]
