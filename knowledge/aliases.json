@@ -1,0 +1,139 @@
+{
+ "aliases": {
+  "Flight": "IvFlight",
+  "Heat": "ToneeSpinabenz",
+  "tone": "ToneeSpinabenz",
+  "Jonny Boy": "omgimsobricked",
+  "Cam": "BLACKMIGO141",
+  "Joker": "IICertifiedII",
+  "Will": "IICertifiedII",
+  "AC": "CashoutAC",
+  "Dre": "DreLimitz-",
+  "Sam": "Sam_iwnl1",
+  "Nard": "vNard0_",
+  "Mace": "SonSonder",
+  "Tre": "szning",
+  "Uno": "The1Uno_",
+  "Casper": "B Evans 4",
+  "jonesdotcome": "King Jonestown",
+  "Squidz": "SQUIDZONFIRE",
+  "Bru": "bruisercarter",
+  "Moh": "Mohskee420",
+  "LAAM 1-5": "Mohskee420",
+  "Leek": "X-iEatBots-X",
+  "Vee": "LILVEEJR",
+  "Sym": "Symmph",
+  "Melly": "MellyDinero",
+  "Jolo": "jolo117",
+  "Ziggy": "ZiggyAlk",
+  "slummy20": "Slummyy20",
+  "Ahmad": "ahmadbratton",
+  "EJ": "wristfroze5379",
+  "Cut": "cutcarter",
+  "Eman": "EmanDaGawd2140",
+  "Mr. 2ndHalf": "EmanDaGawd2140",
+  "Kiese": "TakieseDRoberts",
+  "Snacks": "HimSnacksTTV",
+  "Black": "Black00woTTV",
+  "Steez": "Steezonaut",
+  "Killa": "EXGKILLA",
+  "Mal": "SLIMEMAL80",
+  "rk": "rkwilli35_",
+  "Johnny": "JohnnyNoHands",
+  "Bugz": "ImBugzBunnyy",
+  "Co": "Yvng_co1725",
+  "Yvng": "Yvng_co1725",
+  "Shu": "shuHEEM",
+  "Gucci": "GGucci187",
+  "Raider": "Xx_RAIDER_ICY_xX",
+  "Twan": "StayPaidTwan",
+  "Harry": "IIHARRYII",
+  "Willz": "B_W1llz22",
+  "Evan": "E_vO94"
+ },
+ "draft": {
+  "season": "1",
+  "picks": {
+   "IvFlight": [
+    1,
+    "Team Vee"
+   ],
+   "Symmph": [
+    2,
+    "Team EJ"
+   ],
+   "hunchochan": [
+    3,
+    "Team Jolo"
+   ],
+   "omgimsobricked": [
+    4,
+    "Team Ahmad"
+   ],
+   "vNard0_": [
+    5,
+    "Team Tone"
+   ],
+   "SQUIDZONFIRE": [
+    6,
+    "Team Cut"
+   ],
+   "BLACKMIGO141": [
+    7,
+    "Team Cut"
+   ],
+   "Sam_iwnl1": [
+    8,
+    "Team Tone"
+   ],
+   "szning": [
+    9,
+    "Team Ahmad"
+   ],
+   "SLIMEMAL80": [
+    10,
+    "Team Jolo"
+   ],
+   "IICertifiedII": [
+    11,
+    "Team EJ"
+   ],
+   "DreLimitz-": [
+    13,
+    "Team Vee"
+   ],
+   "bruisercarter": [
+    15,
+    "Team Jolo"
+   ],
+   "ZiggyAlk": [
+    16,
+    "Team Ahmad"
+   ],
+   "Slummyy20": [
+    17,
+    "Team Tone"
+   ],
+   "Mohskee420": [
+    18,
+    "Team Cut"
+   ],
+   "SonSonder": [
+    19,
+    "Team Cut"
+   ],
+   "CashoutAC": [
+    20,
+    "Team Tone"
+   ],
+   "Yvng_co1725": [
+    21,
+    "Team Ahmad"
+   ],
+   "B Evans 4": [
+    23,
+    "Team EJ"
+   ]
+  }
+ }
+}

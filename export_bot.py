@@ -26,9 +26,18 @@ def qm(d):
     t = {s['team'] for x in g for s in x['sides']}
     return max(1, math.ceil((2*len(g)/len(t))/2 - 1e-9)) if t else 1
 QM = {k: qm(v) for k, v in S.items()}
-old = json.load(open(sys.argv[2])) if len(sys.argv) > 2 else {}
+import re
+def strip(x):
+    if isinstance(x, str): return re.sub(r'<[^>]+>', ' ', x).replace('&amp;', '&').strip()
+    if isinstance(x, list): return [strip(v) for v in x]
+    if isinstance(x, dict): return {k: strip(v) for k, v in x.items()}
+    return x
+EXTRA = {k: strip(C.get(k)) for k in ['CONTRACTS3', 'TX', 'CRULES', 'RV', 'PV3', 'MD', 'CAREER'] if isinstance(C.get(k), (list, dict))}
+old = json.load(open('knowledge/aliases.json'))
 out = dict(league='Pact Elite Basketball', current_season='3', game_minutes=20,
            qualify_games={'regular': QM['3'], 'playoffs': 2, 'by_season': QM}, aliases=old.get('aliases', {}), draft=old.get('draft', {}),
-           hidden=HIDDEN, nicknames=C.get('NICK') or {}, seasons=S)
+           hidden=HIDDEN, nicknames=C.get('NICK') or {}, seasons=S,
+           contracts=EXTRA.get('CONTRACTS3', []), transactions=EXTRA.get('TX', []), contract_rules=EXTRA.get('CRULES', []),
+           season2_reviews=EXTRA.get('RV', []), season3_previews=EXTRA.get('PV3', []), media_day=EXTRA.get('MD', []), career_events=EXTRA.get('CAREER', {}))
 json.dump(out, open(sys.argv[1], 'w'))
 print('wrote', sys.argv[1], {k: len(v['players']) for k, v in S.items()})

@@ -34,6 +34,7 @@ jobs:
           mkdir -p _site
           cp season-averages.html _site/index.html
           cp league.json _site/league.json
+          cp knowledge/league_notes.md _site/league_notes.md
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }
