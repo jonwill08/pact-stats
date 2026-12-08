@@ -946,10 +946,41 @@ function renderCard(name,scope){
  ${po?(()=>{const pq=po.gp>=2,pgs=avgGS(name,true),pr=pq?1+POQ.filter(x=>avgGS(x.player,true)>pgs).length:null;
   return `<div class="cs"><div class="ct"><span>Playoffs</span>${pq?`<span class="pill">Ranked (2+ games)</span>`:`<span class="pill dim">${po.gp} game — no playoff ranks</span>`}<span class="pill dim">${po.gp} game${po.gp>1?"s":""}</span></div>
   <div class="hero"><div><span class="cl">Game Score</span><span class="big">${pgs===null?"–":pgs.toFixed(1)}</span>${po.gsp!=null?`<span class="cr">${po.gsp} GmSc+${pr?` · #${pr} of ${POQ.length}`:""}</span>`:pr?`<span class="cr">#${pr} of ${POQ.length}</span>`:""}</div><div><span class="cl">PIE</span><span class="big">${po.pie==null?"–":po.pie.toFixed(1)+"%"}</span>${pq&&po.pie!=null?`<span class="cr">#${1+POQ.filter(x=>(x.pie||0)>po.pie).length} of ${POQ.length}</span>`:""}</div><div><span class="cl">Avg grade</span><span class="big">${po.grd}</span></div></div>${statGrid(po,pq,POQ)}</div>`})():""}
+ ${simHTML(name,scope)}
  ${r?defHTML(r,q):""}
  ${byPosHTML(name)}
  ${scope==="all"?"":onOffHTML(name)}
  <div class="cs"><div class="ct"><span>Ranked performances</span><span class="pill dim">${SCN[scope]}</span></div>${hr.length?`<ul class="hl">${hr.join("")}</ul>`:`<p class="cm">No Hall of Fame, Hall of Stinkers or Generationally Ass games.</p>`}</div>`;
+}
+/* ---- Plays like: nearest player-seasons by style (z-scores within each season) ---- */
+const SIMW={pts:1,reb:1,ast:1,stl:.7,blk:.7,to:.5,fga:1,tpr:1,ftr:.4,fg:.6,tp:.4,posPG:.6,posSG:.6,posSF:.6,posPF:.6,posC:.6},SIMSIG=.9;
+let SIMPOOL=null;
+function simPool(){
+ if(SIMPOOL)return SIMPOOL;const rows=[],P=["PG","SG","SF","PF","C"];
+ SEASONS.forEach(sk=>{const d=ALLDATA[sk],q=QMf(d),pos={};
+  P.forEach((k,i)=>(d.by_pos&&d.by_pos[k]||[]).forEach(p=>{(pos[p.player]=pos[p.player]||[0,0,0,0,0])[i]=p.gp}));
+  const R=[];d.players.forEach(p=>{if(p.gp<q)return;const sp=s=>s.split("/").map(Number);const[fm,fa]=sp(p.fgma),[tm,ta]=sp(p.tpma),[,fta]=sp(p.ftma);
+   const ps=pos[p.player]||[0,0,0,0,0],tot=ps.reduce((a,b)=>a+b,0)||1;
+   const v={pts:p.pts,reb:p.reb,ast:p.ast,stl:p.stl,blk:p.blk,to:p.to,fga:fa/p.gp,tpr:fa?ta/fa:0,ftr:fa?fta/fa:0,fg:fa?fm/fa:0,tp:ta?tm/ta:0};
+   P.forEach((k,i)=>v["pos"+k]=ps[i]/tot);R.push({n:p.player,s:sk,team:p.team,p,v,ps})});
+  Object.keys(SIMW).forEach(k=>{const vals=R.map(r=>r.v[k]),m=vals.reduce((a,b)=>a+b,0)/(vals.length||1),sd=Math.sqrt(vals.reduce((a,b)=>a+(b-m)**2,0)/(vals.length||1))||1;R.forEach(r=>{(r.z=r.z||{})[k]=(r.v[k]-m)/sd})});
+  rows.push(...R)});
+ return SIMPOOL=rows;
+}
+function simHTML(name,scope){
+ const pool=simPool(),order=scope&&scope!=="all"?[scope]:[...SEASONS].reverse();
+ const me=order.map(sk=>pool.find(r=>r.n===name&&r.s===sk)).find(Boolean);
+ const head=`<div class="ct"><span>Plays like</span><span class="pill dim">Style match · all seasons</span></div>`;
+ if(!me){const sk=scope&&scope!=="all"?scope:CUR,d=ALLDATA[sk],p=d.players.find(x=>x.player===name);
+  return p?`<div class="cs">${head}<p class="cm">Needs ${QMf(d)}+ games in ${SNAME[sk]||sk} to get a style match (has ${p.gp}).</p></div>`:"";}
+ const SW=Object.values(SIMW).reduce((a,b)=>a+b,0);
+ const near=pool.filter(o=>o.n!==name).map(o=>{const d=Math.sqrt(Object.keys(SIMW).reduce((a,k)=>a+SIMW[k]*(me.z[k]-o.z[k])**2,0)/SW);
+  const diff=Object.keys(SIMW).filter(k=>!k.startsWith("pos")).map(k=>[k,Math.abs(me.z[k]-o.z[k])]).sort((a,b)=>a[1]-b[1]);return{o,pct:Math.round(100*Math.exp(-d*d/(2*SIMSIG*SIMSIG))),diff}}).sort((a,b)=>b.pct-a.pct).filter((x,i,arr)=>arr.findIndex(y=>y.o.n===x.o.n)===i).slice(0,5);
+ const LBL={pts:"scoring",reb:"rebounding",ast:"playmaking",stl:"steals",blk:"rim protection",to:"ball security",fga:"shot volume",tpr:"three-point diet",ftr:"getting to the line",fg:"finishing",tp:"three-point shooting"};
+ const P=["PG","SG","SF","PF","C"],mainPos=x=>P[x.ps.indexOf(Math.max(...x.ps))];
+ return `<div class="cs">${head}<div class="mini"><table class="pstab"><thead><tr><th>Player</th><th>Season</th><th>Pos</th><th>PTS</th><th>REB</th><th>AST</th><th>Match</th></tr></thead><tbody>${
+  near.map(({o,pct,diff})=>`<tr><td><button class="pl" data-player="${o.n}">${o.n}</button><div class="cm" style="margin:2px 0 0;text-align:left">Same ${diff.slice(0,2).map(x=>LBL[x[0]]).join(" and ")}</div></td><td>S${o.s.slice(1)}</td><td>${mainPos(o)}</td><td>${o.p.pts.toFixed(1)}</td><td>${o.p.reb.toFixed(1)}</td><td>${o.p.ast.toFixed(1)}</td><td><b>${pct}%</b></td></tr>`).join("")
+ }</tbody></table></div><p class="cm">Compared with every qualified player-season across all seasons, using his ${SNAME[me.s]||me.s} profile: per-game scoring, rebounding, playmaking, steals, blocks, turnovers, shot volume, three-point and free-throw rates, shooting and positions played. Each stat is measured against that season's league, so different seasons compare fairly.</p></div>`;
 }
 function defHTML(r,q){
  const sg=v=>v==null?"–":(v>0?"+":"")+v.toFixed(1);
