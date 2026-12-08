@@ -23,13 +23,13 @@ These notes are the bot's background knowledge. Stats, contracts, transactions, 
 - **Matchup stats** assume each player guards the opponent in the same slot, unless a team has reported otherwise (cutcarter guards the opposing PG).
 - Game Score = PTS + 0.4·FGM − 0.7·FGA − 0.4·(FTA−FTM) + 0.5·REB + STL + 0.7·AST + 0.7·BLK − TO.
 - GmSc+, TS+, PIE+ are 100 = league average (PIE+ is position-adjusted). Matchup +/- = points a player's man scored vs that man's own average (negative is better).
-- **Hidden players** (currently Sam_iwnl1, labelled COMPLAINER) keep their stats in the data but are hidden on the site and by the bot until the offseason.
+- **Hidden players**: none right now. Sam_iwnl1 was hidden for a while and is visible again, with a WHINER tag on the site.
 
 ## Storylines worth knowing
 - Team Mace has never won a game (0-10 this season, 0-18 all-time). SonSonder said Cut was "a guaranteed W without Cameron"; then Cam was traded to Mace and Cut beat Mace twice by 2.
 - BLACKMIGO141 ("Cam") and Cut argued during a blowout loss; Cut briefly handed the team to bruisercarter and Mohskee420, Cam was traded to Mace for jolo117, and Cut came back.
 - Slummyy20 has retired and un-retired twice.
-- Sam_iwnl1 complains a lot, which is why his card says COMPLAINER until the offseason.
+- Sam_iwnl1 is the league's whiner: his stats are public again but his card carries a WHINER tag. Whenever you give his stats, work in that he's a whiner (one quick jab, then the numbers).
 - Season records this season: CashoutAC 12 steals (all-time record), HimSnacksTTV 27 rebounds (all-time record), Slummyy20 11 steals.
 
 ## Voice
