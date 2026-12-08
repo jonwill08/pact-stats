@@ -5355,5 +5355,159 @@
     ]
    }
   ]
+ },
+ {
+  "id": 336,
+  "full": true,
+  "date": "Dec 7",
+  "sides": [
+   {
+    "team": "Team Ahmad (ahmadbratton)",
+    "name": "",
+    "crew": "",
+    "pts": 70,
+    "players": [
+     {
+      "p": "ahmadbratton",
+      "g": "B+",
+      "pts": 5,
+      "reb": 1,
+      "ast": 12,
+      "stl": 1,
+      "blk": 0,
+      "to": 6,
+      "fg": "2/3",
+      "tp": "0/1",
+      "ft": "1/1"
+     },
+     {
+      "p": "Yvng_co1725",
+      "g": "A-",
+      "pts": 19,
+      "reb": 0,
+      "ast": 2,
+      "stl": 1,
+      "blk": 0,
+      "to": 0,
+      "fg": "8/11",
+      "tp": "1/4",
+      "ft": "2/4"
+     },
+     {
+      "p": "ZiggyAlk",
+      "g": "B+",
+      "pts": 19,
+      "reb": 2,
+      "ast": 2,
+      "stl": 0,
+      "blk": 0,
+      "to": 4,
+      "fg": "7/7",
+      "tp": "5/5",
+      "ft": "0/0"
+     },
+     {
+      "p": "omgimsobricked",
+      "g": "A+",
+      "pts": 21,
+      "reb": 10,
+      "ast": 3,
+      "stl": 3,
+      "blk": 3,
+      "to": 0,
+      "fg": "10/13",
+      "tp": "0/1",
+      "ft": "1/2"
+     },
+     {
+      "p": "shuHEEM",
+      "g": "A-",
+      "pts": 6,
+      "reb": 16,
+      "ast": 5,
+      "stl": 0,
+      "blk": 2,
+      "to": 2,
+      "fg": "2/5",
+      "tp": "2/5",
+      "ft": "0/0"
+     }
+    ]
+   },
+   {
+    "team": "Team Tone (ToneeSpinabenz)",
+    "name": "",
+    "crew": "",
+    "pts": 36,
+    "players": [
+     {
+      "p": "ToneeSpinabenz",
+      "g": "F",
+      "pts": 0,
+      "reb": 0,
+      "ast": 0,
+      "stl": 0,
+      "blk": 0,
+      "to": 0,
+      "fg": "0/0",
+      "tp": "0/0",
+      "ft": "0/0",
+      "note": "Graded out"
+     },
+     {
+      "p": "RefundedKewchie",
+      "g": "B",
+      "pts": 6,
+      "reb": 0,
+      "ast": 4,
+      "stl": 1,
+      "blk": 0,
+      "to": 0,
+      "fg": "2/6",
+      "tp": "0/4",
+      "ft": "2/2"
+     },
+     {
+      "p": "ImBugzBunnyy",
+      "g": "B-",
+      "pts": 17,
+      "reb": 0,
+      "ast": 2,
+      "stl": 7,
+      "blk": 0,
+      "to": 0,
+      "fg": "6/19",
+      "tp": "3/10",
+      "ft": "2/2"
+     },
+     {
+      "p": "vNard0_",
+      "g": "B-",
+      "pts": 5,
+      "reb": 1,
+      "ast": 1,
+      "stl": 2,
+      "blk": 0,
+      "to": 1,
+      "fg": "2/7",
+      "tp": "1/5",
+      "ft": "0/0"
+     },
+     {
+      "p": "TallGuardx",
+      "g": "B-",
+      "pts": 6,
+      "reb": 12,
+      "ast": 5,
+      "stl": 0,
+      "blk": 2,
+      "to": 3,
+      "fg": "3/3",
+      "tp": "0/0",
+      "ft": "0/0"
+     }
+    ]
+   }
+  ]
  }
 ]
