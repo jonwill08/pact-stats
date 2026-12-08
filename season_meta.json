@@ -1,0 +1,180 @@
+{
+ "s1": {
+  "playoff_ids": [
+   24,
+   23,
+   25,
+   26,
+   19,
+   27,
+   28,
+   29,
+   30,
+   31
+  ],
+  "playoff_labels": {
+   "24": "Round 1 G1",
+   "23": "Round 1 G2",
+   "25": "Round 1 G1",
+   "26": "Round 1 G2",
+   "19": "Round 1 G3",
+   "27": "Semifinal G1",
+   "28": "Semifinal G2",
+   "29": "Semifinal G3",
+   "30": "Finals G1",
+   "31": "Finals G2"
+  },
+  "series": [
+   {
+    "round": "Round 1 \u00b7 #4 vs #5",
+    "ids": [
+     24,
+     23
+    ],
+    "a": "Team Cut",
+    "b": "Team Ahmad"
+   },
+   {
+    "round": "Round 1 \u00b7 #2 vs #3",
+    "ids": [
+     25,
+     26,
+     19
+    ],
+    "a": "Team Tone",
+    "b": "Team EJ"
+   },
+   {
+    "round": "Semifinal \u00b7 #1 vs #4",
+    "ids": [
+     27,
+     28,
+     29
+    ],
+    "a": "Team Ahmad",
+    "b": "Team Vee"
+   },
+   {
+    "round": "Finals \u00b7 #2 vs #4",
+    "ids": [
+     30,
+     31
+    ],
+    "a": "Team Tone",
+    "b": "Team Ahmad"
+   }
+  ],
+  "crews": {
+   "Team Vee": "Richmond VA",
+   "Team Tone": "Brick Squadddd Ent",
+   "Team EJ": "Hidden Leaf",
+   "Team Ahmad": "Beasley Elite",
+   "Team Cut": "Hidden Leaf"
+  },
+  "matchup_rules": {}
+ },
+ "s2": {
+  "playoff_ids": [
+   238,
+   239,
+   240,
+   241,
+   245,
+   246,
+   242,
+   244,
+   243,
+   247,
+   248
+  ],
+  "playoff_labels": {
+   "238": "Round 1 G1",
+   "239": "Round 1 G2",
+   "240": "Round 1 G1",
+   "241": "Round 1 G2",
+   "245": "Round 2 G1",
+   "246": "Round 2 G2",
+   "242": "Round 2 G1",
+   "244": "Round 2 G2",
+   "243": "Round 2 G3",
+   "247": "Final G1",
+   "248": "Final G2"
+  },
+  "series": [
+   {
+    "round": "Round 1 \u00b7 #4 Cut vs #5 Tre",
+    "ids": [
+     238,
+     239
+    ],
+    "a": "Team Tre",
+    "b": "Team Cut"
+   },
+   {
+    "round": "Round 1 \u00b7 #3 EJ vs #6 Ahmad",
+    "ids": [
+     240,
+     241
+    ],
+    "a": "Team EJ",
+    "b": "Team Ahmad"
+   },
+   {
+    "round": "Round 2 \u00b7 #1 Vee vs #5 Tre",
+    "ids": [
+     245,
+     246
+    ],
+    "a": "Team Tre",
+    "b": "Team Vee"
+   },
+   {
+    "round": "Round 2 \u00b7 #2 Tone vs #3 EJ",
+    "ids": [
+     242,
+     244,
+     243
+    ],
+    "a": "Team Tone",
+    "b": "Team EJ"
+   },
+   {
+    "round": "Final \u00b7 #1 Vee vs #3 EJ",
+    "ids": [
+     247,
+     248
+    ],
+    "a": "Team Vee",
+    "b": "Team EJ"
+   }
+  ],
+  "crews": {
+   "Team Vee": "Richmond VA",
+   "Team Tone": "Brick Squadddd Ent",
+   "Team EJ": "The Hidden Leaf",
+   "Team Ahmad": "Beasley Elite",
+   "Team Tre": "",
+   "Team Cut": "The Hidden Leaf",
+   "Team Mace": "Akatsuki"
+  },
+  "matchup_rules": {}
+ },
+ "s3": {
+  "playoff_ids": [],
+  "playoff_labels": {},
+  "series": [],
+  "crews": {
+   "Team Algorithm": "For The Brand",
+   "Team Vee": "Richmond VA",
+   "Team EJ": "CFWXPOWERHOUSE",
+   "Team Tre": "Southern Executive Clappers",
+   "Team Cut": "The Hidden Leaf",
+   "Team Ahmad": "Beasley Elite",
+   "Team Tone": "Team Crash",
+   "Team Mace": "The Akatsuki"
+  },
+  "matchup_rules": {
+   "cutcarter": 0
+  }
+ }
+}

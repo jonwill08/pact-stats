@@ -1,0 +1,5020 @@
+[
+ {
+  "id": 1,
+  "full": true,
+  "sides": [
+   {
+    "name": "Jay20Gill",
+    "crew": "Beasley Elite",
+    "pts": 56,
+    "players": [
+     {
+      "p": "omgimsobricked",
+      "g": "A-",
+      "pts": 10,
+      "reb": 4,
+      "ast": 7,
+      "stl": 2,
+      "blk": 0,
+      "to": 0,
+      "fg": "4/10",
+      "tp": "0/0",
+      "ft": "2/4"
+     },
+     {
+      "p": "Yvng_co1725",
+      "g": "B+",
+      "pts": 11,
+      "reb": 0,
+      "ast": 2,
+      "stl": 1,
+      "blk": 0,
+      "to": 0,
+      "fg": "5/12",
+      "tp": "1/4",
+      "ft": "0/0"
+     },
+     {
+      "p": "ahmadbratton",
+      "g": "A-",
+      "pts": 7,
+      "reb": 5,
+      "ast": 0,
+      "stl": 0,
+      "blk": 2,
+      "to": 0,
+      "fg": "3/5",
+      "tp": "0/1",
+      "ft": "1/2"
+     },
+     {
+      "p": "shuHEEM",
+      "g": "A-",
+      "pts": 13,
+      "reb": 9,
+      "ast": 2,
+      "stl": 0,
+      "blk": 0,
+      "to": 1,
+      "fg": "5/8",
+      "tp": "3/5",
+      "ft": "0/0"
+     },
+     {
+      "p": "ZiggyAlk",
+      "g": "A-",
+      "pts": 15,
+      "reb": 4,
+      "ast": 3,
+      "stl": 0,
+      "blk": 0,
+      "to": 0,
+      "fg": "6/12",
+      "tp": "2/7",
+      "ft": "1/2"
+     }
+    ],
+    "team": "Team Ahmad"
+   },
+   {
+    "name": "backspace-dev",
+    "crew": "Hidden Leaf",
+    "pts": 50,
+    "players": [
+     {
+      "p": "BLACKMIGO141",
+      "g": "B+",
+      "pts": 15,
+      "reb": 2,
+      "ast": 3,
+      "stl": 0,
+      "blk": 1,
+      "to": 4,
+      "fg": "7/10",
+      "tp": "1/3",
+      "ft": "0/0"
+     },
+     {
+      "p": "Mohskee420",
+      "g": "A-",
+      "pts": 10,
+      "reb": 2,
+      "ast": 2,
+      "stl": 1,
+      "blk": 0,
+      "to": 0,
+      "fg": "4/9",
+      "tp": "0/2",
+      "ft": "2/2"
+     },
+     {
+      "p": "cutcarter",
+      "g": "B+",
+      "pts": 5,
+      "reb": 0,
+      "ast": 3,
+      "stl": 0,
+      "blk": 0,
+      "to": 0,
+      "fg": "2/5",
+      "tp": "0/1",
+      "ft": "1/2"
+     },
+     {
+      "p": "SonSonder",
+      "g": "B+",
+      "pts": 13,
+      "reb": 1,
+      "ast": 1,
+      "stl": 0,
+      "blk": 1,
+      "to": 1,
+      "fg": "6/8",
+      "tp": "0/0",
+      "ft": "1/2"
+     },
+     {
+      "p": "SQUIDZONFIRE",
+      "g": "A-",
+      "pts": 7,
+      "reb": 12,
+      "ast": 2,
+      "stl": 0,
+      "blk": 2,
+      "to": 0,
+      "fg": "3/7",
+      "tp": "1/2",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Cut"
+   }
+  ]
+ },
+ {
+  "id": 2,
+  "full": true,
+  "sides": [
+   {
+    "name": "backspace-dev",
+    "crew": "Hidden Leaf",
+    "pts": 71,
+    "players": [
+     {
+      "p": "BLACKMIGO141",
+      "g": "A-",
+      "pts": 30,
+      "reb": 4,
+      "ast": 5,
+      "stl": 1,
+      "blk": 0,
+      "to": 0,
+      "fg": "11/19",
+      "tp": "7/10",
+      "ft": "1/2"
+     },
+     {
+      "p": "Mohskee420",
+      "g": "B+",
+      "pts": 6,
+      "reb": 4,
+      "ast": 7,
+      "stl": 1,
+      "blk": 1,
+      "to": 0,
+      "fg": "3/11",
+      "tp": "0/1",
+      "ft": "0/0"
+     },
+     {
+      "p": "cutcarter",
+      "g": "B+",
+      "pts": 8,
+      "reb": 3,
+      "ast": 4,
+      "stl": 0,
+      "blk": 0,
+      "to": 1,
+      "fg": "3/5",
+      "tp": "0/1",
+      "ft": "2/4"
+     },
+     {
+      "p": "SonSonder",
+      "g": "B+",
+      "pts": 19,
+      "reb": 3,
+      "ast": 0,
+      "stl": 0,
+      "blk": 0,
+      "to": 0,
+      "fg": "8/15",
+      "tp": "3/4",
+      "ft": "0/2"
+     },
+     {
+      "p": "SQUIDZONFIRE",
+      "g": "A",
+      "pts": 8,
+      "reb": 16,
+      "ast": 5,
+      "stl": 0,
+      "blk": 3,
+      "to": 0,
+      "fg": "3/11",
+      "tp": "1/4",
+      "ft": "1/2"
+     }
+    ],
+    "team": "Team Cut"
+   },
+   {
+    "name": "Jay20Gill",
+    "crew": "Beasley Elite",
+    "pts": 72,
+    "players": [
+     {
+      "p": "omgimsobricked",
+      "g": "A-",
+      "pts": 10,
+      "reb": 4,
+      "ast": 15,
+      "stl": 0,
+      "blk": 0,
+      "to": 3,
+      "fg": "5/7",
+      "tp": "0/0",
+      "ft": "0/0"
+     },
+     {
+      "p": "Yvng_co1725",
+      "g": "B",
+      "pts": 21,
+      "reb": 1,
+      "ast": 2,
+      "stl": 0,
+      "blk": 1,
+      "to": 1,
+      "fg": "10/21",
+      "tp": "0/3",
+      "ft": "1/2"
+     },
+     {
+      "p": "ahmadbratton",
+      "g": "A-",
+      "pts": 10,
+      "reb": 2,
+      "ast": 1,
+      "stl": 0,
+      "blk": 3,
+      "to": 0,
+      "fg": "4/10",
+      "tp": "2/4",
+      "ft": "0/0"
+     },
+     {
+      "p": "shuHEEM",
+      "g": "A-",
+      "pts": 17,
+      "reb": 11,
+      "ast": 2,
+      "stl": 0,
+      "blk": 1,
+      "to": 1,
+      "fg": "7/8",
+      "tp": "3/3",
+      "ft": "0/0"
+     },
+     {
+      "p": "ZiggyAlk",
+      "g": "A",
+      "pts": 14,
+      "reb": 9,
+      "ast": 4,
+      "stl": 0,
+      "blk": 3,
+      "to": 1,
+      "fg": "5/10",
+      "tp": "4/8",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Ahmad"
+   }
+  ]
+ },
+ {
+  "id": 3,
+  "full": true,
+  "sides": [
+   {
+    "name": "AgilePrime7726",
+    "crew": "Crews",
+    "pts": 50,
+    "players": [
+     {
+      "p": "ToneeSpinabenz",
+      "g": "B-",
+      "pts": 12,
+      "reb": 0,
+      "ast": 4,
+      "stl": 1,
+      "blk": 0,
+      "to": 6,
+      "fg": "4/7",
+      "tp": "4/5",
+      "ft": "0/0"
+     },
+     {
+      "p": "CashoutAC",
+      "g": "C-",
+      "pts": 13,
+      "reb": 1,
+      "ast": 2,
+      "stl": 1,
+      "blk": 1,
+      "to": 2,
+      "fg": "5/15",
+      "tp": "2/9",
+      "ft": "1/2"
+     },
+     {
+      "p": "Slummyy20",
+      "g": "B+",
+      "pts": 13,
+      "reb": 1,
+      "ast": 4,
+      "stl": 1,
+      "blk": 0,
+      "to": 0,
+      "fg": "5/9",
+      "tp": "3/5",
+      "ft": "0/0"
+     },
+     {
+      "p": "Sam_iwnl1",
+      "g": "B",
+      "pts": 10,
+      "reb": 1,
+      "ast": 1,
+      "stl": 0,
+      "blk": 0,
+      "to": 0,
+      "fg": "5/11",
+      "tp": "0/3",
+      "ft": "0/0"
+     },
+     {
+      "p": "vNard0_",
+      "g": "A-",
+      "pts": 2,
+      "reb": 12,
+      "ast": 3,
+      "stl": 0,
+      "blk": 5,
+      "to": 1,
+      "fg": "1/4",
+      "tp": "0/2",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Tone"
+   },
+   {
+    "name": "Richmond VA",
+    "crew": "Richmond VA",
+    "pts": 76,
+    "players": [
+     {
+      "p": "LILVEEJR",
+      "g": "A-",
+      "pts": 20,
+      "reb": 1,
+      "ast": 6,
+      "stl": 1,
+      "blk": 0,
+      "to": 0,
+      "fg": "8/17",
+      "tp": "4/8",
+      "ft": "0/0"
+     },
+     {
+      "p": "IvFlight",
+      "g": "A+",
+      "pts": 10,
+      "reb": 15,
+      "ast": 9,
+      "stl": 1,
+      "blk": 2,
+      "to": 2,
+      "fg": "5/8",
+      "tp": "0/1",
+      "ft": "0/0"
+     },
+     {
+      "p": "lilglakerboy3",
+      "g": "A-",
+      "pts": 7,
+      "reb": 0,
+      "ast": 3,
+      "stl": 1,
+      "blk": 0,
+      "to": 0,
+      "fg": "3/6",
+      "tp": "1/2",
+      "ft": "0/0"
+     },
+     {
+      "p": "DreLimitz-",
+      "g": "A",
+      "pts": 25,
+      "reb": 3,
+      "ast": 6,
+      "stl": 5,
+      "blk": 1,
+      "to": 0,
+      "fg": "11/15",
+      "tp": "2/4",
+      "ft": "1/2"
+     },
+     {
+      "p": "X-iEatBots-X",
+      "g": "A-",
+      "pts": 14,
+      "reb": 9,
+      "ast": 2,
+      "stl": 0,
+      "blk": 0,
+      "to": 2,
+      "fg": "7/11",
+      "tp": "0/1",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Vee"
+   }
+  ]
+ },
+ {
+  "id": 4,
+  "full": true,
+  "sides": [
+   {
+    "name": "AgilePrime7726",
+    "crew": "Crews",
+    "pts": 49,
+    "players": [
+     {
+      "p": "ToneeSpinabenz",
+      "g": "B",
+      "pts": 8,
+      "reb": 1,
+      "ast": 7,
+      "stl": 1,
+      "blk": 0,
+      "to": 5,
+      "fg": "2/6",
+      "tp": "2/4",
+      "ft": "2/2"
+     },
+     {
+      "p": "CashoutAC",
+      "g": "A-",
+      "pts": 13,
+      "reb": 3,
+      "ast": 4,
+      "stl": 1,
+      "blk": 0,
+      "to": 0,
+      "fg": "5/15",
+      "tp": "3/13",
+      "ft": "0/0"
+     },
+     {
+      "p": "Slummyy20",
+      "g": "B+",
+      "pts": 11,
+      "reb": 0,
+      "ast": 2,
+      "stl": 0,
+      "blk": 0,
+      "to": 0,
+      "fg": "4/9",
+      "tp": "3/5",
+      "ft": "0/0"
+     },
+     {
+      "p": "Sam_iwnl1",
+      "g": "B-",
+      "pts": 11,
+      "reb": 0,
+      "ast": 1,
+      "stl": 1,
+      "blk": 0,
+      "to": 3,
+      "fg": "4/8",
+      "tp": "2/4",
+      "ft": "1/2"
+     },
+     {
+      "p": "vNard0_",
+      "g": "B-",
+      "pts": 6,
+      "reb": 11,
+      "ast": 1,
+      "stl": 0,
+      "blk": 6,
+      "to": 2,
+      "fg": "2/10",
+      "tp": "2/7",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Tone"
+   },
+   {
+    "name": "Richmond VA",
+    "crew": "Richmond VA",
+    "pts": 93,
+    "players": [
+     {
+      "p": "LILVEEJR",
+      "g": "C+",
+      "pts": 12,
+      "reb": 2,
+      "ast": 3,
+      "stl": 0,
+      "blk": 0,
+      "to": 0,
+      "fg": "4/15",
+      "tp": "4/9",
+      "ft": "0/0"
+     },
+     {
+      "p": "IvFlight",
+      "g": "A+",
+      "pts": 22,
+      "reb": 23,
+      "ast": 10,
+      "stl": 2,
+      "blk": 0,
+      "to": 2,
+      "fg": "10/13",
+      "tp": "2/2",
+      "ft": "0/0"
+     },
+     {
+      "p": "lilglakerboy3",
+      "g": "B+",
+      "pts": 5,
+      "reb": 0,
+      "ast": 5,
+      "stl": 0,
+      "blk": 0,
+      "to": 0,
+      "fg": "2/8",
+      "tp": "1/5",
+      "ft": "0/0"
+     },
+     {
+      "p": "DreLimitz-",
+      "g": "A+",
+      "pts": 35,
+      "reb": 2,
+      "ast": 3,
+      "stl": 8,
+      "blk": 1,
+      "to": 0,
+      "fg": "17/19",
+      "tp": "0/0",
+      "ft": "1/1"
+     },
+     {
+      "p": "X-iEatBots-X",
+      "g": "A",
+      "pts": 19,
+      "reb": 16,
+      "ast": 11,
+      "stl": 0,
+      "blk": 1,
+      "to": 2,
+      "fg": "6/16",
+      "tp": "5/13",
+      "ft": "2/2"
+     }
+    ],
+    "team": "Team Vee"
+   }
+  ]
+ },
+ {
+  "id": 5,
+  "full": true,
+  "sides": [
+   {
+    "name": "Richmond VA",
+    "crew": "Richmond VA",
+    "pts": 64,
+    "players": [
+     {
+      "p": "LILVEEJR",
+      "g": "A-",
+      "pts": 20,
+      "reb": 0,
+      "ast": 2,
+      "stl": 1,
+      "blk": 0,
+      "to": 1,
+      "fg": "7/10",
+      "tp": "6/6",
+      "ft": "0/0"
+     },
+     {
+      "p": "IvFlight",
+      "g": "A+",
+      "pts": 12,
+      "reb": 7,
+      "ast": 12,
+      "stl": 1,
+      "blk": 0,
+      "to": 1,
+      "fg": "5/6",
+      "tp": "0/0",
+      "ft": "2/2"
+     },
+     {
+      "p": "DreLimitz-",
+      "g": "B+",
+      "pts": 10,
+      "reb": 5,
+      "ast": 3,
+      "stl": 2,
+      "blk": 1,
+      "to": 1,
+      "fg": "5/9",
+      "tp": "0/1",
+      "ft": "0/0"
+     },
+     {
+      "p": "GGucci187",
+      "g": "B-",
+      "pts": 9,
+      "reb": 1,
+      "ast": 1,
+      "stl": 2,
+      "blk": 0,
+      "to": 1,
+      "fg": "4/4",
+      "tp": "1/1",
+      "ft": "0/0"
+     },
+     {
+      "p": "X-iEatBots-X",
+      "g": "A-",
+      "pts": 13,
+      "reb": 4,
+      "ast": 1,
+      "stl": 0,
+      "blk": 3,
+      "to": 0,
+      "fg": "5/12",
+      "tp": "3/9",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Vee"
+   },
+   {
+    "name": "Beasley Elite",
+    "crew": "Beasley Elite",
+    "pts": 54,
+    "players": [
+     {
+      "p": "omgimsobricked",
+      "g": "A-",
+      "pts": 8,
+      "reb": 2,
+      "ast": 7,
+      "stl": 2,
+      "blk": 0,
+      "to": 2,
+      "fg": "4/9",
+      "tp": "0/2",
+      "ft": "0/0"
+     },
+     {
+      "p": "Yvng_co1725",
+      "g": "B+",
+      "pts": 14,
+      "reb": 2,
+      "ast": 2,
+      "stl": 0,
+      "blk": 0,
+      "to": 1,
+      "fg": "5/6",
+      "tp": "2/2",
+      "ft": "2/2"
+     },
+     {
+      "p": "ahmadbratton",
+      "g": "B",
+      "pts": 4,
+      "reb": 0,
+      "ast": 1,
+      "stl": 0,
+      "blk": 1,
+      "to": 0,
+      "fg": "2/8",
+      "tp": "0/3",
+      "ft": "0/0"
+     },
+     {
+      "p": "shuHEEM",
+      "g": "B+",
+      "pts": 17,
+      "reb": 5,
+      "ast": 0,
+      "stl": 1,
+      "blk": 1,
+      "to": 2,
+      "fg": "5/9",
+      "tp": "4/8",
+      "ft": "3/3"
+     },
+     {
+      "p": "ZiggyAlk",
+      "g": "B+",
+      "pts": 11,
+      "reb": 7,
+      "ast": 6,
+      "stl": 0,
+      "blk": 0,
+      "to": 1,
+      "fg": "3/9",
+      "tp": "2/6",
+      "ft": "3/4"
+     }
+    ],
+    "team": "Team Ahmad"
+   }
+  ]
+ },
+ {
+  "id": 6,
+  "full": true,
+  "sides": [
+   {
+    "name": "Richmond VA",
+    "crew": "Richmond VA",
+    "pts": 60,
+    "players": [
+     {
+      "p": "LILVEEJR",
+      "g": "A-",
+      "pts": 20,
+      "reb": 0,
+      "ast": 5,
+      "stl": 2,
+      "blk": 0,
+      "to": 1,
+      "fg": "7/15",
+      "tp": "6/13",
+      "ft": "0/0"
+     },
+     {
+      "p": "IvFlight",
+      "g": "A+",
+      "pts": 10,
+      "reb": 12,
+      "ast": 13,
+      "stl": 0,
+      "blk": 0,
+      "to": 2,
+      "fg": "5/8",
+      "tp": "0/0",
+      "ft": "0/0"
+     },
+     {
+      "p": "GGucci187",
+      "g": "B-",
+      "pts": 4,
+      "reb": 2,
+      "ast": 0,
+      "stl": 1,
+      "blk": 0,
+      "to": 1,
+      "fg": "2/6",
+      "tp": "0/1",
+      "ft": "0/0"
+     },
+     {
+      "p": "DreLimitz-",
+      "g": "A-",
+      "pts": 17,
+      "reb": 6,
+      "ast": 1,
+      "stl": 3,
+      "blk": 0,
+      "to": 1,
+      "fg": "7/14",
+      "tp": "3/8",
+      "ft": "0/0"
+     },
+     {
+      "p": "X-iEatBots-X",
+      "g": "B",
+      "pts": 9,
+      "reb": 5,
+      "ast": 0,
+      "stl": 0,
+      "blk": 3,
+      "to": 2,
+      "fg": "3/8",
+      "tp": "3/5",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Vee"
+   },
+   {
+    "name": "Beasley Elite",
+    "crew": "Beasley Elite",
+    "pts": 59,
+    "players": [
+     {
+      "p": "omgimsobricked",
+      "g": "A-",
+      "pts": 14,
+      "reb": 1,
+      "ast": 6,
+      "stl": 2,
+      "blk": 0,
+      "to": 2,
+      "fg": "4/9",
+      "tp": "3/5",
+      "ft": "3/3"
+     },
+     {
+      "p": "Yvng_co1725",
+      "g": "B+",
+      "pts": 11,
+      "reb": 2,
+      "ast": 3,
+      "stl": 2,
+      "blk": 0,
+      "to": 2,
+      "fg": "5/12",
+      "tp": "1/5",
+      "ft": "0/2"
+     },
+     {
+      "p": "ahmadbratton",
+      "g": "B+",
+      "pts": 22,
+      "reb": 1,
+      "ast": 0,
+      "stl": 0,
+      "blk": 2,
+      "to": 2,
+      "fg": "9/12",
+      "tp": "4/6",
+      "ft": "0/0"
+     },
+     {
+      "p": "szning",
+      "g": "A",
+      "pts": 7,
+      "reb": 6,
+      "ast": 6,
+      "stl": 0,
+      "blk": 1,
+      "to": 0,
+      "fg": "3/8",
+      "tp": "1/3",
+      "ft": "0/0"
+     },
+     {
+      "p": "ZiggyAlk",
+      "g": "A-",
+      "pts": 5,
+      "reb": 12,
+      "ast": 4,
+      "stl": 0,
+      "blk": 0,
+      "to": 0,
+      "fg": "2/3",
+      "tp": "1/1",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Ahmad"
+   }
+  ]
+ },
+ {
+  "id": 7,
+  "full": true,
+  "sides": [
+   {
+    "name": "Brick Squadddd Ent",
+    "crew": "Crews",
+    "pts": 85,
+    "players": [
+     {
+      "p": "ToneeSpinabenz",
+      "g": "A-",
+      "pts": 21,
+      "reb": 3,
+      "ast": 12,
+      "stl": 2,
+      "blk": 0,
+      "to": 3,
+      "fg": "8/15",
+      "tp": "5/8",
+      "ft": "0/0"
+     },
+     {
+      "p": "CashoutAC",
+      "g": "A-",
+      "pts": 22,
+      "reb": 0,
+      "ast": 3,
+      "stl": 4,
+      "blk": 0,
+      "to": 1,
+      "fg": "9/13",
+      "tp": "3/6",
+      "ft": "1/1"
+     },
+     {
+      "p": "Backdoor__K3",
+      "g": "A-",
+      "pts": 23,
+      "reb": 5,
+      "ast": 4,
+      "stl": 1,
+      "blk": 0,
+      "to": 0,
+      "fg": "8/18",
+      "tp": "7/15",
+      "ft": "0/0"
+     },
+     {
+      "p": "Sam_iwnl1",
+      "g": "A-",
+      "pts": 10,
+      "reb": 3,
+      "ast": 2,
+      "stl": 2,
+      "blk": 3,
+      "to": 0,
+      "fg": "5/8",
+      "tp": "0/0",
+      "ft": "0/0"
+     },
+     {
+      "p": "Slummyy20",
+      "g": "B+",
+      "pts": 9,
+      "reb": 14,
+      "ast": 1,
+      "stl": 0,
+      "blk": 2,
+      "to": 2,
+      "fg": "2/4",
+      "tp": "1/2",
+      "ft": "4/4"
+     }
+    ],
+    "team": "Team Tone"
+   },
+   {
+    "name": "CFWXPOWERHOUSE",
+    "crew": "Hidden Leaf",
+    "pts": 59,
+    "players": [
+     {
+      "p": "IICertifiedII",
+      "g": "B",
+      "pts": 21,
+      "reb": 0,
+      "ast": 7,
+      "stl": 2,
+      "blk": 0,
+      "to": 3,
+      "fg": "6/14",
+      "tp": "6/13",
+      "ft": "3/4"
+     },
+     {
+      "p": "King Jonestown",
+      "g": "A-",
+      "pts": 14,
+      "reb": 4,
+      "ast": 3,
+      "stl": 1,
+      "blk": 3,
+      "to": 1,
+      "fg": "5/12",
+      "tp": "1/3",
+      "ft": "3/3"
+     },
+     {
+      "p": "wristfroze5379",
+      "g": "B",
+      "pts": 13,
+      "reb": 1,
+      "ast": 1,
+      "stl": 0,
+      "blk": 2,
+      "to": 3,
+      "fg": "5/6",
+      "tp": "0/0",
+      "ft": "3/4"
+     },
+     {
+      "p": "B Evans 4",
+      "g": "C-",
+      "pts": 8,
+      "reb": 3,
+      "ast": 0,
+      "stl": 0,
+      "blk": 0,
+      "to": 3,
+      "fg": "3/10",
+      "tp": "0/4",
+      "ft": "2/2"
+     },
+     {
+      "p": "Symmph",
+      "g": "A-",
+      "pts": 3,
+      "reb": 12,
+      "ast": 2,
+      "stl": 1,
+      "blk": 2,
+      "to": 0,
+      "fg": "1/4",
+      "tp": "1/2",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team EJ"
+   }
+  ]
+ },
+ {
+  "id": 8,
+  "full": true,
+  "sides": [
+   {
+    "name": "ToneeSpinabenz",
+    "crew": "Crews",
+    "pts": 64,
+    "players": [
+     {
+      "p": "ToneeSpinabenz",
+      "g": "B+",
+      "pts": 19,
+      "reb": 0,
+      "ast": 1,
+      "stl": 6,
+      "blk": 0,
+      "to": 2,
+      "fg": "8/19",
+      "tp": "3/11",
+      "ft": "0/0"
+     },
+     {
+      "p": "CashoutAC",
+      "g": "B+",
+      "pts": 7,
+      "reb": 2,
+      "ast": 1,
+      "stl": 0,
+      "blk": 0,
+      "to": 0,
+      "fg": "3/7",
+      "tp": "1/1",
+      "ft": "0/0"
+     },
+     {
+      "p": "Backdoor__K3",
+      "g": "A-",
+      "pts": 13,
+      "reb": 5,
+      "ast": 4,
+      "stl": 0,
+      "blk": 0,
+      "to": 1,
+      "fg": "5/14",
+      "tp": "3/6",
+      "ft": "0/0"
+     },
+     {
+      "p": "Sam_iwnl1",
+      "g": "A",
+      "pts": 10,
+      "reb": 9,
+      "ast": 4,
+      "stl": 1,
+      "blk": 3,
+      "to": 1,
+      "fg": "3/8",
+      "tp": "1/3",
+      "ft": "3/4"
+     },
+     {
+      "p": "Slummyy20",
+      "g": "A-",
+      "pts": 15,
+      "reb": 12,
+      "ast": 4,
+      "stl": 0,
+      "blk": 3,
+      "to": 1,
+      "fg": "5/7",
+      "tp": "3/3",
+      "ft": "2/2"
+     }
+    ],
+    "team": "Team Tone"
+   },
+   {
+    "name": "StayPaidTwan",
+    "crew": "Hidden Leaf",
+    "pts": 57,
+    "players": [
+     {
+      "p": "Symmph",
+      "g": "B-",
+      "pts": 11,
+      "reb": 2,
+      "ast": 4,
+      "stl": 0,
+      "blk": 0,
+      "to": 3,
+      "fg": "4/13",
+      "tp": "2/9",
+      "ft": "1/2"
+     },
+     {
+      "p": "IICertifiedII",
+      "g": "A-",
+      "pts": 18,
+      "reb": 0,
+      "ast": 1,
+      "stl": 3,
+      "blk": 0,
+      "to": 1,
+      "fg": "7/12",
+      "tp": "4/9",
+      "ft": "0/0"
+     },
+     {
+      "p": "King Jonestown",
+      "g": "B+",
+      "pts": 11,
+      "reb": 2,
+      "ast": 2,
+      "stl": 1,
+      "blk": 0,
+      "to": 2,
+      "fg": "5/8",
+      "tp": "1/4",
+      "ft": "0/0"
+     },
+     {
+      "p": "B Evans 4",
+      "g": "A-",
+      "pts": 9,
+      "reb": 5,
+      "ast": 5,
+      "stl": 0,
+      "blk": 4,
+      "to": 1,
+      "fg": "4/10",
+      "tp": "1/4",
+      "ft": "0/0"
+     },
+     {
+      "p": "wristfroze5379",
+      "g": "A",
+      "pts": 8,
+      "reb": 13,
+      "ast": 6,
+      "stl": 1,
+      "blk": 4,
+      "to": 1,
+      "fg": "3/5",
+      "tp": "2/3",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team EJ"
+   }
+  ]
+ },
+ {
+  "id": 9,
+  "full": true,
+  "sides": [
+   {
+    "name": "PURPLE APES",
+    "crew": "Hidden Leaf",
+    "pts": 42,
+    "players": [
+     {
+      "p": "BLACKMIGO141",
+      "g": "B+",
+      "pts": 14,
+      "reb": 1,
+      "ast": 2,
+      "stl": 0,
+      "blk": 1,
+      "to": 1,
+      "fg": "5/10",
+      "tp": "3/5",
+      "ft": "1/2"
+     },
+     {
+      "p": "cutcarter",
+      "g": "B",
+      "pts": 0,
+      "reb": 3,
+      "ast": 5,
+      "stl": 2,
+      "blk": 0,
+      "to": 4,
+      "fg": "0/2",
+      "tp": "0/0",
+      "ft": "0/0"
+     },
+     {
+      "p": "Mohskee420",
+      "g": "A-",
+      "pts": 9,
+      "reb": 4,
+      "ast": 3,
+      "stl": 2,
+      "blk": 3,
+      "to": 0,
+      "fg": "3/6",
+      "tp": "1/2",
+      "ft": "2/2"
+     },
+     {
+      "p": "The1Uno_",
+      "g": "C",
+      "pts": 5,
+      "reb": 5,
+      "ast": 0,
+      "stl": 0,
+      "blk": 1,
+      "to": 6,
+      "fg": "2/7",
+      "tp": "1/1",
+      "ft": "0/0"
+     },
+     {
+      "p": "SonSonder",
+      "g": "B+",
+      "pts": 14,
+      "reb": 8,
+      "ast": 3,
+      "stl": 2,
+      "blk": 1,
+      "to": 4,
+      "fg": "6/12",
+      "tp": "1/3",
+      "ft": "1/2"
+     }
+    ],
+    "team": "Team Cut"
+   },
+   {
+    "name": "Brick Squadddd Ent",
+    "crew": "Crews",
+    "pts": 59,
+    "players": [
+     {
+      "p": "ToneeSpinabenz",
+      "g": "B",
+      "pts": 8,
+      "reb": 1,
+      "ast": 5,
+      "stl": 4,
+      "blk": 0,
+      "to": 3,
+      "fg": "3/9",
+      "tp": "2/5",
+      "ft": "0/2"
+     },
+     {
+      "p": "CashoutAC",
+      "g": "B+",
+      "pts": 23,
+      "reb": 1,
+      "ast": 1,
+      "stl": 2,
+      "blk": 0,
+      "to": 2,
+      "fg": "9/14",
+      "tp": "3/5",
+      "ft": "2/2"
+     },
+     {
+      "p": "Slummyy20",
+      "g": "A-",
+      "pts": 14,
+      "reb": 0,
+      "ast": 3,
+      "stl": 3,
+      "blk": 0,
+      "to": 1,
+      "fg": "5/8",
+      "tp": "4/5",
+      "ft": "0/0"
+     },
+     {
+      "p": "Sam_iwnl1",
+      "g": "A",
+      "pts": 8,
+      "reb": 7,
+      "ast": 5,
+      "stl": 3,
+      "blk": 0,
+      "to": 0,
+      "fg": "4/6",
+      "tp": "0/0",
+      "ft": "0/0"
+     },
+     {
+      "p": "vNard0_",
+      "g": "A+",
+      "pts": 6,
+      "reb": 11,
+      "ast": 8,
+      "stl": 0,
+      "blk": 9,
+      "to": 0,
+      "fg": "2/9",
+      "tp": "2/4",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Tone"
+   }
+  ]
+ },
+ {
+  "id": 10,
+  "full": true,
+  "sides": [
+   {
+    "name": "Brick Squadddd Ent",
+    "crew": "Crews",
+    "pts": 58,
+    "players": [
+     {
+      "p": "ToneeSpinabenz",
+      "g": "A",
+      "pts": 14,
+      "reb": 0,
+      "ast": 6,
+      "stl": 3,
+      "blk": 0,
+      "to": 0,
+      "fg": "6/12",
+      "tp": "2/6",
+      "ft": "0/0"
+     },
+     {
+      "p": "CashoutAC",
+      "g": "B+",
+      "pts": 20,
+      "reb": 1,
+      "ast": 1,
+      "stl": 0,
+      "blk": 0,
+      "to": 1,
+      "fg": "9/16",
+      "tp": "1/6",
+      "ft": "1/1"
+     },
+     {
+      "p": "Slummyy20",
+      "g": "A-",
+      "pts": 3,
+      "reb": 2,
+      "ast": 3,
+      "stl": 1,
+      "blk": 0,
+      "to": 0,
+      "fg": "1/5",
+      "tp": "1/4",
+      "ft": "0/0"
+     },
+     {
+      "p": "Sam_iwnl1",
+      "g": "A",
+      "pts": 5,
+      "reb": 8,
+      "ast": 4,
+      "stl": 1,
+      "blk": 2,
+      "to": 1,
+      "fg": "2/6",
+      "tp": "1/5",
+      "ft": "0/0"
+     },
+     {
+      "p": "vNard0_",
+      "g": "A",
+      "pts": 16,
+      "reb": 11,
+      "ast": 0,
+      "stl": 1,
+      "blk": 3,
+      "to": 1,
+      "fg": "6/9",
+      "tp": "4/5",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Tone"
+   },
+   {
+    "name": "The Hidden Leaf",
+    "crew": "Hidden Leaf",
+    "pts": 43,
+    "players": [
+     {
+      "p": "SonSonder",
+      "g": "C",
+      "pts": 8,
+      "reb": 3,
+      "ast": 7,
+      "stl": 0,
+      "blk": 0,
+      "to": 6,
+      "fg": "4/10",
+      "tp": "0/4",
+      "ft": "0/0"
+     },
+     {
+      "p": "BLACKMIGO141",
+      "g": "B",
+      "pts": 17,
+      "reb": 1,
+      "ast": 1,
+      "stl": 0,
+      "blk": 0,
+      "to": 1,
+      "fg": "6/9",
+      "tp": "5/8",
+      "ft": "0/2"
+     },
+     {
+      "p": "cutcarter",
+      "g": "B",
+      "pts": 8,
+      "reb": 4,
+      "ast": 3,
+      "stl": 1,
+      "blk": 0,
+      "to": 1,
+      "fg": "4/9",
+      "tp": "0/1",
+      "ft": "0/2"
+     },
+     {
+      "p": "Mohskee420",
+      "g": "B+",
+      "pts": 8,
+      "reb": 3,
+      "ast": 0,
+      "stl": 2,
+      "blk": 0,
+      "to": 0,
+      "fg": "4/8",
+      "tp": "0/2",
+      "ft": "0/0"
+     },
+     {
+      "p": "SQUIDZONFIRE",
+      "g": "B",
+      "pts": 2,
+      "reb": 12,
+      "ast": 2,
+      "stl": 0,
+      "blk": 0,
+      "to": 0,
+      "fg": "1/7",
+      "tp": "0/3",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Cut"
+   }
+  ]
+ },
+ {
+  "id": 11,
+  "full": true,
+  "sides": [
+   {
+    "name": "The Hidden Leaf",
+    "crew": "Hidden Leaf",
+    "pts": 71,
+    "players": [
+     {
+      "p": "wristfroze5379",
+      "g": "A",
+      "pts": 11,
+      "reb": 1,
+      "ast": 6,
+      "stl": 4,
+      "blk": 0,
+      "to": 0,
+      "fg": "5/11",
+      "tp": "1/6",
+      "ft": "0/0"
+     },
+     {
+      "p": "Symmph",
+      "g": "B+",
+      "pts": 14,
+      "reb": 0,
+      "ast": 3,
+      "stl": 1,
+      "blk": 0,
+      "to": 3,
+      "fg": "6/10",
+      "tp": "2/5",
+      "ft": "0/0"
+     },
+     {
+      "p": "IICertifiedII",
+      "g": "A",
+      "pts": 30,
+      "reb": 1,
+      "ast": 2,
+      "stl": 1,
+      "blk": 1,
+      "to": 0,
+      "fg": "11/16",
+      "tp": "8/11",
+      "ft": "0/0"
+     },
+     {
+      "p": "MellyDinero",
+      "g": "A",
+      "pts": 16,
+      "reb": 13,
+      "ast": 4,
+      "stl": 0,
+      "blk": 0,
+      "to": 1,
+      "fg": "8/12",
+      "tp": "0/1",
+      "ft": "0/0"
+     },
+     {
+      "p": "B Evans 4",
+      "g": "A-",
+      "pts": 0,
+      "reb": 11,
+      "ast": 4,
+      "stl": 3,
+      "blk": 0,
+      "to": 0,
+      "fg": "0/1",
+      "tp": "0/0",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team EJ"
+   },
+   {
+    "name": "Beasley Elite",
+    "crew": "Beasley Elite",
+    "pts": 45,
+    "players": [
+     {
+      "p": "omgimsobricked",
+      "g": "B-",
+      "pts": 8,
+      "reb": 1,
+      "ast": 7,
+      "stl": 0,
+      "blk": 0,
+      "to": 6,
+      "fg": "3/8",
+      "tp": "2/6",
+      "ft": "0/0"
+     },
+     {
+      "p": "Yvng_co1725",
+      "g": "B+",
+      "pts": 9,
+      "reb": 1,
+      "ast": 2,
+      "stl": 1,
+      "blk": 0,
+      "to": 1,
+      "fg": "4/11",
+      "tp": "1/4",
+      "ft": "0/0"
+     },
+     {
+      "p": "szning",
+      "g": "B+",
+      "pts": 12,
+      "reb": 10,
+      "ast": 1,
+      "stl": 1,
+      "blk": 0,
+      "to": 1,
+      "fg": "5/14",
+      "tp": "1/4",
+      "ft": "1/4"
+     },
+     {
+      "p": "ahmadbratton",
+      "g": "B",
+      "pts": 4,
+      "reb": 1,
+      "ast": 2,
+      "stl": 1,
+      "blk": 1,
+      "to": 1,
+      "fg": "2/5",
+      "tp": "0/2",
+      "ft": "0/0"
+     },
+     {
+      "p": "shuHEEM",
+      "g": "B+",
+      "pts": 12,
+      "reb": 10,
+      "ast": 0,
+      "stl": 0,
+      "blk": 0,
+      "to": 0,
+      "fg": "4/10",
+      "tp": "4/9",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Ahmad"
+   }
+  ]
+ },
+ {
+  "id": 12,
+  "full": true,
+  "sides": [
+   {
+    "name": "NiqueAtNite",
+    "crew": "Hidden Leaf",
+    "pts": 50,
+    "players": [
+     {
+      "p": "wristfroze5379",
+      "g": "B+",
+      "pts": 3,
+      "reb": 2,
+      "ast": 6,
+      "stl": 0,
+      "blk": 0,
+      "to": 1,
+      "fg": "1/8",
+      "tp": "1/7",
+      "ft": "0/0"
+     },
+     {
+      "p": "IICertifiedII",
+      "g": "A-",
+      "pts": 12,
+      "reb": 1,
+      "ast": 2,
+      "stl": 2,
+      "blk": 1,
+      "to": 0,
+      "fg": "5/9",
+      "tp": "1/5",
+      "ft": "1/2"
+     },
+     {
+      "p": "SonSonder",
+      "g": "A-",
+      "pts": 10,
+      "reb": 2,
+      "ast": 4,
+      "stl": 0,
+      "blk": 0,
+      "to": 0,
+      "fg": "4/6",
+      "tp": "2/4",
+      "ft": "0/0"
+     },
+     {
+      "p": "MellyDinero",
+      "g": "B+",
+      "pts": 6,
+      "reb": 5,
+      "ast": 1,
+      "stl": 0,
+      "blk": 1,
+      "to": 0,
+      "fg": "2/7",
+      "tp": "2/5",
+      "ft": "0/0"
+     },
+     {
+      "p": "jolo117",
+      "g": "A-",
+      "pts": 19,
+      "reb": 11,
+      "ast": 2,
+      "stl": 0,
+      "blk": 0,
+      "to": 3,
+      "fg": "9/11",
+      "tp": "1/3",
+      "ft": "0/2"
+     }
+    ],
+    "team": "Team EJ"
+   },
+   {
+    "name": "ImFlock",
+    "crew": "Richmond VA",
+    "pts": 56,
+    "players": [
+     {
+      "p": "LILVEEJR",
+      "g": "A-",
+      "pts": 14,
+      "reb": 0,
+      "ast": 5,
+      "stl": 0,
+      "blk": 0,
+      "to": 0,
+      "fg": "6/11",
+      "tp": "1/2",
+      "ft": "1/1"
+     },
+     {
+      "p": "IvFlight",
+      "g": "A",
+      "pts": 12,
+      "reb": 9,
+      "ast": 8,
+      "stl": 0,
+      "blk": 0,
+      "to": 1,
+      "fg": "6/11",
+      "tp": "0/1",
+      "ft": "0/0"
+     },
+     {
+      "p": "lilglakerboy3",
+      "g": "A-",
+      "pts": 14,
+      "reb": 0,
+      "ast": 3,
+      "stl": 1,
+      "blk": 0,
+      "to": 0,
+      "fg": "6/10",
+      "tp": "2/5",
+      "ft": "0/0"
+     },
+     {
+      "p": "SLIMEMAL80",
+      "g": "B+",
+      "pts": 8,
+      "reb": 9,
+      "ast": 2,
+      "stl": 1,
+      "blk": 1,
+      "to": 1,
+      "fg": "3/7",
+      "tp": "2/3",
+      "ft": "0/0"
+     },
+     {
+      "p": "X-iEatBots-X",
+      "g": "C",
+      "pts": 8,
+      "reb": 6,
+      "ast": 0,
+      "stl": 0,
+      "blk": 0,
+      "to": 0,
+      "fg": "3/9",
+      "tp": "2/6",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Vee"
+   }
+  ]
+ },
+ {
+  "id": 13,
+  "full": true,
+  "sides": [
+   {
+    "name": "Richmond VA",
+    "crew": "Richmond VA",
+    "pts": 56,
+    "players": [
+     {
+      "p": "LILVEEJR",
+      "g": "A-",
+      "pts": 17,
+      "reb": 1,
+      "ast": 3,
+      "stl": 0,
+      "blk": 0,
+      "to": 0,
+      "fg": "7/14",
+      "tp": "3/9",
+      "ft": "0/0"
+     },
+     {
+      "p": "IvFlight",
+      "g": "B+",
+      "pts": 6,
+      "reb": 8,
+      "ast": 9,
+      "stl": 0,
+      "blk": 0,
+      "to": 3,
+      "fg": "2/7",
+      "tp": "0/2",
+      "ft": "2/2"
+     },
+     {
+      "p": "lilglakerboy3",
+      "g": "B-",
+      "pts": 8,
+      "reb": 2,
+      "ast": 2,
+      "stl": 0,
+      "blk": 0,
+      "to": 1,
+      "fg": "3/9",
+      "tp": "1/5",
+      "ft": "1/3"
+     },
+     {
+      "p": "SLIMEMAL80",
+      "g": "B+",
+      "pts": 8,
+      "reb": 8,
+      "ast": 0,
+      "stl": 0,
+      "blk": 5,
+      "to": 1,
+      "fg": "3/7",
+      "tp": "1/1",
+      "ft": "1/2"
+     },
+     {
+      "p": "X-iEatBots-X",
+      "g": "A-",
+      "pts": 17,
+      "reb": 5,
+      "ast": 2,
+      "stl": 1,
+      "blk": 2,
+      "to": 0,
+      "fg": "7/11",
+      "tp": "3/6",
+      "ft": "0/2"
+     }
+    ],
+    "team": "Team Vee"
+   },
+   {
+    "name": "The Hidden Leaf",
+    "crew": "Hidden Leaf",
+    "pts": 64,
+    "players": [
+     {
+      "p": "wristfroze5379",
+      "g": "A",
+      "pts": 13,
+      "reb": 0,
+      "ast": 9,
+      "stl": 0,
+      "blk": 2,
+      "to": 1,
+      "fg": "6/12",
+      "tp": "1/3",
+      "ft": "0/0"
+     },
+     {
+      "p": "IICertifiedII",
+      "g": "B",
+      "pts": 16,
+      "reb": 0,
+      "ast": 2,
+      "stl": 2,
+      "blk": 0,
+      "to": 1,
+      "fg": "4/4",
+      "tp": "4/4",
+      "ft": "4/4"
+     },
+     {
+      "p": "SonSonder",
+      "g": "B+",
+      "pts": 10,
+      "reb": 3,
+      "ast": 1,
+      "stl": 0,
+      "blk": 2,
+      "to": 0,
+      "fg": "5/10",
+      "tp": "0/1",
+      "ft": "0/0"
+     },
+     {
+      "p": "MellyDinero",
+      "g": "A+",
+      "pts": 23,
+      "reb": 10,
+      "ast": 1,
+      "stl": 1,
+      "blk": 1,
+      "to": 0,
+      "fg": "10/12",
+      "tp": "3/5",
+      "ft": "0/0"
+     },
+     {
+      "p": "jolo117",
+      "g": "C+",
+      "pts": 2,
+      "reb": 7,
+      "ast": 6,
+      "stl": 0,
+      "blk": 1,
+      "to": 0,
+      "fg": "1/9",
+      "tp": "0/2",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team EJ"
+   }
+  ]
+ },
+ {
+  "id": 14,
+  "full": true,
+  "sides": [
+   {
+    "name": "Richmond VA",
+    "crew": "Richmond VA",
+    "pts": 50,
+    "players": [
+     {
+      "p": "LILVEEJR",
+      "g": "A-",
+      "pts": 8,
+      "reb": 1,
+      "ast": 6,
+      "stl": 1,
+      "blk": 0,
+      "to": 0,
+      "fg": "3/10",
+      "tp": "1/4",
+      "ft": "1/1"
+     },
+     {
+      "p": "IvFlight",
+      "g": "A-",
+      "pts": 8,
+      "reb": 3,
+      "ast": 5,
+      "stl": 1,
+      "blk": 0,
+      "to": 1,
+      "fg": "4/9",
+      "tp": "0/4",
+      "ft": "0/0"
+     },
+     {
+      "p": "lilglakerboy3",
+      "g": "B-",
+      "pts": 11,
+      "reb": 0,
+      "ast": 2,
+      "stl": 1,
+      "blk": 0,
+      "to": 1,
+      "fg": "4/10",
+      "tp": "2/4",
+      "ft": "1/2"
+     },
+     {
+      "p": "SLIMEMAL80",
+      "g": "A-",
+      "pts": 8,
+      "reb": 13,
+      "ast": 3,
+      "stl": 1,
+      "blk": 0,
+      "to": 1,
+      "fg": "4/6",
+      "tp": "0/0",
+      "ft": "0/0"
+     },
+     {
+      "p": "X-iEatBots-X",
+      "g": "A-",
+      "pts": 15,
+      "reb": 5,
+      "ast": 1,
+      "stl": 0,
+      "blk": 0,
+      "to": 1,
+      "fg": "7/13",
+      "tp": "1/4",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Vee"
+   },
+   {
+    "name": "The Hidden Leaf",
+    "crew": "Hidden Leaf",
+    "pts": 53,
+    "players": [
+     {
+      "p": "wristfroze5379",
+      "g": "A",
+      "pts": 6,
+      "reb": 0,
+      "ast": 10,
+      "stl": 0,
+      "blk": 3,
+      "to": 2,
+      "fg": "3/6",
+      "tp": "0/1",
+      "ft": "0/0"
+     },
+     {
+      "p": "IICertifiedII",
+      "g": "A-",
+      "pts": 18,
+      "reb": 0,
+      "ast": 4,
+      "stl": 1,
+      "blk": 1,
+      "to": 1,
+      "fg": "5/11",
+      "tp": "3/6",
+      "ft": "5/8"
+     },
+     {
+      "p": "SonSonder",
+      "g": "A-",
+      "pts": 6,
+      "reb": 5,
+      "ast": 3,
+      "stl": 1,
+      "blk": 0,
+      "to": 1,
+      "fg": "3/5",
+      "tp": "0/0",
+      "ft": "0/0"
+     },
+     {
+      "p": "MellyDinero",
+      "g": "A-",
+      "pts": 18,
+      "reb": 10,
+      "ast": 0,
+      "stl": 0,
+      "blk": 0,
+      "to": 0,
+      "fg": "8/13",
+      "tp": "2/6",
+      "ft": "0/0"
+     },
+     {
+      "p": "jolo117",
+      "g": "B",
+      "pts": 5,
+      "reb": 6,
+      "ast": 1,
+      "stl": 0,
+      "blk": 1,
+      "to": 1,
+      "fg": "2/3",
+      "tp": "0/1",
+      "ft": "1/2"
+     }
+    ],
+    "team": "Team EJ"
+   }
+  ]
+ },
+ {
+  "id": 15,
+  "full": true,
+  "sides": [
+   {
+    "name": "Richmond VA",
+    "crew": "Richmond VA",
+    "pts": 78,
+    "players": [
+     {
+      "p": "LILVEEJR",
+      "g": "B",
+      "pts": 27,
+      "reb": 0,
+      "ast": 2,
+      "stl": 2,
+      "blk": 0,
+      "to": 1,
+      "fg": "10/18",
+      "tp": "6/13",
+      "ft": "1/1"
+     },
+     {
+      "p": "IvFlight",
+      "g": "A+",
+      "pts": 30,
+      "reb": 5,
+      "ast": 8,
+      "stl": 3,
+      "blk": 1,
+      "to": 0,
+      "fg": "13/16",
+      "tp": "1/1",
+      "ft": "3/3"
+     },
+     {
+      "p": "GGucci187",
+      "g": "B-",
+      "pts": 10,
+      "reb": 2,
+      "ast": 3,
+      "stl": 3,
+      "blk": 0,
+      "to": 0,
+      "fg": "4/10",
+      "tp": "2/4",
+      "ft": "0/0"
+     },
+     {
+      "p": "DreLimitz-",
+      "g": "A-",
+      "pts": 4,
+      "reb": 3,
+      "ast": 2,
+      "stl": 4,
+      "blk": 2,
+      "to": 0,
+      "fg": "2/4",
+      "tp": "0/1",
+      "ft": "0/0"
+     },
+     {
+      "p": "SLIMEMAL80",
+      "g": "A",
+      "pts": 7,
+      "reb": 6,
+      "ast": 4,
+      "stl": 2,
+      "blk": 3,
+      "to": 1,
+      "fg": "3/4",
+      "tp": "0/1",
+      "ft": "1/2"
+     }
+    ],
+    "team": "Team Vee"
+   },
+   {
+    "name": "OWAYYSL",
+    "crew": "Hidden Leaf",
+    "pts": 48,
+    "players": [
+     {
+      "p": "bruisercarter",
+      "g": "C+",
+      "pts": 6,
+      "reb": 1,
+      "ast": 7,
+      "stl": 2,
+      "blk": 0,
+      "to": 5,
+      "fg": "3/6",
+      "tp": "0/2",
+      "ft": "0/0"
+     },
+     {
+      "p": "cutcarter",
+      "g": "B",
+      "pts": 7,
+      "reb": 0,
+      "ast": 4,
+      "stl": 0,
+      "blk": 0,
+      "to": 1,
+      "fg": "3/10",
+      "tp": "0/1",
+      "ft": "1/1"
+     },
+     {
+      "p": "BLACKMIGO141",
+      "g": "B",
+      "pts": 18,
+      "reb": 2,
+      "ast": 1,
+      "stl": 0,
+      "blk": 0,
+      "to": 2,
+      "fg": "7/12",
+      "tp": "3/6",
+      "ft": "1/2"
+     },
+     {
+      "p": "Mohskee420",
+      "g": "C",
+      "pts": 11,
+      "reb": 7,
+      "ast": 1,
+      "stl": 0,
+      "blk": 2,
+      "to": 5,
+      "fg": "4/6",
+      "tp": "0/0",
+      "ft": "3/4"
+     },
+     {
+      "p": "Steezonaut",
+      "g": "B+",
+      "pts": 6,
+      "reb": 10,
+      "ast": 3,
+      "stl": 0,
+      "blk": 0,
+      "to": 2,
+      "fg": "2/4",
+      "tp": "2/3",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Cut"
+   }
+  ]
+ },
+ {
+  "id": 16,
+  "full": true,
+  "sides": [
+   {
+    "name": "OWAYYSL",
+    "crew": "Hidden Leaf",
+    "pts": 44,
+    "players": [
+     {
+      "p": "Steezonaut",
+      "g": "B+",
+      "pts": 9,
+      "reb": 1,
+      "ast": 1,
+      "stl": 4,
+      "blk": 0,
+      "to": 1,
+      "fg": "2/6",
+      "tp": "2/5",
+      "ft": "3/5"
+     },
+     {
+      "p": "BLACKMIGO141",
+      "g": "B-",
+      "pts": 9,
+      "reb": 4,
+      "ast": 0,
+      "stl": 1,
+      "blk": 1,
+      "to": 5,
+      "fg": "3/8",
+      "tp": "1/3",
+      "ft": "2/4"
+     },
+     {
+      "p": "cutcarter",
+      "g": "B+",
+      "pts": 9,
+      "reb": 3,
+      "ast": 6,
+      "stl": 0,
+      "blk": 2,
+      "to": 2,
+      "fg": "2/2",
+      "tp": "2/2",
+      "ft": "3/6"
+     },
+     {
+      "p": "bruisercarter",
+      "g": "B",
+      "pts": 5,
+      "reb": 3,
+      "ast": 3,
+      "stl": 0,
+      "blk": 1,
+      "to": 2,
+      "fg": "2/6",
+      "tp": "1/2",
+      "ft": "0/0"
+     },
+     {
+      "p": "Mohskee420",
+      "g": "A-",
+      "pts": 12,
+      "reb": 12,
+      "ast": 1,
+      "stl": 0,
+      "blk": 4,
+      "to": 2,
+      "fg": "4/10",
+      "tp": "1/3",
+      "ft": "3/4"
+     }
+    ],
+    "team": "Team Cut"
+   },
+   {
+    "name": "Richmond VA",
+    "crew": "Richmond VA",
+    "pts": 42,
+    "players": [
+     {
+      "p": "LILVEEJR",
+      "g": "C",
+      "pts": 2,
+      "reb": 1,
+      "ast": 3,
+      "stl": 1,
+      "blk": 0,
+      "to": 2,
+      "fg": "1/5",
+      "tp": "0/3",
+      "ft": "0/0"
+     },
+     {
+      "p": "IvFlight",
+      "g": "A-",
+      "pts": 15,
+      "reb": 11,
+      "ast": 6,
+      "stl": 1,
+      "blk": 1,
+      "to": 2,
+      "fg": "7/15",
+      "tp": "0/1",
+      "ft": "1/1"
+     },
+     {
+      "p": "GGucci187",
+      "g": "B",
+      "pts": 4,
+      "reb": 3,
+      "ast": 0,
+      "stl": 2,
+      "blk": 0,
+      "to": 0,
+      "fg": "2/8",
+      "tp": "0/2",
+      "ft": "0/0"
+     },
+     {
+      "p": "DreLimitz-",
+      "g": "A-",
+      "pts": 16,
+      "reb": 2,
+      "ast": 0,
+      "stl": 3,
+      "blk": 2,
+      "to": 0,
+      "fg": "7/12",
+      "tp": "2/2",
+      "ft": "0/0"
+     },
+     {
+      "p": "SLIMEMAL80",
+      "g": "B",
+      "pts": 5,
+      "reb": 4,
+      "ast": 0,
+      "stl": 2,
+      "blk": 2,
+      "to": 1,
+      "fg": "2/6",
+      "tp": "0/1",
+      "ft": "1/2"
+     }
+    ],
+    "team": "Team Vee"
+   }
+  ]
+ },
+ {
+  "id": 17,
+  "full": true,
+  "sides": [
+   {
+    "name": "OWAYYSL",
+    "crew": "Hidden Leaf",
+    "pts": 34,
+    "players": [
+     {
+      "p": "Steezonaut",
+      "g": "B+",
+      "pts": 2,
+      "reb": 1,
+      "ast": 3,
+      "stl": 3,
+      "blk": 0,
+      "to": 1,
+      "fg": "1/6",
+      "tp": "0/4",
+      "ft": "0/0"
+     },
+     {
+      "p": "BLACKMIGO141",
+      "g": "C",
+      "pts": 6,
+      "reb": 0,
+      "ast": 0,
+      "stl": 1,
+      "blk": 0,
+      "to": 5,
+      "fg": "2/8",
+      "tp": "1/3",
+      "ft": "1/2"
+     },
+     {
+      "p": "cutcarter",
+      "g": "B",
+      "pts": 5,
+      "reb": 2,
+      "ast": 5,
+      "stl": 1,
+      "blk": 1,
+      "to": 3,
+      "fg": "2/6",
+      "tp": "1/2",
+      "ft": "0/1"
+     },
+     {
+      "p": "bruisercarter",
+      "g": "A-",
+      "pts": 4,
+      "reb": 5,
+      "ast": 3,
+      "stl": 1,
+      "blk": 4,
+      "to": 0,
+      "fg": "2/7",
+      "tp": "0/3",
+      "ft": "0/2"
+     },
+     {
+      "p": "Mohskee420",
+      "g": "A",
+      "pts": 17,
+      "reb": 9,
+      "ast": 0,
+      "stl": 2,
+      "blk": 2,
+      "to": 0,
+      "fg": "6/17",
+      "tp": "5/15",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Cut"
+   },
+   {
+    "name": "Richmond VA",
+    "crew": "Richmond VA",
+    "pts": 49,
+    "players": [
+     {
+      "p": "LILVEEJR",
+      "g": "B",
+      "pts": 9,
+      "reb": 1,
+      "ast": 1,
+      "stl": 1,
+      "blk": 1,
+      "to": 2,
+      "fg": "3/10",
+      "tp": "1/4",
+      "ft": "2/2"
+     },
+     {
+      "p": "IvFlight",
+      "g": "B",
+      "pts": 12,
+      "reb": 12,
+      "ast": 8,
+      "stl": 2,
+      "blk": 2,
+      "to": 4,
+      "fg": "5/11",
+      "tp": "0/2",
+      "ft": "2/3"
+     },
+     {
+      "p": "GGucci187",
+      "g": "B",
+      "pts": 13,
+      "reb": 1,
+      "ast": 0,
+      "stl": 3,
+      "blk": 0,
+      "to": 0,
+      "fg": "6/9",
+      "tp": "1/1",
+      "ft": "0/0"
+     },
+     {
+      "p": "DreLimitz-",
+      "g": "B+",
+      "pts": 13,
+      "reb": 0,
+      "ast": 1,
+      "stl": 1,
+      "blk": 1,
+      "to": 1,
+      "fg": "6/12",
+      "tp": "1/3",
+      "ft": "0/0"
+     },
+     {
+      "p": "SLIMEMAL80",
+      "g": "C-",
+      "pts": 2,
+      "reb": 21,
+      "ast": 1,
+      "stl": 0,
+      "blk": 1,
+      "to": 4,
+      "fg": "1/7",
+      "tp": "0/1",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Vee"
+   }
+  ]
+ },
+ {
+  "id": 18,
+  "full": true,
+  "sides": [
+   {
+    "name": "The Hidden Leaf",
+    "crew": "Hidden Leaf",
+    "pts": 40,
+    "players": [
+     {
+      "p": "cutcarter",
+      "g": "B+",
+      "pts": 14,
+      "reb": 0,
+      "ast": 3,
+      "stl": 1,
+      "blk": 0,
+      "to": 0,
+      "fg": "5/9",
+      "tp": "3/3",
+      "ft": "1/2"
+     },
+     {
+      "p": "BLACKMIGO141",
+      "g": "F",
+      "pts": 0,
+      "reb": 1,
+      "ast": 3,
+      "stl": 1,
+      "blk": 0,
+      "to": 3,
+      "fg": "0/9",
+      "tp": "0/7",
+      "ft": "0/0"
+     },
+     {
+      "p": "bruisercarter",
+      "g": "A-",
+      "pts": 11,
+      "reb": 2,
+      "ast": 2,
+      "stl": 2,
+      "blk": 1,
+      "to": 0,
+      "fg": "5/11",
+      "tp": "1/2",
+      "ft": "0/0"
+     },
+     {
+      "p": "Mohskee420",
+      "g": "B+",
+      "pts": 10,
+      "reb": 4,
+      "ast": 2,
+      "stl": 1,
+      "blk": 0,
+      "to": 1,
+      "fg": "5/12",
+      "tp": "0/1",
+      "ft": "0/0"
+     },
+     {
+      "p": "SQUIDZONFIRE",
+      "g": "B",
+      "pts": 5,
+      "reb": 15,
+      "ast": 2,
+      "stl": 0,
+      "blk": 1,
+      "to": 0,
+      "fg": "2/7",
+      "tp": "0/1",
+      "ft": "1/2"
+     }
+    ],
+    "team": "Team Cut"
+   },
+   {
+    "name": "The Hidden Leaf",
+    "crew": "Hidden Leaf",
+    "pts": 42,
+    "players": [
+     {
+      "p": "wristfroze5379",
+      "g": "A",
+      "pts": 16,
+      "reb": 4,
+      "ast": 6,
+      "stl": 0,
+      "blk": 1,
+      "to": 1,
+      "fg": "8/13",
+      "tp": "0/4",
+      "ft": "0/0"
+     },
+     {
+      "p": "IICertifiedII",
+      "g": "B+",
+      "pts": 18,
+      "reb": 0,
+      "ast": 1,
+      "stl": 0,
+      "blk": 0,
+      "to": 1,
+      "fg": "6/12",
+      "tp": "5/9",
+      "ft": "1/1"
+     },
+     {
+      "p": "jolo117",
+      "g": "A-",
+      "pts": 3,
+      "reb": 2,
+      "ast": 1,
+      "stl": 3,
+      "blk": 2,
+      "to": 0,
+      "fg": "1/3",
+      "tp": "1/3",
+      "ft": "0/0"
+     },
+     {
+      "p": "SonSonder",
+      "g": "B",
+      "pts": 3,
+      "reb": 2,
+      "ast": 3,
+      "stl": 1,
+      "blk": 1,
+      "to": 2,
+      "fg": "1/3",
+      "tp": "1/2",
+      "ft": "0/0"
+     },
+     {
+      "p": "EmanDaGawd2140",
+      "g": "C",
+      "pts": 2,
+      "reb": 11,
+      "ast": 0,
+      "stl": 0,
+      "blk": 6,
+      "to": 5,
+      "fg": "1/3",
+      "tp": "0/1",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team EJ"
+   }
+  ]
+ },
+ {
+  "id": 20,
+  "full": true,
+  "sides": [
+   {
+    "name": "Beasley Elite",
+    "crew": "Beasley Elite",
+    "pts": 53,
+    "players": [
+     {
+      "p": "omgimsobricked",
+      "g": "B+",
+      "pts": 6,
+      "reb": 0,
+      "ast": 9,
+      "stl": 1,
+      "blk": 0,
+      "to": 0,
+      "fg": "2/10",
+      "tp": "2/8",
+      "ft": "0/0"
+     },
+     {
+      "p": "szning",
+      "g": "A-",
+      "pts": 16,
+      "reb": 1,
+      "ast": 1,
+      "stl": 1,
+      "blk": 1,
+      "to": 1,
+      "fg": "8/14",
+      "tp": "0/3",
+      "ft": "0/1"
+     },
+     {
+      "p": "ahmadbratton",
+      "g": "A-",
+      "pts": 10,
+      "reb": 9,
+      "ast": 2,
+      "stl": 0,
+      "blk": 1,
+      "to": 1,
+      "fg": "3/9",
+      "tp": "2/5",
+      "ft": "2/2"
+     },
+     {
+      "p": "shuHEEM",
+      "g": "A-",
+      "pts": 6,
+      "reb": 7,
+      "ast": 1,
+      "stl": 1,
+      "blk": 1,
+      "to": 0,
+      "fg": "2/9",
+      "tp": "0/5",
+      "ft": "2/2"
+     },
+     {
+      "p": "ZiggyAlk",
+      "g": "A-",
+      "pts": 15,
+      "reb": 7,
+      "ast": 5,
+      "stl": 1,
+      "blk": 0,
+      "to": 1,
+      "fg": "5/8",
+      "tp": "5/7",
+      "ft": "0/2"
+     }
+    ],
+    "team": "Team Ahmad"
+   },
+   {
+    "name": "CFWXPOWERHOUSE",
+    "crew": "Hidden Leaf",
+    "pts": 63,
+    "players": [
+     {
+      "p": "IICertifiedII",
+      "g": "A+",
+      "pts": 21,
+      "reb": 2,
+      "ast": 9,
+      "stl": 0,
+      "blk": 0,
+      "to": 0,
+      "fg": "7/12",
+      "tp": "3/6",
+      "ft": "4/4"
+     },
+     {
+      "p": "Symmph",
+      "g": "A-",
+      "pts": 21,
+      "reb": 1,
+      "ast": 5,
+      "stl": 1,
+      "blk": 0,
+      "to": 1,
+      "fg": "8/11",
+      "tp": "5/6",
+      "ft": "0/0"
+     },
+     {
+      "p": "SonSonder",
+      "g": "B",
+      "pts": 12,
+      "reb": 1,
+      "ast": 2,
+      "stl": 2,
+      "blk": 1,
+      "to": 1,
+      "fg": "6/7",
+      "tp": "0/0",
+      "ft": "0/2"
+     },
+     {
+      "p": "wristfroze5379",
+      "g": "B",
+      "pts": 5,
+      "reb": 1,
+      "ast": 1,
+      "stl": 0,
+      "blk": 0,
+      "to": 2,
+      "fg": "2/7",
+      "tp": "1/5",
+      "ft": "0/0"
+     },
+     {
+      "p": "EmanDaGawd2140",
+      "g": "B",
+      "pts": 4,
+      "reb": 16,
+      "ast": 2,
+      "stl": 0,
+      "blk": 0,
+      "to": 1,
+      "fg": "2/4",
+      "tp": "0/1",
+      "ft": "0/2"
+     }
+    ],
+    "team": "Team EJ"
+   }
+  ]
+ },
+ {
+  "id": 21,
+  "full": true,
+  "sides": [
+   {
+    "name": "Brick Squadddd Ent",
+    "crew": "Crews",
+    "pts": 85,
+    "players": [
+     {
+      "p": "ToneeSpinabenz",
+      "g": "A",
+      "pts": 26,
+      "reb": 0,
+      "ast": 5,
+      "stl": 7,
+      "blk": 1,
+      "to": 2,
+      "fg": "10/15",
+      "tp": "6/8",
+      "ft": "0/0"
+     },
+     {
+      "p": "CashoutAC",
+      "g": "A",
+      "pts": 15,
+      "reb": 1,
+      "ast": 8,
+      "stl": 2,
+      "blk": 0,
+      "to": 0,
+      "fg": "7/13",
+      "tp": "1/4",
+      "ft": "0/0"
+     },
+     {
+      "p": "Slummyy20",
+      "g": "A-",
+      "pts": 30,
+      "reb": 0,
+      "ast": 2,
+      "stl": 1,
+      "blk": 0,
+      "to": 0,
+      "fg": "11/16",
+      "tp": "8/11",
+      "ft": "0/0"
+     },
+     {
+      "p": "Sam_iwnl1",
+      "g": "B+",
+      "pts": 2,
+      "reb": 8,
+      "ast": 4,
+      "stl": 2,
+      "blk": 0,
+      "to": 0,
+      "fg": "1/4",
+      "tp": "0/0",
+      "ft": "0/0"
+     },
+     {
+      "p": "ImBugzBunnyy",
+      "g": "A",
+      "pts": 12,
+      "reb": 12,
+      "ast": 6,
+      "stl": 1,
+      "blk": 0,
+      "to": 1,
+      "fg": "6/7",
+      "tp": "0/0",
+      "ft": "0/2"
+     }
+    ],
+    "team": "Team Tone"
+   },
+   {
+    "name": "Beasley Elite",
+    "crew": "Beasley Elite",
+    "pts": 54,
+    "players": [
+     {
+      "p": "omgimsobricked",
+      "g": "B+",
+      "pts": 19,
+      "reb": 0,
+      "ast": 2,
+      "stl": 0,
+      "blk": 0,
+      "to": 2,
+      "fg": "7/14",
+      "tp": "5/12",
+      "ft": "0/0"
+     },
+     {
+      "p": "ZiggyAlk",
+      "g": "B",
+      "pts": 12,
+      "reb": 0,
+      "ast": 11,
+      "stl": 0,
+      "blk": 0,
+      "to": 5,
+      "fg": "4/7",
+      "tp": "3/6",
+      "ft": "1/2"
+     },
+     {
+      "p": "ahmadbratton",
+      "g": "B",
+      "pts": 7,
+      "reb": 2,
+      "ast": 0,
+      "stl": 0,
+      "blk": 0,
+      "to": 1,
+      "fg": "3/6",
+      "tp": "1/4",
+      "ft": "0/1"
+     },
+     {
+      "p": "shuHEEM",
+      "g": "B+",
+      "pts": 10,
+      "reb": 5,
+      "ast": 1,
+      "stl": 0,
+      "blk": 2,
+      "to": 1,
+      "fg": "3/6",
+      "tp": "2/5",
+      "ft": "2/2"
+     },
+     {
+      "p": "hunchochan",
+      "g": "C+",
+      "pts": 6,
+      "reb": 10,
+      "ast": 2,
+      "stl": 1,
+      "blk": 0,
+      "to": 5,
+      "fg": "2/5",
+      "tp": "1/4",
+      "ft": "1/2"
+     }
+    ],
+    "team": "Team Ahmad"
+   }
+  ]
+ },
+ {
+  "id": 22,
+  "full": true,
+  "sides": [
+   {
+    "name": "Brick Squadddd Ent",
+    "crew": "Crews",
+    "pts": 98,
+    "players": [
+     {
+      "p": "ToneeSpinabenz",
+      "g": "A+",
+      "pts": 22,
+      "reb": 2,
+      "ast": 13,
+      "stl": 4,
+      "blk": 0,
+      "to": 0,
+      "fg": "8/11",
+      "tp": "5/7",
+      "ft": "1/1"
+     },
+     {
+      "p": "CashoutAC",
+      "g": "A-",
+      "pts": 31,
+      "reb": 1,
+      "ast": 2,
+      "stl": 5,
+      "blk": 0,
+      "to": 2,
+      "fg": "13/20",
+      "tp": "5/8",
+      "ft": "0/0"
+     },
+     {
+      "p": "Slummyy20",
+      "g": "A-",
+      "pts": 27,
+      "reb": 1,
+      "ast": 2,
+      "stl": 1,
+      "blk": 0,
+      "to": 1,
+      "fg": "10/12",
+      "tp": "6/7",
+      "ft": "1/2"
+     },
+     {
+      "p": "Sam_iwnl1",
+      "g": "A",
+      "pts": 2,
+      "reb": 9,
+      "ast": 8,
+      "stl": 1,
+      "blk": 2,
+      "to": 1,
+      "fg": "1/1",
+      "tp": "0/0",
+      "ft": "0/0"
+     },
+     {
+      "p": "ImBugzBunnyy",
+      "g": "A",
+      "pts": 16,
+      "reb": 15,
+      "ast": 5,
+      "stl": 1,
+      "blk": 0,
+      "to": 4,
+      "fg": "8/9",
+      "tp": "0/0",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Tone"
+   },
+   {
+    "name": "Beasley Elite",
+    "crew": "Beasley Elite",
+    "pts": 53,
+    "players": [
+     {
+      "p": "omgimsobricked",
+      "g": "B-",
+      "pts": 17,
+      "reb": 1,
+      "ast": 7,
+      "stl": 2,
+      "blk": 0,
+      "to": 5,
+      "fg": "6/12",
+      "tp": "5/9",
+      "ft": "0/1"
+     },
+     {
+      "p": "hunchochan",
+      "g": "B",
+      "pts": 12,
+      "reb": 0,
+      "ast": 1,
+      "stl": 3,
+      "blk": 0,
+      "to": 2,
+      "fg": "4/6",
+      "tp": "3/3",
+      "ft": "1/2"
+     },
+     {
+      "p": "ZiggyAlk",
+      "g": "B-",
+      "pts": 10,
+      "reb": 0,
+      "ast": 3,
+      "stl": 0,
+      "blk": 1,
+      "to": 2,
+      "fg": "4/10",
+      "tp": "1/5",
+      "ft": "1/3"
+     },
+     {
+      "p": "ahmadbratton",
+      "g": "B",
+      "pts": 5,
+      "reb": 2,
+      "ast": 3,
+      "stl": 0,
+      "blk": 0,
+      "to": 1,
+      "fg": "2/5",
+      "tp": "0/1",
+      "ft": "1/2"
+     },
+     {
+      "p": "shuHEEM",
+      "g": "C+",
+      "pts": 9,
+      "reb": 4,
+      "ast": 1,
+      "stl": 0,
+      "blk": 1,
+      "to": 3,
+      "fg": "3/7",
+      "tp": "3/5",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Ahmad"
+   }
+  ]
+ },
+ {
+  "id": 100,
+  "full": true,
+  "when": "11/01 6:29pm",
+  "sides": [
+   {
+    "name": "The Hidden Leaf",
+    "crew": "Hidden Leaf",
+    "pts": 49,
+    "players": [
+     {
+      "p": "wristfroze5379",
+      "g": "A-",
+      "pts": 10,
+      "reb": 4,
+      "ast": 5,
+      "stl": 0,
+      "blk": 0,
+      "to": 1,
+      "fg": "5/12",
+      "tp": "0/5",
+      "ft": "0/0"
+     },
+     {
+      "p": "Symmph",
+      "g": "B+",
+      "pts": 14,
+      "reb": 2,
+      "ast": 0,
+      "stl": 0,
+      "blk": 0,
+      "to": 2,
+      "fg": "6/8",
+      "tp": "2/4",
+      "ft": "0/0"
+     },
+     {
+      "p": "IICertifiedII",
+      "g": "A-",
+      "pts": 12,
+      "reb": 1,
+      "ast": 4,
+      "stl": 2,
+      "blk": 0,
+      "to": 0,
+      "fg": "4/9",
+      "tp": "4/8",
+      "ft": "0/0"
+     },
+     {
+      "p": "jolo117",
+      "g": "A-",
+      "pts": 11,
+      "reb": 3,
+      "ast": 0,
+      "stl": 0,
+      "blk": 2,
+      "to": 1,
+      "fg": "4/10",
+      "tp": "2/5",
+      "ft": "1/1"
+     },
+     {
+      "p": "EmanDaGawd2140",
+      "g": "A+",
+      "pts": 2,
+      "reb": 19,
+      "ast": 6,
+      "stl": 0,
+      "blk": 4,
+      "to": 1,
+      "fg": "1/3",
+      "tp": "0/1",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team EJ"
+   },
+   {
+    "name": "The Hidden Leaf",
+    "crew": "Hidden Leaf",
+    "pts": 37,
+    "players": [
+     {
+      "p": "cutcarter",
+      "g": "B+",
+      "pts": 4,
+      "reb": 1,
+      "ast": 6,
+      "stl": 1,
+      "blk": 0,
+      "to": 2,
+      "fg": "2/5",
+      "tp": "0/1",
+      "ft": "0/0"
+     },
+     {
+      "p": "BLACKMIGO141",
+      "g": "B-",
+      "pts": 7,
+      "reb": 3,
+      "ast": 0,
+      "stl": 0,
+      "blk": 0,
+      "to": 0,
+      "fg": "3/11",
+      "tp": "1/5",
+      "ft": "0/0"
+     },
+     {
+      "p": "bruisercarter",
+      "g": "B",
+      "pts": 14,
+      "reb": 0,
+      "ast": 3,
+      "stl": 2,
+      "blk": 0,
+      "to": 0,
+      "fg": "7/17",
+      "tp": "0/4",
+      "ft": "0/1"
+     },
+     {
+      "p": "Mohskee420",
+      "g": "A",
+      "pts": 10,
+      "reb": 10,
+      "ast": 5,
+      "stl": 1,
+      "blk": 2,
+      "to": 0,
+      "fg": "5/14",
+      "tp": "0/3",
+      "ft": "0/0"
+     },
+     {
+      "p": "SQUIDZONFIRE",
+      "g": "B",
+      "pts": 2,
+      "reb": 11,
+      "ast": 1,
+      "stl": 0,
+      "blk": 1,
+      "to": 0,
+      "fg": "1/4",
+      "tp": "0/0",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Cut"
+   }
+  ]
+ },
+ {
+  "id": 101,
+  "full": true,
+  "when": "11/01 8:36pm",
+  "sides": [
+   {
+    "name": "CFWXPOWERHOUSE",
+    "crew": "Hidden Leaf",
+    "pts": 64,
+    "players": [
+     {
+      "p": "IICertifiedII",
+      "g": "A",
+      "pts": 24,
+      "reb": 1,
+      "ast": 7,
+      "stl": 0,
+      "blk": 1,
+      "to": 1,
+      "fg": "10/15",
+      "tp": "4/6",
+      "ft": "0/0"
+     },
+     {
+      "p": "Symmph",
+      "g": "A",
+      "pts": 29,
+      "reb": 3,
+      "ast": 0,
+      "stl": 1,
+      "blk": 1,
+      "to": 0,
+      "fg": "12/17",
+      "tp": "5/10",
+      "ft": "0/2"
+     },
+     {
+      "p": "SonSonder",
+      "g": "B",
+      "pts": 2,
+      "reb": 0,
+      "ast": 2,
+      "stl": 0,
+      "blk": 0,
+      "to": 1,
+      "fg": "1/2",
+      "tp": "0/0",
+      "ft": "0/1"
+     },
+     {
+      "p": "wristfroze5379",
+      "g": "B",
+      "pts": 9,
+      "reb": 1,
+      "ast": 0,
+      "stl": 0,
+      "blk": 0,
+      "to": 1,
+      "fg": "4/6",
+      "tp": "1/1",
+      "ft": "0/0"
+     },
+     {
+      "p": "EmanDaGawd2140",
+      "g": "B+",
+      "pts": 0,
+      "reb": 12,
+      "ast": 1,
+      "stl": 0,
+      "blk": 3,
+      "to": 1,
+      "fg": "0/0",
+      "tp": "0/0",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team EJ"
+   },
+   {
+    "name": "Beasley Elite",
+    "crew": "Beasley Elite",
+    "pts": 67,
+    "players": [
+     {
+      "p": "omgimsobricked",
+      "g": "A",
+      "pts": 12,
+      "reb": 2,
+      "ast": 15,
+      "stl": 2,
+      "blk": 0,
+      "to": 0,
+      "fg": "5/11",
+      "tp": "1/3",
+      "ft": "1/1"
+     },
+     {
+      "p": "szning",
+      "g": "B+",
+      "pts": 16,
+      "reb": 3,
+      "ast": 1,
+      "stl": 0,
+      "blk": 0,
+      "to": 0,
+      "fg": "7/15",
+      "tp": "2/3",
+      "ft": "0/0"
+     },
+     {
+      "p": "ahmadbratton",
+      "g": "B+",
+      "pts": 14,
+      "reb": 1,
+      "ast": 1,
+      "stl": 0,
+      "blk": 0,
+      "to": 0,
+      "fg": "4/7",
+      "tp": "3/4",
+      "ft": "3/3"
+     },
+     {
+      "p": "shuHEEM",
+      "g": "B+",
+      "pts": 11,
+      "reb": 4,
+      "ast": 1,
+      "stl": 0,
+      "blk": 0,
+      "to": 1,
+      "fg": "4/4",
+      "tp": "3/3",
+      "ft": "0/0"
+     },
+     {
+      "p": "ZiggyAlk",
+      "g": "A",
+      "pts": 14,
+      "reb": 6,
+      "ast": 3,
+      "stl": 1,
+      "blk": 0,
+      "to": 0,
+      "fg": "6/9",
+      "tp": "2/4",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Ahmad"
+   }
+  ]
+ },
+ {
+  "id": 24,
+  "full": true,
+  "sides": [
+   {
+    "name": "NiqueAtNite",
+    "crew": "Hidden Leaf",
+    "pts": 45,
+    "players": [
+     {
+      "p": "King Jonestown",
+      "g": "B+",
+      "pts": 10,
+      "reb": 1,
+      "ast": 3,
+      "stl": 2,
+      "blk": 0,
+      "to": 1,
+      "fg": "4/13",
+      "tp": "0/6",
+      "ft": "2/?"
+     },
+     {
+      "p": "cutcarter",
+      "g": "D+",
+      "pts": 7,
+      "reb": 0,
+      "ast": 0,
+      "stl": 0,
+      "blk": 0,
+      "to": 1,
+      "fg": "3/11",
+      "tp": "1/6",
+      "ft": "0/?"
+     },
+     {
+      "p": "bruisercarter",
+      "g": "B",
+      "pts": 4,
+      "reb": 3,
+      "ast": 1,
+      "stl": 1,
+      "blk": 0,
+      "to": 1,
+      "fg": "1/8",
+      "tp": "0/3",
+      "ft": "2/?"
+     },
+     {
+      "p": "Mohskee420",
+      "g": "A",
+      "pts": 16,
+      "reb": 6,
+      "ast": 3,
+      "stl": 2,
+      "blk": 3,
+      "to": 1,
+      "fg": "7/11",
+      "tp": "0/2",
+      "ft": "2/?"
+     },
+     {
+      "p": "SQUIDZONFIRE",
+      "g": "A-",
+      "pts": 8,
+      "reb": 14,
+      "ast": 3,
+      "stl": 2,
+      "blk": 0,
+      "to": 1,
+      "fg": "3/7",
+      "tp": "0/1",
+      "ft": "2/?"
+     }
+    ],
+    "team": "Team Cut"
+   },
+   {
+    "name": "Jay20Gill",
+    "crew": "Beasley Elite",
+    "pts": 51,
+    "players": [
+     {
+      "p": "omgimsobricked",
+      "g": "B+",
+      "pts": 10,
+      "reb": 0,
+      "ast": 6,
+      "stl": 2,
+      "blk": 0,
+      "to": 5,
+      "fg": "3/10",
+      "tp": "1/7",
+      "ft": "3/?"
+     },
+     {
+      "p": "szning",
+      "g": "A-",
+      "pts": 20,
+      "reb": 1,
+      "ast": 1,
+      "stl": 2,
+      "blk": 0,
+      "to": 1,
+      "fg": "9/13",
+      "tp": "2/2",
+      "ft": "0/?"
+     },
+     {
+      "p": "ahmadbratton",
+      "g": "B+",
+      "pts": 5,
+      "reb": 2,
+      "ast": 3,
+      "stl": 0,
+      "blk": 2,
+      "to": 0,
+      "fg": "2/5",
+      "tp": "1/3",
+      "ft": "0/?"
+     },
+     {
+      "p": "ZiggyAlk",
+      "g": "B+",
+      "pts": 10,
+      "reb": 10,
+      "ast": 5,
+      "stl": 0,
+      "blk": 2,
+      "to": 4,
+      "fg": "4/9",
+      "tp": "2/5",
+      "ft": "0/?"
+     },
+     {
+      "p": "shuHEEM",
+      "g": "A-",
+      "pts": 6,
+      "reb": 8,
+      "ast": 3,
+      "stl": 0,
+      "blk": 1,
+      "to": 0,
+      "fg": "2/4",
+      "tp": "2/4",
+      "ft": "0/?"
+     }
+    ],
+    "team": "Team Ahmad"
+   }
+  ]
+ },
+ {
+  "id": 23,
+  "full": true,
+  "sides": [
+   {
+    "name": "The Hidden Leaf",
+    "crew": "Hidden Leaf",
+    "pts": 34,
+    "players": [
+     {
+      "p": "King Jonestown",
+      "g": "C",
+      "pts": 7,
+      "reb": 0,
+      "ast": 5,
+      "stl": 3,
+      "blk": 0,
+      "to": 3,
+      "fg": "3/12",
+      "tp": "1/5",
+      "ft": "0/0"
+     },
+     {
+      "p": "cutcarter",
+      "g": "F",
+      "pts": 3,
+      "reb": 1,
+      "ast": 0,
+      "stl": 0,
+      "blk": 0,
+      "to": 3,
+      "fg": "1/9",
+      "tp": "1/6",
+      "ft": "0/0"
+     },
+     {
+      "p": "bruisercarter",
+      "g": "B",
+      "pts": 9,
+      "reb": 2,
+      "ast": 0,
+      "stl": 0,
+      "blk": 0,
+      "to": 2,
+      "fg": "4/11",
+      "tp": "0/1",
+      "ft": "1/2"
+     },
+     {
+      "p": "Mohskee420",
+      "g": "B-",
+      "pts": 9,
+      "reb": 10,
+      "ast": 1,
+      "stl": 1,
+      "blk": 1,
+      "to": 3,
+      "fg": "3/11",
+      "tp": "2/4",
+      "ft": "1/1"
+     },
+     {
+      "p": "SQUIDZONFIRE",
+      "g": "B+",
+      "pts": 6,
+      "reb": 14,
+      "ast": 5,
+      "stl": 0,
+      "blk": 1,
+      "to": 1,
+      "fg": "2/4",
+      "tp": "0/0",
+      "ft": "2/2"
+     }
+    ],
+    "team": "Team Cut"
+   },
+   {
+    "name": "Beasley Elite",
+    "crew": "Beasley Elite",
+    "pts": 68,
+    "players": [
+     {
+      "p": "omgimsobricked",
+      "g": "A-",
+      "pts": 28,
+      "reb": 0,
+      "ast": 8,
+      "stl": 3,
+      "blk": 0,
+      "to": 3,
+      "fg": "10/14",
+      "tp": "8/10",
+      "ft": "0/0"
+     },
+     {
+      "p": "szning",
+      "g": "A-",
+      "pts": 9,
+      "reb": 1,
+      "ast": 4,
+      "stl": 6,
+      "blk": 0,
+      "to": 0,
+      "fg": "4/11",
+      "tp": "0/3",
+      "ft": "1/1"
+     },
+     {
+      "p": "ahmadbratton",
+      "g": "A-",
+      "pts": 12,
+      "reb": 0,
+      "ast": 1,
+      "stl": 0,
+      "blk": 3,
+      "to": 0,
+      "fg": "5/10",
+      "tp": "2/5",
+      "ft": "0/0"
+     },
+     {
+      "p": "shuHEEM",
+      "g": "A",
+      "pts": 13,
+      "reb": 13,
+      "ast": 6,
+      "stl": 0,
+      "blk": 1,
+      "to": 1,
+      "fg": "5/8",
+      "tp": "3/4",
+      "ft": "0/0"
+     },
+     {
+      "p": "ZiggyAlk",
+      "g": "A-",
+      "pts": 6,
+      "reb": 11,
+      "ast": 3,
+      "stl": 0,
+      "blk": 3,
+      "to": 0,
+      "fg": "3/8",
+      "tp": "0/5",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Ahmad"
+   }
+  ]
+ },
+ {
+  "id": 25,
+  "full": true,
+  "sides": [
+   {
+    "name": "Brick Squadddd Ent",
+    "crew": "Crews",
+    "pts": 55,
+    "players": [
+     {
+      "p": "ToneeSpinabenz",
+      "g": "A",
+      "pts": 19,
+      "reb": 1,
+      "ast": 9,
+      "stl": 3,
+      "blk": 0,
+      "to": 1,
+      "fg": "8/15",
+      "tp": "2/5",
+      "ft": "1/2"
+     },
+     {
+      "p": "CashoutAC",
+      "g": "A-",
+      "pts": 10,
+      "reb": 2,
+      "ast": 2,
+      "stl": 2,
+      "blk": 0,
+      "to": 0,
+      "fg": "4/10",
+      "tp": "0/4",
+      "ft": "2/2"
+     },
+     {
+      "p": "Slummyy20",
+      "g": "B+",
+      "pts": 10,
+      "reb": 0,
+      "ast": 1,
+      "stl": 1,
+      "blk": 0,
+      "to": 0,
+      "fg": "4/9",
+      "tp": "2/5",
+      "ft": "0/0"
+     },
+     {
+      "p": "Sam_iwnl1",
+      "g": "B+",
+      "pts": 4,
+      "reb": 5,
+      "ast": 1,
+      "stl": 2,
+      "blk": 0,
+      "to": 0,
+      "fg": "2/4",
+      "tp": "0/0",
+      "ft": "0/0"
+     },
+     {
+      "p": "vNard0_",
+      "g": "A-",
+      "pts": 12,
+      "reb": 15,
+      "ast": 3,
+      "stl": 1,
+      "blk": 2,
+      "to": 1,
+      "fg": "4/8",
+      "tp": "2/4",
+      "ft": "2/2"
+     }
+    ],
+    "team": "Team Tone"
+   },
+   {
+    "name": "The Hidden Leaf",
+    "crew": "Hidden Leaf",
+    "pts": 43,
+    "players": [
+     {
+      "p": "wristfroze5379",
+      "g": "B-",
+      "pts": 5,
+      "reb": 2,
+      "ast": 1,
+      "stl": 0,
+      "blk": 1,
+      "to": 1,
+      "fg": "2/4",
+      "tp": "0/1",
+      "ft": "1/4"
+     },
+     {
+      "p": "IICertifiedII",
+      "g": "B",
+      "pts": 6,
+      "reb": 1,
+      "ast": 7,
+      "stl": 0,
+      "blk": 0,
+      "to": 3,
+      "fg": "2/7",
+      "tp": "2/4",
+      "ft": "0/0"
+     },
+     {
+      "p": "jolo117",
+      "g": "A-",
+      "pts": 13,
+      "reb": 2,
+      "ast": 2,
+      "stl": 1,
+      "blk": 1,
+      "to": 0,
+      "fg": "5/8",
+      "tp": "3/5",
+      "ft": "0/0"
+     },
+     {
+      "p": "MellyDinero",
+      "g": "B-",
+      "pts": 6,
+      "reb": 14,
+      "ast": 0,
+      "stl": 0,
+      "blk": 2,
+      "to": 4,
+      "fg": "3/6",
+      "tp": "0/3",
+      "ft": "0/0"
+     },
+     {
+      "p": "SonSonder",
+      "g": "A-",
+      "pts": 13,
+      "reb": 3,
+      "ast": 4,
+      "stl": 0,
+      "blk": 1,
+      "to": 2,
+      "fg": "5/13",
+      "tp": "3/11",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team EJ"
+   }
+  ]
+ },
+ {
+  "id": 26,
+  "full": true,
+  "sides": [
+   {
+    "name": "Brick Squadddd Ent",
+    "crew": "Crews",
+    "pts": 45,
+    "players": [
+     {
+      "p": "ToneeSpinabenz",
+      "g": "A-",
+      "pts": 10,
+      "reb": 0,
+      "ast": 6,
+      "stl": 1,
+      "blk": 0,
+      "to": 1,
+      "fg": "5/9",
+      "tp": "0/3",
+      "ft": "0/0"
+     },
+     {
+      "p": "CashoutAC",
+      "g": "B",
+      "pts": 6,
+      "reb": 2,
+      "ast": 1,
+      "stl": 5,
+      "blk": 0,
+      "to": 0,
+      "fg": "3/12",
+      "tp": "0/2",
+      "ft": "0/0"
+     },
+     {
+      "p": "Slummyy20",
+      "g": "B+",
+      "pts": 10,
+      "reb": 0,
+      "ast": 3,
+      "stl": 0,
+      "blk": 0,
+      "to": 2,
+      "fg": "4/10",
+      "tp": "2/5",
+      "ft": "0/0"
+     },
+     {
+      "p": "Sam_iwnl1",
+      "g": "A-",
+      "pts": 8,
+      "reb": 6,
+      "ast": 1,
+      "stl": 1,
+      "blk": 0,
+      "to": 0,
+      "fg": "4/8",
+      "tp": "0/1",
+      "ft": "0/0"
+     },
+     {
+      "p": "vNard0_",
+      "g": "A-",
+      "pts": 11,
+      "reb": 17,
+      "ast": 2,
+      "stl": 0,
+      "blk": 2,
+      "to": 2,
+      "fg": "5/12",
+      "tp": "1/6",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Tone"
+   },
+   {
+    "name": "The Hidden Leaf",
+    "crew": "Hidden Leaf",
+    "pts": 56,
+    "players": [
+     {
+      "p": "wristfroze5379",
+      "g": "B+",
+      "pts": 9,
+      "reb": 1,
+      "ast": 3,
+      "stl": 1,
+      "blk": 0,
+      "to": 3,
+      "fg": "4/9",
+      "tp": "0/2",
+      "ft": "1/2"
+     },
+     {
+      "p": "IICertifiedII",
+      "g": "B+",
+      "pts": 22,
+      "reb": 1,
+      "ast": 2,
+      "stl": 3,
+      "blk": 0,
+      "to": 3,
+      "fg": "7/10",
+      "tp": "7/10",
+      "ft": "1/2"
+     },
+     {
+      "p": "jolo117",
+      "g": "B+",
+      "pts": 7,
+      "reb": 1,
+      "ast": 4,
+      "stl": 1,
+      "blk": 1,
+      "to": 0,
+      "fg": "2/6",
+      "tp": "2/4",
+      "ft": "1/1"
+     },
+     {
+      "p": "MellyDinero",
+      "g": "B+",
+      "pts": 2,
+      "reb": 13,
+      "ast": 4,
+      "stl": 0,
+      "blk": 0,
+      "to": 1,
+      "fg": "1/6",
+      "tp": "0/1",
+      "ft": "0/0"
+     },
+     {
+      "p": "SonSonder",
+      "g": "A-",
+      "pts": 16,
+      "reb": 13,
+      "ast": 2,
+      "stl": 0,
+      "blk": 1,
+      "to": 2,
+      "fg": "7/14",
+      "tp": "2/6",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team EJ"
+   }
+  ]
+ },
+ {
+  "id": 19,
+  "full": true,
+  "sides": [
+   {
+    "name": "The Hidden Leaf",
+    "crew": "Hidden Leaf",
+    "pts": 62,
+    "players": [
+     {
+      "p": "wristfroze5379",
+      "g": "B+",
+      "pts": 10,
+      "reb": 1,
+      "ast": 6,
+      "stl": 0,
+      "blk": 0,
+      "to": 1,
+      "fg": "5/11",
+      "tp": "0/4",
+      "ft": "0/0"
+     },
+     {
+      "p": "IICertifiedII",
+      "g": "A-",
+      "pts": 17,
+      "reb": 0,
+      "ast": 4,
+      "stl": 0,
+      "blk": 1,
+      "to": 1,
+      "fg": "6/10",
+      "tp": "3/7",
+      "ft": "2/2"
+     },
+     {
+      "p": "jolo117",
+      "g": "B",
+      "pts": 2,
+      "reb": 1,
+      "ast": 4,
+      "stl": 0,
+      "blk": 0,
+      "to": 0,
+      "fg": "1/3",
+      "tp": "0/2",
+      "ft": "0/0"
+     },
+     {
+      "p": "MellyDinero",
+      "g": "A",
+      "pts": 18,
+      "reb": 8,
+      "ast": 3,
+      "stl": 1,
+      "blk": 1,
+      "to": 1,
+      "fg": "7/13",
+      "tp": "4/7",
+      "ft": "0/0"
+     },
+     {
+      "p": "SonSonder",
+      "g": "A-",
+      "pts": 15,
+      "reb": 9,
+      "ast": 3,
+      "stl": 0,
+      "blk": 1,
+      "to": 0,
+      "fg": "5/8",
+      "tp": "3/5",
+      "ft": "2/4"
+     }
+    ],
+    "team": "Team EJ"
+   },
+   {
+    "name": "Brick Squadddd Ent",
+    "crew": "Crews",
+    "pts": 63,
+    "players": [
+     {
+      "p": "ToneeSpinabenz",
+      "g": "A-",
+      "pts": 20,
+      "reb": 0,
+      "ast": 9,
+      "stl": 1,
+      "blk": 0,
+      "to": 2,
+      "fg": "8/13",
+      "tp": "4/4",
+      "ft": "0/0"
+     },
+     {
+      "p": "CashoutAC",
+      "g": "B+",
+      "pts": 10,
+      "reb": 0,
+      "ast": 1,
+      "stl": 0,
+      "blk": 0,
+      "to": 0,
+      "fg": "5/11",
+      "tp": "0/2",
+      "ft": "0/0"
+     },
+     {
+      "p": "Slummyy20",
+      "g": "A-",
+      "pts": 21,
+      "reb": 0,
+      "ast": 3,
+      "stl": 0,
+      "blk": 0,
+      "to": 1,
+      "fg": "8/13",
+      "tp": "5/7",
+      "ft": "0/0"
+     },
+     {
+      "p": "Sam_iwnl1",
+      "g": "A-",
+      "pts": 8,
+      "reb": 7,
+      "ast": 4,
+      "stl": 2,
+      "blk": 2,
+      "to": 2,
+      "fg": "3/5",
+      "tp": "2/4",
+      "ft": "0/0"
+     },
+     {
+      "p": "vNard0_",
+      "g": "B+",
+      "pts": 4,
+      "reb": 15,
+      "ast": 2,
+      "stl": 0,
+      "blk": 2,
+      "to": 0,
+      "fg": "2/7",
+      "tp": "0/5",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Tone"
+   }
+  ]
+ },
+ {
+  "id": 27,
+  "full": true,
+  "sides": [
+   {
+    "name": "Jay20Gill",
+    "crew": "Beasley Elite",
+    "pts": 61,
+    "players": [
+     {
+      "p": "omgimsobricked",
+      "g": "B+",
+      "pts": 11,
+      "reb": 0,
+      "ast": 7,
+      "stl": 1,
+      "blk": 0,
+      "to": 3,
+      "fg": "4/11",
+      "tp": "1/5",
+      "ft": "2/2"
+     },
+     {
+      "p": "Yvng_co1725",
+      "g": "A-",
+      "pts": 22,
+      "reb": 2,
+      "ast": 4,
+      "stl": 0,
+      "blk": 0,
+      "to": 1,
+      "fg": "10/14",
+      "tp": "2/5",
+      "ft": "0/1"
+     },
+     {
+      "p": "ahmadbratton",
+      "g": "A",
+      "pts": 17,
+      "reb": 3,
+      "ast": 4,
+      "stl": 1,
+      "blk": 2,
+      "to": 0,
+      "fg": "6/9",
+      "tp": "5/7",
+      "ft": "0/0"
+     },
+     {
+      "p": "shuHEEM",
+      "g": "A-",
+      "pts": 2,
+      "reb": 10,
+      "ast": 4,
+      "stl": 2,
+      "blk": 1,
+      "to": 1,
+      "fg": "1/2",
+      "tp": "0/0",
+      "ft": "0/0"
+     },
+     {
+      "p": "ZiggyAlk",
+      "g": "A-",
+      "pts": 9,
+      "reb": 11,
+      "ast": 2,
+      "stl": 1,
+      "blk": 0,
+      "to": 2,
+      "fg": "4/8",
+      "tp": "1/2",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Ahmad"
+   },
+   {
+    "name": "ImFlock",
+    "crew": "Richmond VA",
+    "pts": 46,
+    "players": [
+     {
+      "p": "LILVEEJR",
+      "g": "B",
+      "pts": 10,
+      "reb": 0,
+      "ast": 4,
+      "stl": 3,
+      "blk": 0,
+      "to": 2,
+      "fg": "4/13",
+      "tp": "1/9",
+      "ft": "1/1"
+     },
+     {
+      "p": "GGucci187",
+      "g": "B-",
+      "pts": 5,
+      "reb": 1,
+      "ast": 2,
+      "stl": 1,
+      "blk": 0,
+      "to": 0,
+      "fg": "2/4",
+      "tp": "1/1",
+      "ft": "0/0"
+     },
+     {
+      "p": "IvFlight",
+      "g": "A-",
+      "pts": 16,
+      "reb": 5,
+      "ast": 1,
+      "stl": 1,
+      "blk": 1,
+      "to": 2,
+      "fg": "7/16",
+      "tp": "1/7",
+      "ft": "1/2"
+     },
+     {
+      "p": "SLIMEMAL80",
+      "g": "B+",
+      "pts": 8,
+      "reb": 4,
+      "ast": 2,
+      "stl": 0,
+      "blk": 2,
+      "to": 1,
+      "fg": "4/8",
+      "tp": "0/2",
+      "ft": "0/0"
+     },
+     {
+      "p": "B Evans 4",
+      "g": "B+",
+      "pts": 7,
+      "reb": 8,
+      "ast": 4,
+      "stl": 1,
+      "blk": 0,
+      "to": 0,
+      "fg": "3/5",
+      "tp": "0/0",
+      "ft": "1/2"
+     }
+    ],
+    "team": "Team Vee"
+   }
+  ]
+ },
+ {
+  "id": 28,
+  "full": true,
+  "sides": [
+   {
+    "name": "Richmond VA",
+    "crew": "Richmond VA",
+    "pts": 63,
+    "players": [
+     {
+      "p": "LILVEEJR",
+      "g": "B+",
+      "pts": 9,
+      "reb": 2,
+      "ast": 11,
+      "stl": 3,
+      "blk": 0,
+      "to": 4,
+      "fg": "4/12",
+      "tp": "1/5",
+      "ft": "0/0"
+     },
+     {
+      "p": "GGucci187",
+      "g": "B",
+      "pts": 8,
+      "reb": 5,
+      "ast": 0,
+      "stl": 3,
+      "blk": 0,
+      "to": 1,
+      "fg": "4/10",
+      "tp": "0/2",
+      "ft": "0/0"
+     },
+     {
+      "p": "IvFlight",
+      "g": "A+",
+      "pts": 23,
+      "reb": 12,
+      "ast": 4,
+      "stl": 1,
+      "blk": 6,
+      "to": 0,
+      "fg": "9/15",
+      "tp": "2/4",
+      "ft": "3/3"
+     },
+     {
+      "p": "SLIMEMAL80",
+      "g": "A",
+      "pts": 9,
+      "reb": 7,
+      "ast": 2,
+      "stl": 0,
+      "blk": 5,
+      "to": 0,
+      "fg": "4/7",
+      "tp": "1/2",
+      "ft": "0/0"
+     },
+     {
+      "p": "B Evans 4",
+      "g": "B+",
+      "pts": 14,
+      "reb": 4,
+      "ast": 2,
+      "stl": 0,
+      "blk": 0,
+      "to": 0,
+      "fg": "5/9",
+      "tp": "4/6",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Vee"
+   },
+   {
+    "name": "Beasley Elite",
+    "crew": "Beasley Elite",
+    "pts": 40,
+    "players": [
+     {
+      "p": "omgimsobricked",
+      "g": "C-",
+      "pts": 18,
+      "reb": 2,
+      "ast": 4,
+      "stl": 2,
+      "blk": 0,
+      "to": 4,
+      "fg": "7/19",
+      "tp": "4/13",
+      "ft": "0/1"
+     },
+     {
+      "p": "Yvng_co1725",
+      "g": "B",
+      "pts": 9,
+      "reb": 1,
+      "ast": 0,
+      "stl": 2,
+      "blk": 1,
+      "to": 2,
+      "fg": "4/9",
+      "tp": "0/1",
+      "ft": "1/4"
+     },
+     {
+      "p": "ahmadbratton",
+      "g": "B",
+      "pts": 2,
+      "reb": 3,
+      "ast": 3,
+      "stl": 0,
+      "blk": 3,
+      "to": 1,
+      "fg": "1/4",
+      "tp": "0/2",
+      "ft": "0/0"
+     },
+     {
+      "p": "shuHEEM",
+      "g": "A-",
+      "pts": 2,
+      "reb": 10,
+      "ast": 1,
+      "stl": 1,
+      "blk": 0,
+      "to": 0,
+      "fg": "1/4",
+      "tp": "0/2",
+      "ft": "0/0"
+     },
+     {
+      "p": "ZiggyAlk",
+      "g": "B+",
+      "pts": 9,
+      "reb": 10,
+      "ast": 1,
+      "stl": 0,
+      "blk": 8,
+      "to": 0,
+      "fg": "3/14",
+      "tp": "1/7",
+      "ft": "2/2"
+     }
+    ],
+    "team": "Team Ahmad"
+   }
+  ]
+ },
+ {
+  "id": 29,
+  "full": true,
+  "sides": [
+   {
+    "name": "NiqueAtNite",
+    "crew": "Richmond VA",
+    "pts": 35,
+    "players": [
+     {
+      "p": "IvFlight",
+      "g": "B+",
+      "pts": 5,
+      "reb": 8,
+      "ast": 9,
+      "stl": 2,
+      "blk": 0,
+      "to": 4,
+      "fg": "2/9",
+      "tp": "1/2",
+      "ft": "0/0"
+     },
+     {
+      "p": "GGucci187",
+      "g": "B-",
+      "pts": 6,
+      "reb": 0,
+      "ast": 1,
+      "stl": 4,
+      "blk": 0,
+      "to": 0,
+      "fg": "2/9",
+      "tp": "0/2",
+      "ft": "2/2"
+     },
+     {
+      "p": "LILVEEJR",
+      "g": "A-",
+      "pts": 12,
+      "reb": 5,
+      "ast": 2,
+      "stl": 5,
+      "blk": 3,
+      "to": 2,
+      "fg": "6/13",
+      "tp": "0/0",
+      "ft": "0/0"
+     },
+     {
+      "p": "SLIMEMAL80",
+      "g": "C",
+      "pts": 5,
+      "reb": 5,
+      "ast": 0,
+      "stl": 0,
+      "blk": 0,
+      "to": 2,
+      "fg": "2/9",
+      "tp": "1/5",
+      "ft": "0/2"
+     },
+     {
+      "p": "B Evans 4",
+      "g": "A-",
+      "pts": 7,
+      "reb": 7,
+      "ast": 1,
+      "stl": 0,
+      "blk": 2,
+      "to": 2,
+      "fg": "3/4",
+      "tp": "1/2",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Vee"
+   },
+   {
+    "name": "Jay20Gill",
+    "crew": "Beasley Elite",
+    "pts": 43,
+    "players": [
+     {
+      "p": "omgimsobricked",
+      "g": "B",
+      "pts": 8,
+      "reb": 2,
+      "ast": 7,
+      "stl": 2,
+      "blk": 0,
+      "to": 5,
+      "fg": "3/12",
+      "tp": "2/6",
+      "ft": "0/0"
+     },
+     {
+      "p": "Yvng_co1725",
+      "g": "B+",
+      "pts": 20,
+      "reb": 1,
+      "ast": 0,
+      "stl": 3,
+      "blk": 0,
+      "to": 1,
+      "fg": "8/15",
+      "tp": "3/3",
+      "ft": "1/4"
+     },
+     {
+      "p": "ahmadbratton",
+      "g": "C",
+      "pts": 3,
+      "reb": 9,
+      "ast": 0,
+      "stl": 2,
+      "blk": 5,
+      "to": 3,
+      "fg": "1/8",
+      "tp": "1/4",
+      "ft": "0/2"
+     },
+     {
+      "p": "shuHEEM",
+      "g": "A-",
+      "pts": 6,
+      "reb": 5,
+      "ast": 2,
+      "stl": 0,
+      "blk": 3,
+      "to": 0,
+      "fg": "2/3",
+      "tp": "2/3",
+      "ft": "0/0"
+     },
+     {
+      "p": "ZiggyAlk",
+      "g": "A-",
+      "pts": 6,
+      "reb": 8,
+      "ast": 4,
+      "stl": 0,
+      "blk": 2,
+      "to": 3,
+      "fg": "2/4",
+      "tp": "2/3",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Ahmad"
+   }
+  ]
+ },
+ {
+  "id": 30,
+  "full": true,
+  "sides": [
+   {
+    "name": "Brick Squadddd Ent",
+    "crew": "Crews",
+    "pts": 62,
+    "players": [
+     {
+      "p": "ToneeSpinabenz",
+      "g": "B",
+      "pts": 14,
+      "reb": 4,
+      "ast": 11,
+      "stl": 1,
+      "blk": 0,
+      "to": 7,
+      "fg": "6/8",
+      "tp": "1/2",
+      "ft": "1/1"
+     },
+     {
+      "p": "CashoutAC",
+      "g": "B+",
+      "pts": 16,
+      "reb": 0,
+      "ast": 0,
+      "stl": 2,
+      "blk": 0,
+      "to": 1,
+      "fg": "7/12",
+      "tp": "1/4",
+      "ft": "1/1"
+     },
+     {
+      "p": "Slummyy20",
+      "g": "A-",
+      "pts": 27,
+      "reb": 0,
+      "ast": 1,
+      "stl": 4,
+      "blk": 0,
+      "to": 2,
+      "fg": "10/13",
+      "tp": "7/9",
+      "ft": "0/0"
+     },
+     {
+      "p": "Sam_iwnl1",
+      "g": "A-",
+      "pts": 2,
+      "reb": 7,
+      "ast": 2,
+      "stl": 1,
+      "blk": 1,
+      "to": 0,
+      "fg": "1/4",
+      "tp": "0/1",
+      "ft": "0/0"
+     },
+     {
+      "p": "vNard0_",
+      "g": "A-",
+      "pts": 3,
+      "reb": 13,
+      "ast": 6,
+      "stl": 0,
+      "blk": 5,
+      "to": 1,
+      "fg": "1/6",
+      "tp": "1/6",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Tone"
+   },
+   {
+    "name": "Beasley Elite",
+    "crew": "Beasley Elite",
+    "pts": 49,
+    "players": [
+     {
+      "p": "omgimsobricked",
+      "g": "A-",
+      "pts": 15,
+      "reb": 1,
+      "ast": 6,
+      "stl": 3,
+      "blk": 0,
+      "to": 5,
+      "fg": "6/13",
+      "tp": "3/10",
+      "ft": "0/0"
+     },
+     {
+      "p": "Yvng_co1725",
+      "g": "B+",
+      "pts": 12,
+      "reb": 2,
+      "ast": 5,
+      "stl": 0,
+      "blk": 0,
+      "to": 1,
+      "fg": "6/15",
+      "tp": "0/3",
+      "ft": "0/0"
+     },
+     {
+      "p": "szning",
+      "g": "C",
+      "pts": 2,
+      "reb": 4,
+      "ast": 4,
+      "stl": 6,
+      "blk": 0,
+      "to": 2,
+      "fg": "1/9",
+      "tp": "0/2",
+      "ft": "0/0"
+     },
+     {
+      "p": "ahmadbratton",
+      "g": "B",
+      "pts": 3,
+      "reb": 1,
+      "ast": 0,
+      "stl": 1,
+      "blk": 1,
+      "to": 0,
+      "fg": "1/1",
+      "tp": "1/1",
+      "ft": "0/0"
+     },
+     {
+      "p": "shuHEEM",
+      "g": "A-",
+      "pts": 17,
+      "reb": 11,
+      "ast": 2,
+      "stl": 0,
+      "blk": 0,
+      "to": 0,
+      "fg": "6/10",
+      "tp": "5/6",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Ahmad"
+   }
+  ]
+ },
+ {
+  "id": 31,
+  "full": true,
+  "sides": [
+   {
+    "name": "ToneeSpinabenz",
+    "crew": "Crews",
+    "pts": 57,
+    "players": [
+     {
+      "p": "ToneeSpinabenz",
+      "g": "C-",
+      "pts": 3,
+      "reb": 0,
+      "ast": 8,
+      "stl": 0,
+      "blk": 0,
+      "to": 2,
+      "fg": "1/8",
+      "tp": "0/3",
+      "ft": "1/4"
+     },
+     {
+      "p": "CashoutAC",
+      "g": "A-",
+      "pts": 21,
+      "reb": 0,
+      "ast": 3,
+      "stl": 1,
+      "blk": 0,
+      "to": 0,
+      "fg": "8/16",
+      "tp": "3/6",
+      "ft": "2/4"
+     },
+     {
+      "p": "Slummyy20",
+      "g": "B+",
+      "pts": 23,
+      "reb": 0,
+      "ast": 0,
+      "stl": 1,
+      "blk": 0,
+      "to": 2,
+      "fg": "9/12",
+      "tp": "4/6",
+      "ft": "1/1"
+     },
+     {
+      "p": "Sam_iwnl1",
+      "g": "A",
+      "pts": 4,
+      "reb": 13,
+      "ast": 4,
+      "stl": 2,
+      "blk": 0,
+      "to": 0,
+      "fg": "2/9",
+      "tp": "0/4",
+      "ft": "0/0"
+     },
+     {
+      "p": "vNard0_",
+      "g": "A-",
+      "pts": 6,
+      "reb": 11,
+      "ast": 4,
+      "stl": 0,
+      "blk": 3,
+      "to": 0,
+      "fg": "2/3",
+      "tp": "2/3",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Tone"
+   },
+   {
+    "name": "Jay20Gill",
+    "crew": "Beasley Elite",
+    "pts": 54,
+    "players": [
+     {
+      "p": "omgimsobricked",
+      "g": "C",
+      "pts": 10,
+      "reb": 2,
+      "ast": 11,
+      "stl": 2,
+      "blk": 0,
+      "to": 2,
+      "fg": "3/14",
+      "tp": "3/13",
+      "ft": "1/2"
+     },
+     {
+      "p": "Yvng_co1725",
+      "g": "B+",
+      "pts": 17,
+      "reb": 4,
+      "ast": 1,
+      "stl": 0,
+      "blk": 0,
+      "to": 1,
+      "fg": "8/16",
+      "tp": "1/3",
+      "ft": "0/2"
+     },
+     {
+      "p": "szning",
+      "g": "B+",
+      "pts": 8,
+      "reb": 1,
+      "ast": 2,
+      "stl": 0,
+      "blk": 0,
+      "to": 0,
+      "fg": "4/7",
+      "tp": "0/1",
+      "ft": "0/0"
+     },
+     {
+      "p": "ahmadbratton",
+      "g": "B+",
+      "pts": 17,
+      "reb": 3,
+      "ast": 1,
+      "stl": 1,
+      "blk": 1,
+      "to": 1,
+      "fg": "6/10",
+      "tp": "5/8",
+      "ft": "0/0"
+     },
+     {
+      "p": "shuHEEM",
+      "g": "A+",
+      "pts": 2,
+      "reb": 18,
+      "ast": 6,
+      "stl": 0,
+      "blk": 4,
+      "to": 0,
+      "fg": "1/7",
+      "tp": "0/4",
+      "ft": "0/0"
+     }
+    ],
+    "team": "Team Ahmad"
+   }
+  ]
+ }
+]
