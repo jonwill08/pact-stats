@@ -88,6 +88,33 @@ export interface PlayerAvg {
   ts: number | null;
   tsp: number | null;
   lg?: { gs: number | null; ts: number | null };
+  /** Optional. Added by nba_comps.py. Empty comps means fewer than the minimum games. */
+  nba?: NbaComp | null;
+}
+
+export interface NbaLine {
+  pts: number | null;
+  reb: number | null;
+  ast: number | null;
+  fg: number | null;
+  tp: number | null;
+}
+
+export interface NbaHit {
+  name: string;
+  season: string;
+  team: string;
+  pos?: string;
+  score: number;
+  why: string;
+  stats: NbaLine;
+}
+
+export interface NbaComp {
+  gp: number;
+  min: number;
+  you?: NbaLine;
+  comps: NbaHit[];
 }
 
 export interface Standing {

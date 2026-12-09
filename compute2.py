@@ -2,6 +2,7 @@
 """Rebuild season data JSON from raw game files.
 Usage: python3 compute2.py s1|s2|s3
 Reads games.json / games_s2.json / games_s3.json, writes data2.json / data_s2.json / data_s3.json.
+Also attaches NBA comps from knowledge/nba_seasons.csv (see nba_comps.py).
 """
 import json, sys
 from collections import defaultdict, Counter
@@ -224,5 +225,7 @@ data = dict(slotd=[round(500*x, 1) for x in SLOTD], slotb=[round(x, 1) for x in 
             by_pos={POS[i]: averages(reg, pos=i, lgx=LGR) for i in range(5)},
             po_by_pos={POS[i]: averages(po, pos=i, lgx={k: round(v, 1) for k, v in league(po).items()}) if po else [] for i in range(5)},
             games=GM, standings=standings(reg), series=series())
+from nba_comps import attach_nba_comps
+attach_nba_comps(data["players"], reg)
 json.dump(data, open(OUT[SEASON], "w"))
 print(SEASON, len(reg), "reg games,", len(po), "playoff games,", len(data["players"]), "players")

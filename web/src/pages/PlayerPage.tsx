@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { POS, SEASON_NAME, SEASONS, type PlayerAvg } from '../types';
+import { POS, SEASON_NAME, SEASONS, type NbaComp, type NbaLine, type PlayerAvg } from '../types';
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
 import { fmt, gameScore, shot, shortTeam, signed } from '../lib/format';
@@ -203,6 +203,8 @@ export function PlayerPage({ name }: { name: string }) {
         </Card>
       )}
 
+      <NbaCard nba={reg?.nba} />
+
       {po && (
         <Card>
           <h2 className="mb-3 font-display text-xl font-bold uppercase">Playoffs · {po.gp} game{po.gp === 1 ? '' : 's'}</h2>
@@ -334,5 +336,74 @@ function Grid({ player, pool }: { player: PlayerAvg; pool: PlayerAvg[] | null })
         return <StatCell key={k} label={label} value={text} sub={r ? placeLabel(r.place, r.of) : undefined} />;
       })}
     </div>
+  );
+}
+
+const NBA_STATS: { k: keyof NbaLine; label: string }[] = [
+  { k: 'pts', label: 'PTS share' },
+  { k: 'reb', label: 'REB share' },
+  { k: 'ast', label: 'AST share' },
+  { k: 'fg', label: 'FG%' },
+  { k: 'tp', label: '3P%' },
+];
+
+function nbaPct(v: number | null | undefined) {
+  if (v == null || Number.isNaN(v)) return '–';
+  return `${(v * 100).toFixed(1)}%`;
+}
+
+function NbaCard({ nba }: { nba?: NbaComp | null }) {
+  const top = nba?.comps?.[0];
+  return (
+    <Card>
+      <div className="kicker">NBA comp</div>
+      {!top || !nba?.you ? (
+        <div>
+          <h2 className="mt-1 font-display text-2xl font-extrabold uppercase leading-none">Not enough games yet</h2>
+          <p className="mt-2 text-sm text-muted">Needs {nba?.min ?? 5} full games before a comparison. League games are 20 minutes, so this uses rate stats, not raw per-game totals.</p>
+        </div>
+      ) : (
+        <div>
+          <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="truncate font-display text-3xl font-extrabold uppercase leading-none">{top.name}</h2>
+              <p className="mt-1 text-sm text-muted">{top.season} · {top.team}{top.pos ? ` · ${top.pos}` : ''}</p>
+            </div>
+            <div className="text-right">
+              <div className="nums font-display text-4xl font-extrabold leading-none text-accent">{top.score}</div>
+              <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">Similarity</div>
+            </div>
+          </div>
+          <p className="mt-3 text-sm">{top.why}</p>
+          <div className="mt-3 grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] gap-y-1 text-sm">
+            <div />
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-muted">You</div>
+            <div className="truncate text-[10px] font-semibold uppercase tracking-wider text-muted">{top.team}</div>
+            {NBA_STATS.map((s) => (
+              <div key={s.k} className="contents">
+                <div className="border-t border-line py-1 text-xs text-muted">{s.label}</div>
+                <div className="nums border-t border-line py-1 font-mono">{nbaPct(nba.you?.[s.k])}</div>
+                <div className="nums border-t border-line py-1 font-mono">{nbaPct(top.stats[s.k])}</div>
+              </div>
+            ))}
+          </div>
+          {nba.comps.length > 1 && (
+            <ul className="mt-3 border-t border-line">
+              {nba.comps.slice(1).map((c) => (
+                <li key={c.name + c.season + c.team} className="flex min-w-0 items-baseline justify-between gap-3 py-2">
+                  <span className="min-w-0">
+                    <span className="font-semibold">{c.name}</span>
+                    <span className="text-muted"> · {c.season} · {c.team}</span>
+                    <span className="mt-0.5 block text-xs text-muted">{c.why}</span>
+                  </span>
+                  <span className="nums font-mono text-sm font-semibold">{c.score}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-2 text-xs text-muted">Share of the team’s production while on the floor, plus shooting. Not per-game totals. Pool is NBA seasons since 1979-80, 50+ games and 15+ minutes.</p>
+        </div>
+      )}
+    </Card>
   );
 }

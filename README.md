@@ -28,7 +28,10 @@ are ignored by the exporter. `ALIAS` still fails to extract; that is expected.
 - `extract.js` — `node extract.js` writes `tplconsts.json`
 - `export_bot.py` — `python3 export_bot.py league.json`
 - `knowledge/league_notes.md` — published next to `league.json`
+- `knowledge/nba_seasons.csv` — NBA player-season rate profiles used for comps. Source: [Basketball-Reference](https://www.basketball-reference.com/leagues/) season totals, 1979-80 on. Refresh with `python3 scripts/fetch_nba_seasons.py` (not part of the site build).
 - `web/` — the React app
+
+`compute2.py` adds an optional `nba` object on each regular-season player (closest NBA season and two runner-ups). `export_bot.py` copies player fields through, so `league.json` may include that object. No existing key is renamed or removed.
 
 ## Local dev
 
