@@ -347,19 +347,102 @@ export function scoreLegacy(input: LegacyInput): LegacyRow[] {
     });
   }
 
-  rows.sort((a, b) => {
-    if (!nearly(a.total, b.total)) return b.total - a.total;
-    if (!nearly(a.individual, b.individual)) return b.individual - a.individual;
-    const ag = a.careerGs ?? -Infinity;
-    const bg = b.careerGs ?? -Infinity;
-    if (!nearly(ag, bg)) return bg - ag;
-    return a.player.localeCompare(b.player);
-  });
+  rows.sort(compareLegacy);
   rows.forEach((row, i) => {
     row.rank = i + 1;
     row.hof = row.rank <= HOF_SIZE;
   });
   return rows;
+}
+
+export interface EraSpec {
+  name: string;
+  closed: boolean;
+  inducted?: string[];
+}
+
+export interface EraChaser {
+  player: string;
+  total: number;
+  rank: number;
+  /** Points behind the 10th-place score. Zero means tied on points. */
+  gap: number;
+}
+
+export interface EraRace {
+  status: 'live' | 'inducted';
+  /** Heading for the class or the live race. */
+  label: string;
+  /** Class order. Live: current top 10. Closed: the frozen list, or the computed top 10. */
+  names: string[];
+  /** Closed era with no stored class, so the names were computed and can still move. */
+  computed: boolean;
+  /** 10th-place score while the era is open. */
+  line: number | null;
+  /** 11th and 12th, while the era is open. */
+  behind: EraChaser[];
+}
+
+export function scopeLegacy(input: LegacyInput, seasons: string[]): LegacyInput {
+  const keep = new Set(seasons);
+  return {
+    ...input,
+    champs: input.champs.filter((c) => keep.has(c.season)),
+    awards: input.awards.filter((a) => keep.has(a.season)),
+    games: input.games.filter((g) => keep.has(g.season)),
+    runs: input.runs.filter((r) => keep.has(r.season)),
+  };
+}
+
+/** Higher total, then individual points (total minus titles), then career Game Score. */
+export function compareLegacy(
+  a: { total: number; individual: number; careerGs: number | null; player: string },
+  b: { total: number; individual: number; careerGs: number | null; player: string },
+): number {
+  if (!nearly(a.total, b.total)) return b.total - a.total;
+  if (!nearly(a.individual, b.individual)) return b.individual - a.individual;
+  const ag = a.careerGs ?? -Infinity;
+  const bg = b.careerGs ?? -Infinity;
+  if (!nearly(ag, bg)) return bg - ag;
+  return a.player.localeCompare(b.player);
+}
+
+/**
+ * Live race or frozen class. Rows must already be in compareLegacy order and
+ * limited to the era. `floor` drops anyone under the score; the class still
+ * holds at most 10. A short class means the line to beat is the floor itself.
+ */
+export function eraRace(rows: { player: string; total: number }[], era: EraSpec, floor = 0): EraRace {
+  const clear = rows.filter((row) => row.total + 1e-9 >= floor);
+  const top = clear.slice(0, HOF_SIZE);
+  const line = top.length >= HOF_SIZE ? top[HOF_SIZE - 1].total : floor;
+  const chosen = new Set(top.map((row) => row.player));
+  const behind = rows.filter((row) => !chosen.has(row.player)).slice(0, 2).map((row) => ({
+    player: row.player,
+    total: row.total,
+    rank: rows.findIndex((item) => item.player === row.player) + 1,
+    gap: line - row.total,
+  }));
+  if (!era.closed) {
+    return {
+      status: 'live',
+      label: `On track for the ${era.name} Hall of Fame`,
+      names: top.map((row) => row.player),
+      computed: false,
+      line,
+      behind,
+    };
+  }
+  const stored = era.inducted?.filter(Boolean) ?? [];
+  const frozen = stored.length > 0;
+  return {
+    status: 'inducted',
+    label: `${era.name} Hall of Fame`,
+    names: frozen ? stored : top.map((row) => row.player),
+    computed: !frozen,
+    line: null,
+    behind: [],
+  };
 }
 
 export function legacyFmt(n: number) {
