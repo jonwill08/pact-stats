@@ -10,6 +10,7 @@ import { CHAMPION } from '../lib/awards';
 import { Card, Empty, PageHead, PlayerLink, StatCell, TeamLink, placeLabel } from '../components/ui';
 import { GameLog, type LogRow } from '../components/GameLog';
 import { BestRunCard } from './PlayoffRuns';
+import { TeammateCard } from './Duos';
 import { PlayerMilestoneLine } from './Milestones';
 import { LegacyCard } from './Legacy';
 
@@ -82,7 +83,9 @@ export function PlayerPage({ name }: { name: string }) {
             <span> See {played.map((k) => <a key={k} className="mx-1 text-accent" href={playerHash(k, name)}>{SEASON_NAME[k]}</a>)}.</span>
           )}
         </Empty>
+        <PlayerMilestoneLine name={name} />
         <LegacyCard name={name} />
+        <TeammateCard name={name} />
       </div>
     );
   }
@@ -227,6 +230,8 @@ export function PlayerPage({ name }: { name: string }) {
       )}
 
       <BestRunCard name={name} />
+
+      <TeammateCard name={name} />
 
       {log.length >= 2 && (
         <Card>

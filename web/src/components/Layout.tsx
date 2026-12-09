@@ -14,6 +14,7 @@ const NAV: { id: string; label: string; pages: { id: string; label: string }[] }
     label: 'Players',
     pages: [
       { id: 'players-stats', label: 'Stats' },
+      { id: 'players-duos', label: 'Duos' },
       { id: 'players-map', label: 'Player map' },
       { id: 'players-ladder', label: 'Impact ladder' },
       { id: 'players-compare', label: 'Compare' },
