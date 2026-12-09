@@ -10,6 +10,8 @@ import { GamePage, Games, Matchups, Playoffs } from './pages/Games';
 import { PlayerPage } from './pages/PlayerPage';
 import { TeamPage } from './pages/TeamPage';
 import { Hall, RecordBook } from './pages/Records';
+import { Milestones } from './pages/Milestones';
+import { Legacy } from './pages/Legacy';
 import { PlayoffRuns } from './pages/PlayoffRuns';
 import { Awards, Contracts, Leaders, Rosters, Transactions } from './pages/LeaguePages';
 
@@ -53,6 +55,12 @@ function Router() {
         break;
       case 'records-runs':
         page = <PlayoffRuns />;
+        break;
+      case 'records-milestones':
+        page = <Milestones />;
+        break;
+      case 'records-legacy':
+        page = <Legacy />;
         break;
       case 'records-fame':
         page = <Hall mode="fame" />;

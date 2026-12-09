@@ -1,0 +1,270 @@
+import { useMemo, useState } from 'react';
+import { SEASONS } from '../types';
+import { useLeague } from '../data/LeagueContext';
+import { useRoute } from '../lib/useRoute';
+import { cx } from '../lib/format';
+import { viewHash } from '../lib/hash';
+import { MILESTONE_MARKS } from '../lib/milestones';
+import { qualifyMin } from '../lib/standings';
+import {
+  HOF_SIZE,
+  LEGACY_WEIGHTS,
+  legacyFmt,
+  scoreLegacy,
+  type LegacyRow,
+  type LegacySource,
+} from '../lib/legacy';
+import { Card, PageHead, PlayerLink } from '../components/ui';
+
+type SortKey = 'rank' | 'total' | 'titles' | 'awards' | 'records' | 'milestones' | 'playoffs' | 'sustained';
+
+const COLS: { k: SortKey; label: string }[] = [
+  { k: 'total', label: 'Total' },
+  { k: 'titles', label: 'Titles' },
+  { k: 'awards', label: 'Awards' },
+  { k: 'records', label: 'Records' },
+  { k: 'milestones', label: 'Marks' },
+  { k: 'playoffs', label: 'Runs' },
+  { k: 'sustained', label: 'Season' },
+];
+
+const SOURCE: { id: LegacySource; label: string }[] = [
+  { id: 'title', label: 'Titles' },
+  { id: 'award', label: 'Awards' },
+  { id: 'record', label: 'Records' },
+  { id: 'milestone', label: 'Milestones' },
+  { id: 'playoffs', label: 'Playoff runs' },
+  { id: 'sustained', label: 'Season Game Score' },
+];
+
+export function useLegacyBoard() {
+  const { seasons, consts } = useLeague();
+  return useMemo(() => {
+    const games = SEASONS.flatMap((season) => seasons[season].games.map((g) => ({
+      season,
+      playoff: g.playoff,
+      full: g.full,
+      sides: g.sides,
+    })));
+    const qualify: Record<string, number> = {};
+    for (const season of SEASONS) qualify[season] = qualifyMin(seasons[season]);
+    return scoreLegacy({
+      champs: [
+        { season: 's1', players: consts.S1CHAMPS },
+        { season: 's2', players: consts.S2CHAMPS },
+      ],
+      awards: [
+        ...consts.AW.filter((a) => !a.team).map((a) => ({ season: 's1', name: a.name, players: a.players.map((p) => p[0]) })),
+        ...consts.AW2O.filter((a) => !a.pending).map((a) => ({ season: 's2', name: a.name, players: a.w || [] })),
+      ],
+      games,
+      runs: SEASONS.flatMap((season) => (seasons[season].playoff_runs || []).map((r) => ({ player: r.player, season, gs: r.gs }))),
+      qualifyMin: qualify,
+      marks: MILESTONE_MARKS,
+    });
+  }, [seasons, consts]);
+}
+
+function places(weights: readonly number[]) {
+  const bits: string[] = [];
+  let i = 0;
+  while (i < weights.length) {
+    let j = i;
+    while (j + 1 < weights.length && weights[j + 1] === weights[i]) j++;
+    const label = i === j ? `#${i + 1}` : `#${i + 1}–${j + 1}`;
+    bits.push(`${label} ${legacyFmt(weights[i])}`);
+    i = j + 1;
+  }
+  return bits.join(', ');
+}
+
+export function Legacy() {
+  const rows = useLegacyBoard();
+  const hof = rows.filter((r) => r.hof);
+  const [key, setKey] = useState<SortKey>('rank');
+  const [dir, setDir] = useState(1);
+  const [showAll, setShowAll] = useState(false);
+
+  const sorted = useMemo(() => {
+    const copy = rows.slice();
+    copy.sort((a, b) => {
+      const d = (a[key] - b[key]) * dir;
+      if (d) return d;
+      return a.rank - b.rank;
+    });
+    return copy;
+  }, [rows, key, dir]);
+  const shown = showAll ? sorted : sorted.slice(0, 15);
+
+  function sortBy(k: SortKey) {
+    if (key === k) setDir((d) => -d);
+    else {
+      setKey(k);
+      setDir(k === 'rank' ? 1 : -1);
+    }
+  }
+
+  return (
+    <div className="min-w-0">
+      <PageHead
+        kicker="Records"
+        title="Legacy score"
+        sub={`All-time score from titles, voted awards, records, career milestones, playoff runs, and season-long Game Score. Hall of Fame is the top ${HOF_SIZE}. Ties go to individual points (everything but titles), then regular-season Game Score. Graded-out lines are left out.`}
+      />
+
+      <h2 className="mb-2 font-display text-2xl font-bold uppercase text-gold">Hall of Fame</h2>
+      <ol className="grid gap-2 sm:grid-cols-2">
+        {hof.map((r) => (
+          <li key={r.player} className="flex min-w-0 items-baseline justify-between gap-3 rounded-lg border border-gold bg-panel px-3 py-2">
+            <span className="min-w-0">
+              <span className="nums mr-2 font-display text-lg font-bold text-gold">{r.rank}</span>
+              <PlayerLink name={r.player} className="min-w-0" />
+            </span>
+            <span className="nums shrink-0 font-mono text-lg font-semibold">{legacyFmt(r.total)}</span>
+          </li>
+        ))}
+      </ol>
+
+      <h2 className="mb-2 mt-8 font-display text-2xl font-bold uppercase">Ranking</h2>
+      <p className="mb-2 text-xs text-muted sm:hidden">Swipe the table. The player column stays put.</p>
+      <div className="scroll-table rounded-lg border border-line bg-panel">
+        <table>
+          <thead>
+            <tr>
+              <th className={key === 'rank' ? 'on' : ''}>
+                <button type="button" className="sort hit" onClick={() => sortBy('rank')}>Player{key === 'rank' ? (dir > 0 ? ' ↑' : ' ↓') : ''}</button>
+              </th>
+              {COLS.map((c) => (
+                <th key={c.k} className={key === c.k ? 'on' : ''}>
+                  <button type="button" className="sort hit" onClick={() => sortBy(c.k)}>
+                    {c.label}{key === c.k ? (dir < 0 ? ' ↓' : ' ↑') : ''}
+                  </button>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map((r) => (
+              <tr key={r.player} className={r.hof ? 'text-gold' : ''}>
+                <td className={r.hof ? '!text-gold' : ''}>
+                  <span className="nums mr-2 text-xs font-medium">{r.rank}</span>
+                  <PlayerLink name={r.player} className={r.hof ? 'text-gold' : ''} />
+                </td>
+                {COLS.map((c) => (
+                  <td key={c.k} className={cx(key === c.k && 'sorted', c.k === 'total' && 'font-semibold')}>{legacyFmt(r[c.k])}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {sorted.length > 15 && (
+        <button type="button" className="hit mt-3 text-sm font-semibold text-accent" onClick={() => setShowAll((v) => !v)}>
+          {showAll ? 'Show top 15' : `Show all ${sorted.length}`}
+        </button>
+      )}
+
+      <h2 className="mb-2 mt-8 font-display text-2xl font-bold uppercase">How it scores</h2>
+      <Card>
+        <ul className="grid gap-2 text-sm">
+          <Score label="Championship" value={String(LEGACY_WEIGHTS.title)} note="Each player on the Season 1 or Season 2 championship roster." />
+          <Score label="MVP" value={String(LEGACY_WEIGHTS.awards.mvp)} />
+          <Score label="Finals MVP" value={String(LEGACY_WEIGHTS.awards.finalsMvp)} />
+          <Score label="Defensive Player of the Year" value={String(LEGACY_WEIGHTS.awards.dpoy)} />
+          <Score label="All-Pact 1st Team" value={String(LEGACY_WEIGHTS.awards.allPact1)} />
+          <Score label="Newcomer of the Year" value={String(LEGACY_WEIGHTS.awards.newcomer)} />
+          <Score label="Most Improved" value={String(LEGACY_WEIGHTS.awards.mip)} note="Co-winners each get the full amount." />
+          <Score label="All-Pact 2nd Team" value={String(LEGACY_WEIGHTS.awards.allPact2)} />
+          <Score label="All-Pact 1st Team Defense" value={String(LEGACY_WEIGHTS.awards.allDefense)} />
+          <Score label="Coach / GM of the Year" value={String(LEGACY_WEIGHTS.awards.coachGm)} />
+          <Score label="Captain / GM of the Year" value={String(LEGACY_WEIGHTS.awards.captainGm)} />
+          <Score label="Single-game record" value={String(LEGACY_WEIGHTS.record.game)} note="Regular season points, rebounds, assists, steals, or blocks. Tied holders split it." />
+          <Score label="Single-season record" value={String(LEGACY_WEIGHTS.record.season)} note="Best regular-season total for those same stats. Tied holders split it." />
+          {MILESTONE_MARKS.map((m) => (
+            <Score
+              key={m.stat}
+              label={`${m.label[0].toUpperCase()}${m.label.slice(1)} milestones`}
+              value={LEGACY_WEIGHTS.milestones[m.stat].join('/')}
+              note={`${m.marks.join('/')} career, regular season. Each rung adds its own points.`}
+            />
+          ))}
+          <Score label="Playoff runs" value={places(LEGACY_WEIGHTS.playoffRun)} note="Top 10 all-time by average Game Score. Every run in the top 10 counts." />
+          <Score label="Season Game Score" value={places(LEGACY_WEIGHTS.sustained)} note="Each season, among qualified regular-season players. Season 3 counts as it stands." />
+        </ul>
+      </Card>
+    </div>
+  );
+}
+
+function Score({ label, value, note }: { label: string; value: string; note?: string }) {
+  return (
+    <li className="flex min-w-0 items-baseline justify-between gap-3 border-b border-line pb-2 last:border-0">
+      <span className="min-w-0">
+        <span className="font-semibold">{label}</span>
+        {note && <span className="mt-0.5 block text-xs text-muted">{note}</span>}
+      </span>
+      <span className="nums shrink-0 font-mono text-sm">{value}</span>
+    </li>
+  );
+}
+
+export function LegacyCard({ name }: { name: string }) {
+  const { season } = useRoute();
+  const rows = useLegacyBoard();
+  const row = rows.find((r) => r.player === name);
+  return (
+    <Card className={row?.hof ? 'border-gold' : ''}>
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div className="min-w-0">
+          <div className="kicker">Legacy</div>
+          <h2 className="mt-1 font-display text-2xl font-extrabold uppercase leading-none">
+            {row ? `#${row.rank}` : 'Unranked'}
+            {row?.hof && <span className="ml-2 text-gold">Hall of Fame</span>}
+          </h2>
+        </div>
+        <div className="text-right">
+          <div className="nums font-display text-4xl font-extrabold leading-none text-accent">{row ? legacyFmt(row.total) : '0'}</div>
+          <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">Legacy score</div>
+        </div>
+      </div>
+      {!row ? (
+        <p className="mt-2 text-sm text-muted">No legacy points yet.</p>
+      ) : (
+        <Breakdown row={row} />
+      )}
+      <a href={viewHash(season, 'records-legacy')} className="mt-3 inline-block text-xs font-semibold uppercase tracking-wider text-accent">Full ranking</a>
+    </Card>
+  );
+}
+
+function Breakdown({ row }: { row: LegacyRow }) {
+  return (
+    <div className="mt-3">
+      {SOURCE.map((source) => {
+        const lines = row.lines.filter((l) => l.source === source.id);
+        if (!lines.length) return null;
+        const sub = lines.reduce((n, l) => n + l.points, 0);
+        return (
+          <section key={source.id} className="border-t border-line py-2">
+            <div className="flex items-baseline justify-between gap-3 text-xs font-semibold uppercase tracking-wide text-muted">
+              <span>{source.label}</span>
+              <span className="nums font-mono">{legacyFmt(sub)}</span>
+            </div>
+            <ul className="mt-1">
+              {lines.map((l) => (
+                <li key={l.label} className="flex min-w-0 items-baseline justify-between gap-3 py-0.5 text-sm">
+                  <span className="min-w-0 truncate">{l.label}</span>
+                  <span className="nums shrink-0 font-mono">+{legacyFmt(l.points)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+      <p className="mt-2 text-xs text-muted">
+        Individual points {legacyFmt(row.individual)}
+        {row.careerGs != null ? ` · career Game Score ${legacyFmt(row.careerGs)}` : ''}
+      </p>
+    </div>
+  );
+}
