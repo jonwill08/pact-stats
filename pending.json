@@ -1,1 +1,160 @@
-{}
+{
+ "1580251615586287817": {
+  "kind": "add_game",
+  "args": {
+   "date": "Dec 8",
+   "notes": "TOP1ALLTIME isn't on Team Algorithm's roster (B Evans 4 is), so he's probably a fill-in.",
+   "sides": [
+    {
+     "team": "Team Algorithm (SLIMEMAL80)",
+     "pts": 78,
+     "players": [
+      {
+       "p": "rkwilli35_",
+       "g": "A+",
+       "pts": 16,
+       "reb": 0,
+       "ast": 19,
+       "stl": 1,
+       "blk": 1,
+       "to": 4,
+       "fg": "8/11",
+       "tp": "0/3",
+       "ft": "0/0"
+      },
+      {
+       "p": "VenmoNote",
+       "g": "A-",
+       "pts": 22,
+       "reb": 0,
+       "ast": 1,
+       "stl": 1,
+       "blk": 0,
+       "to": 0,
+       "fg": "9/12",
+       "tp": "4/6",
+       "ft": "0/3"
+      },
+      {
+       "p": "JohnnyNoHands",
+       "g": "A+",
+       "pts": 17,
+       "reb": 8,
+       "ast": 5,
+       "stl": 4,
+       "blk": 3,
+       "to": 1,
+       "fg": "7/8",
+       "tp": "1/1",
+       "ft": "2/2"
+      },
+      {
+       "p": "SLIMEMAL80",
+       "g": "B+",
+       "pts": 9,
+       "reb": 13,
+       "ast": 2,
+       "stl": 1,
+       "blk": 0,
+       "to": 4,
+       "fg": "4/5",
+       "tp": "1/1",
+       "ft": "0/2"
+      },
+      {
+       "p": "TOP1ALLTIME",
+       "g": "A-",
+       "pts": 14,
+       "reb": 5,
+       "ast": 1,
+       "stl": 3,
+       "blk": 1,
+       "to": 2,
+       "fg": "6/11",
+       "tp": "2/7",
+       "ft": "0/0"
+      }
+     ]
+    },
+    {
+     "team": "Team Tre (szning)",
+     "pts": 45,
+     "players": [
+      {
+       "p": "szning",
+       "g": "B-",
+       "pts": 19,
+       "reb": 0,
+       "ast": 2,
+       "stl": 5,
+       "blk": 0,
+       "to": 4,
+       "fg": "8/11",
+       "tp": "1/1",
+       "ft": "2/2"
+      },
+      {
+       "p": "EmanDaGawd2140",
+       "g": "C+",
+       "pts": 7,
+       "reb": 4,
+       "ast": 0,
+       "stl": 0,
+       "blk": 0,
+       "to": 2,
+       "fg": "2/10",
+       "tp": "1/3",
+       "ft": "2/2"
+      },
+      {
+       "p": "GGucci187",
+       "g": "D+",
+       "pts": 7,
+       "reb": 1,
+       "ast": 3,
+       "stl": 2,
+       "blk": 0,
+       "to": 2,
+       "fg": "3/13",
+       "tp": "0/6",
+       "ft": "1/2"
+      },
+      {
+       "p": "Xx_RAIDER_ICY_xX",
+       "g": "B-",
+       "pts": 4,
+       "reb": 11,
+       "ast": 4,
+       "stl": 1,
+       "blk": 1,
+       "to": 2,
+       "fg": "2/6",
+       "tp": "0/0",
+       "ft": "0/0"
+      },
+      {
+       "p": "hunchochan",
+       "g": "C",
+       "pts": 8,
+       "reb": 2,
+       "ast": 1,
+       "stl": 0,
+       "blk": 0,
+       "to": 1,
+       "fg": "4/11",
+       "tp": "0/4",
+       "ft": "0/0"
+      }
+     ]
+    }
+   ]
+  },
+  "by": "cassiusclayed",
+  "sources": [
+   [
+    1559556046270501017,
+    1580084887224983573
+   ]
+  ]
+ }
+}
