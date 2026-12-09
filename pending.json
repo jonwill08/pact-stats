@@ -1,1 +1,160 @@
-{}
+{
+ "1580251656774230060": {
+  "kind": "add_game",
+  "args": {
+   "date": "Dec 8",
+   "sides": [
+    {
+     "team": "Team Tre (szning)",
+     "pts": 47,
+     "players": [
+      {
+       "p": "EmanDaGawd2140",
+       "g": "B",
+       "pts": 4,
+       "reb": 2,
+       "ast": 3,
+       "stl": 1,
+       "blk": 0,
+       "to": 2,
+       "fg": "2/6",
+       "tp": "0/1",
+       "ft": "0/0"
+      },
+      {
+       "p": "GGucci187",
+       "g": "B+",
+       "pts": 12,
+       "reb": 2,
+       "ast": 1,
+       "stl": 3,
+       "blk": 0,
+       "to": 2,
+       "fg": "4/8",
+       "tp": "1/2",
+       "ft": "3/4"
+      },
+      {
+       "p": "szning",
+       "g": "A-",
+       "pts": 16,
+       "reb": 2,
+       "ast": 4,
+       "stl": 0,
+       "blk": 1,
+       "to": 1,
+       "fg": "7/16",
+       "tp": "2/5",
+       "ft": "0/1"
+      },
+      {
+       "p": "Xx_RAIDER_ICY_xX",
+       "g": "A-",
+       "pts": 10,
+       "reb": 9,
+       "ast": 6,
+       "stl": 0,
+       "blk": 3,
+       "to": 2,
+       "fg": "5/7",
+       "tp": "0/1",
+       "ft": "0/0"
+      },
+      {
+       "p": "hunchochan",
+       "g": "B",
+       "pts": 5,
+       "reb": 11,
+       "ast": 2,
+       "stl": 0,
+       "blk": 0,
+       "to": 2,
+       "fg": "2/4",
+       "tp": "1/2",
+       "ft": "0/0"
+      }
+     ]
+    },
+    {
+     "team": "Team Algorithm (SLIMEMAL80)",
+     "pts": 49,
+     "players": [
+      {
+       "p": "rkwilli35_",
+       "g": "A-",
+       "pts": 7,
+       "reb": 0,
+       "ast": 10,
+       "stl": 1,
+       "blk": 0,
+       "to": 2,
+       "fg": "3/7",
+       "tp": "0/2",
+       "ft": "1/2"
+      },
+      {
+       "p": "VenmoNote",
+       "g": "B",
+       "pts": 28,
+       "reb": 0,
+       "ast": 1,
+       "stl": 0,
+       "blk": 0,
+       "to": 1,
+       "fg": "10/17",
+       "tp": "7/11",
+       "ft": "1/2"
+      },
+      {
+       "p": "JohnnyNoHands",
+       "g": "A-",
+       "pts": 5,
+       "reb": 5,
+       "ast": 1,
+       "stl": 5,
+       "blk": 0,
+       "to": 0,
+       "fg": "2/5",
+       "tp": "1/2",
+       "ft": "0/0"
+      },
+      {
+       "p": "SLIMEMAL80",
+       "g": "B",
+       "pts": 0,
+       "reb": 5,
+       "ast": 2,
+       "stl": 1,
+       "blk": 2,
+       "to": 0,
+       "fg": "0/4",
+       "tp": "0/2",
+       "ft": "0/0"
+      },
+      {
+       "p": "TOP1ALLTIME",
+       "g": "B+",
+       "pts": 9,
+       "reb": 8,
+       "ast": 1,
+       "stl": 0,
+       "blk": 0,
+       "to": 2,
+       "fg": "4/7",
+       "tp": "1/1",
+       "ft": "0/0"
+      }
+     ]
+    }
+   ],
+   "notes": "TOP1ALLTIME isn't on Team Algorithm's roster (likely a sub for B Evans 4); nobody was greyed out."
+  },
+  "by": "cassiusclayed",
+  "sources": [
+   [
+    1559556046270501017,
+    1580084887224983573
+   ]
+  ]
+ }
+}
