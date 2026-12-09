@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { SEASON_NAME, type SeasonKey, type TaggedGame } from '../types';
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
-import { awardRace, CHAMPION } from '../lib/awards';
+import { awardRace, CHAMPION, gamesBeforeWeek, snapshotSeason, withMovement, type RankMove } from '../lib/awards';
 import { career, tagGames } from '../lib/career';
 import { fmt, shortTeam } from '../lib/format';
 import { qualifyMin } from '../lib/standings';
@@ -16,24 +16,33 @@ export function Awards() {
     const qp = qualifyMin(seasons.s2);
     const prior = new Set<string>();
     for (const g of [...seasons.s1.games, ...seasons.s2.games]) for (const s of g.sides) for (const p of s.players) prior.add(p.p);
-    const cards = awardRace(seasons.s3, seasons.s2, prior, qa, qp);
+    const now = awardRace(seasons.s3, seasons.s2, prior, qa, qp);
+    const early = gamesBeforeWeek(seasons.s3.games);
+    const snap = snapshotSeason(early);
+    const cards = withMovement(now, awardRace(snap, seasons.s2, prior, qualifyMin(snap), qp));
     const ng = seasons.s3.games.filter((g) => !g.playoff).length;
     return (
-      <div>
-        <PageHead kicker="League" title="Season 3 award race" sub={`Where the awards would land if the season ended today, from ${ng} games. Only qualified players (${qa}+ games). These are stat projections, not the league vote. Official Season 1 and 2 awards are on those seasons.`} />
+      <div className="min-w-0">
+        <PageHead kicker="League" title="Season 3 award race" sub={`Where the awards would land if the season ended today, from ${ng} games. Only qualified players (${qa}+ games). Arrows compare to a week ago. These are stat projections, not the league vote. Official Season 1 and 2 awards are on those seasons.`} />
         <div className="grid gap-3 md:grid-cols-2">
           {cards.map((c) => (
             <Card key={c.title}>
               <div className="flex items-center justify-between gap-2">
-                <h2 className="font-display text-lg font-bold uppercase">{c.title}</h2>
-                <span className="rounded-full bg-bad px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Live</span>
+                <h2 className="min-w-0 font-display text-lg font-bold uppercase">{c.title}</h2>
+                <span className="shrink-0 rounded-full bg-bad px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Live</span>
               </div>
               <p className="mt-1 text-xs text-muted">{c.how}</p>
               <ol className="mt-2 space-y-2">
                 {c.rows.map((r, i) => (
-                  <li key={r.name + i} className="flex items-baseline justify-between gap-3 text-sm">
-                    <span><PlayerLink name={r.name} /><span className="block text-xs text-muted">{r.sub}</span></span>
-                    <span className="nums font-mono font-semibold">{r.value}</span>
+                  <li key={r.name + i} className="flex min-w-0 items-baseline justify-between gap-2 text-sm">
+                    <span className="min-w-0">
+                      <span className="flex min-w-0 items-center gap-1.5">
+                        <PlayerLink name={r.name} className="min-w-0 truncate" />
+                        {r.move && <MoveMark move={r.move} />}
+                      </span>
+                      <span className="block truncate text-xs text-muted">{r.sub}</span>
+                    </span>
+                    <span className="nums shrink-0 font-mono font-semibold">{r.value}</span>
                   </li>
                 ))}
                 {!c.rows.length && <li className="text-sm text-muted">Nobody qualifies yet.</li>}
@@ -281,6 +290,19 @@ export function Transactions() {
       </ol>
     </div>
   );
+}
+
+function MoveMark({ move }: { move: RankMove }) {
+  if (move.kind === 'new') {
+    return <span className="shrink-0 rounded bg-accent px-1.5 py-px text-[10px] font-bold tracking-wider text-ink">NEW</span>;
+  }
+  if (move.kind === 'up') {
+    return <span className="nums shrink-0 font-semibold text-good" aria-label={`Up ${move.spots}`}>▲{move.spots}</span>;
+  }
+  if (move.kind === 'down') {
+    return <span className="nums shrink-0 font-semibold text-bad" aria-label={`Down ${move.spots}`}>▼{move.spots}</span>;
+  }
+  return <span className="shrink-0 text-muted" aria-label="No change">–</span>;
 }
 
 function tone(type: string) {

@@ -1,6 +1,9 @@
-import type { PlayerAvg, SeasonData, SeasonKey } from '../types';
-import { fmt, shortTeam } from './format';
+import type { BoxPlayer, Game, PlayerAvg, SeasonData, SeasonKey } from '../types';
+import { fmt, gameScore, shortTeam } from './format';
 import { winPct } from './analytics';
+import { daysEarlier, latestSlateDate, parseSlateDate, rankMove, type RankMove } from './rankMove';
+
+export { rankMove, type RankMove };
 
 export const CHAMPION: Partial<Record<SeasonKey, string>> = {
   s1: 'Team Tone',
@@ -11,6 +14,7 @@ export interface RaceRow {
   name: string;
   value: string;
   sub: string;
+  move?: RankMove;
 }
 export interface RaceCard {
   title: string;
@@ -90,4 +94,166 @@ export function awardRace(current: SeasonData, prior: SeasonData, priorPlayers: 
       byGs.slice(5, 10).map((p) => line(p, fmt(p.gs), `${fmt(p.pts)} pts · ${fmt(p.reb)} reb · ${fmt(p.ast)} ast`)),
     ),
   ];
+}
+
+const MSHRINK = 3;
+/** Matches season_meta.json s3: cutcarter guards the opposing point guard. */
+const MATCHUP_RULES: Record<string, number> = { cutcarter: 0 };
+
+function assignSlots(players: BoxPlayer[]) {
+  const a = players.map((_, i) => i);
+  players.forEach((p, k) => {
+    const t = MATCHUP_RULES[p.p];
+    if (t != null && t !== k && t < a.length) {
+      const j = a.indexOf(t);
+      const tmp = a[j];
+      a[j] = a[k];
+      a[k] = tmp;
+    }
+  });
+  return a;
+}
+
+/** Player and team numbers from a slice of regular-season games, rounded like compute2. */
+export function snapshotSeason(games: Game[]): SeasonData {
+  const stand: Record<string, { w: number; l: number; gp: number; pf: number; pa: number }> = {};
+  const log: Record<string, { id: number; pts: number }[]> = {};
+  for (const g of games) {
+    if (g.playoff || g.sides.length < 2) continue;
+    for (const s of g.sides) {
+      for (const p of s.players) {
+        if (p.note === 'Graded out') continue;
+        (log[p.p] ||= []).push({ id: g.id, pts: p.pts });
+      }
+    }
+  }
+  type Acc = {
+    gp: number; gsn: number; gs: number; pts: number; reb: number; ast: number;
+    stl: number; blk: number; teams: Record<string, number>; msum: number; mn: number;
+  };
+  const P: Record<string, Acc> = {};
+  for (const g of games) {
+    if (g.playoff || g.sides.length < 2) continue;
+    const [a, b] = g.sides;
+    for (const [s, o] of [[a, b], [b, a]] as const) {
+      const t = (stand[s.team] ||= { w: 0, l: 0, gp: 0, pf: 0, pa: 0 });
+      t.gp++;
+      t.pf += s.pts;
+      t.pa += o.pts;
+      if (s.pts > o.pts) t.w++;
+      else t.l++;
+    }
+    g.sides.forEach((s, si) => {
+      const o = g.sides[1 - si];
+      const slots = assignSlots(s.players);
+      s.players.forEach((p, r) => {
+        const d = (P[p.p] ||= { gp: 0, gsn: 0, gs: 0, pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, teams: {}, msum: 0, mn: 0 });
+        d.gp++;
+        d.pts += p.pts;
+        d.reb += p.reb;
+        d.ast += p.ast;
+        d.stl += p.stl;
+        d.blk += p.blk;
+        d.teams[s.team] = (d.teams[s.team] || 0) + 1;
+        if (!g.full) return;
+        d.gs += gameScore(p);
+        d.gsn++;
+        if (p.note === 'Graded out') return;
+        const qi = slots[r] ?? r;
+        const q = o.players[qi] ?? o.players[Math.min(r, o.players.length - 1)];
+        if (!q || q.note === 'Graded out') return;
+        const oth = (log[q.p] || []).filter((x) => x.id !== g.id);
+        if (oth.length >= 2) {
+          const ep = oth.reduce((sum, x) => sum + x.pts, 0) / oth.length;
+          d.msum += q.pts - ep;
+          d.mn++;
+        }
+      });
+    });
+  }
+  const round1 = (n: number) => Math.round(n * 10) / 10;
+  const players = Object.entries(P).map(([name, d]) => {
+    let team = '';
+    let best = -1;
+    for (const [t, n] of Object.entries(d.teams)) {
+      if (n > best) {
+        best = n;
+        team = t;
+      }
+    }
+    const row = {
+      player: name,
+      team,
+      teams: d.teams,
+      gp: d.gp,
+      w: 0,
+      pts: round1(d.pts / d.gp),
+      reb: round1(d.reb / d.gp),
+      ast: round1(d.ast / d.gp),
+      stl: round1(d.stl / d.gp),
+      blk: round1(d.blk / d.gp),
+      to: 0,
+      fg: null,
+      tp: null,
+      ft: null,
+      fgma: '',
+      tpma: '',
+      ftma: '',
+      opp: 0,
+      net: 0,
+      ofg: null,
+      ofgma: '',
+      grd: '',
+      partial: false,
+      gs: d.gsn ? round1(d.gs / d.gsn) : null,
+      pie: null,
+      piep: null,
+      drtg: null,
+      drp: null,
+      mpm: d.mn ? round1(d.msum / (d.mn + MSHRINK)) : null,
+      mraw: null,
+      mgsd: null,
+      msum: d.msum,
+      mn: d.mn,
+      mlog: [],
+      gsp: null,
+      ts: null,
+      tsp: null,
+    } satisfies PlayerAvg;
+    return row;
+  });
+  return {
+    players,
+    po_players: [],
+    by_pos: {},
+    po_by_pos: {},
+    games,
+    standings: Object.entries(stand).map(([team, v]) => ({ team, crew: '', sw: 0, sl: 0, ...v })),
+    series: [],
+  };
+}
+
+/** Regular-season games dated before the latest game date minus 7 days. */
+export function gamesBeforeWeek(games: Game[]): Game[] {
+  const reg = games.filter((g) => !g.playoff && g.date);
+  const labels = reg.map((g) => g.date as string);
+  const latest = latestSlateDate(labels);
+  if (!latest) return [];
+  const cut = daysEarlier(latest, 7);
+  return reg.filter((g) => {
+    const d = parseSlateDate(g.date as string, labels);
+    return d != null && d.getTime() < cut.getTime();
+  });
+}
+
+export function withMovement(current: RaceCard[], past: RaceCard[]): RaceCard[] {
+  return current.map((card) => {
+    const prev = past.find((c) => c.title === card.title);
+    const previous = prev ? prev.rows.map((r) => r.name) : [];
+    const names = card.rows.map((r) => r.name);
+    return {
+      ...card,
+      rows: card.rows.map((r) => ({ ...r, move: rankMove(r.name, names, previous) })),
+    };
+  });
 }
