@@ -212,6 +212,11 @@ def series():
         out.append(dict(round=s["round"], keys=[g["key"] for g in gs], a=s["a"], b=s["b"], wa=w[s["a"]], wb=w[s["b"]]))
     return out
 
+from recap import recap as _recap
+for _g in GM:
+    if _g.get("full"):
+        _g["recap"] = _recap(_g)
+
 LG = league(reg)
 LGR = {k: round(v, 1) for k, v in LG.items()}
 data = dict(slotd=[round(500*x, 1) for x in SLOTD], slotb=[round(x, 1) for x in SLOTB],
