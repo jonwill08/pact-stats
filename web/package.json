@@ -8,7 +8,7 @@
     "prebuild": "node ../scripts/stage-data.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types --test src/lib/rankMove.test.ts"
+    "test": "node --experimental-strip-types --test src/lib/*.test.ts"
   },
   "dependencies": {
     "react": "^19.0.0",
