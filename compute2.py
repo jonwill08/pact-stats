@@ -227,5 +227,8 @@ data = dict(slotd=[round(500*x, 1) for x in SLOTD], slotb=[round(x, 1) for x in 
             games=GM, standings=standings(reg), series=series())
 from nba_comps import attach_nba_comps
 attach_nba_comps(data["players"], reg)
+from playoff_runs import MIN_GAMES, playoff_runs
+data["playoff_runs"] = playoff_runs(po, SEASON)
+data["playoff_run_min"] = MIN_GAMES
 json.dump(data, open(OUT[SEASON], "w"))
 print(SEASON, len(reg), "reg games,", len(po), "playoff games,", len(data["players"]), "players")

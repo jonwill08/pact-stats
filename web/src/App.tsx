@@ -9,6 +9,7 @@ import { GamePage, Games, Matchups, Playoffs } from './pages/Games';
 import { PlayerPage } from './pages/PlayerPage';
 import { TeamPage } from './pages/TeamPage';
 import { Hall, RecordBook } from './pages/Records';
+import { PlayoffRuns } from './pages/PlayoffRuns';
 import { Awards, Contracts, Leaders, Rosters, Transactions } from './pages/LeaguePages';
 
 function Router() {
@@ -45,6 +46,9 @@ function Router() {
         break;
       case 'records-book':
         page = <RecordBook />;
+        break;
+      case 'records-runs':
+        page = <PlayoffRuns />;
         break;
       case 'records-fame':
         page = <Hall mode="fame" />;

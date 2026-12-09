@@ -8,7 +8,9 @@ def season(fn):
     keep = lambda p: p['player'] not in HIDDEN
     return dict(players=[{k: v for k, v in p.items() if k != 'mlog'} for p in d['players'] if keep(p)],
                 po_players=[{k: v for k, v in p.items() if k != 'mlog'} for p in d['po_players'] if keep(p)],
-                games=d['games'], standings=d['standings'], series=d['series'])
+                games=d['games'], standings=d['standings'], series=d['series'],
+                playoff_runs=d.get('playoff_runs') or [],
+                playoff_run_min=d.get('playoff_run_min'))
 S = {'1': season('data2.json'), '2': season('data_s2.json'), '3': season('data_s3.json')}
 S['1'].update(status='final', champion='Team Tone',
               awards=[{'award': a['name'], **({'team': a['team']} if a.get('team') else {}), 'players': [x[0] for x in a.get('players', [])]} for a in C['AW']])
