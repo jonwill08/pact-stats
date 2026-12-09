@@ -34,8 +34,9 @@ const NAV: { id: string; label: string; pages: { id: string; label: string }[] }
     pages: [
       { id: 'records-book', label: 'Record book' },
       { id: 'records-milestones', label: 'Milestones' },
+      { id: 'records-legacy', label: 'Legacy' },
       { id: 'records-runs', label: 'Playoff runs' },
-      { id: 'records-fame', label: 'Hall of Fame' },
+      { id: 'records-fame', label: 'Instant Classics' },
       { id: 'records-stinkers', label: 'Hall of Stinkers' },
       { id: 'records-ass', label: 'Generationally Ass' },
     ],

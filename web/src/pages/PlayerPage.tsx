@@ -11,6 +11,7 @@ import { Card, Empty, PageHead, PlayerLink, StatCell, TeamLink, placeLabel } fro
 import { GameLog, type LogRow } from '../components/GameLog';
 import { BestRunCard } from './PlayoffRuns';
 import { PlayerMilestoneLine } from './Milestones';
+import { LegacyCard } from './Legacy';
 
 function rank(pool: PlayerAvg[], name: string, key: keyof PlayerAvg, higher = true) {
   const me = pool.find((p) => p.player === name);
@@ -74,12 +75,15 @@ export function PlayerPage({ name }: { name: string }) {
   const played = SEASONS.filter((k) => seasons[k].players.some((p) => p.player === name) || seasons[k].po_players.some((p) => p.player === name));
   if (!reg && !po) {
     return (
-      <Empty>
-        {name} has no {SEASON_NAME[season]} line.
-        {played.length > 0 && (
-          <span> See {played.map((k) => <a key={k} className="mx-1 text-accent" href={playerHash(k, name)}>{SEASON_NAME[k]}</a>)}.</span>
-        )}
-      </Empty>
+      <div className="grid min-w-0 gap-4">
+        <Empty>
+          {name} has no {SEASON_NAME[season]} line.
+          {played.length > 0 && (
+            <span> See {played.map((k) => <a key={k} className="mx-1 text-accent" href={playerHash(k, name)}>{SEASON_NAME[k]}</a>)}.</span>
+          )}
+        </Empty>
+        <LegacyCard name={name} />
+      </div>
     );
   }
   const p = (reg || po)!;
@@ -180,6 +184,8 @@ export function PlayerPage({ name }: { name: string }) {
           </div>
         )}
       </div>
+
+      <LegacyCard name={name} />
 
       {reg && (
         <Card>

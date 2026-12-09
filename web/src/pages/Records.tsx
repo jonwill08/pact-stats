@@ -76,7 +76,7 @@ export function RecordBook() {
 export function Hall({ mode }: { mode: 'fame' | 'stink' | 'ass' }) {
   const cut = useCut();
   const rows = useMemo(() => hall(cut.games, cut.all), [cut.games, cut.all]);
-  const title = mode === 'fame' ? 'Hall of Fame' : mode === 'stink' ? 'Hall of Stinkers' : 'Generationally Ass';
+  const title = mode === 'fame' ? 'Instant Classics' : mode === 'stink' ? 'Hall of Stinkers' : 'Generationally Ass';
   const list = mode === 'fame' ? rows.slice().reverse().slice(0, 10) : mode === 'stink' ? rows.filter((x) => x.grade !== 'F').slice(0, 10) : rows.filter((x) => x.grade === 'F');
   const blurb = mode === 'fame'
     ? 'The 10 best single games by Game Score.'

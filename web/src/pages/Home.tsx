@@ -137,7 +137,7 @@ export function Home() {
           </ol>
         </Card>
         <Card>
-          <h2 className="font-display text-xl font-bold uppercase tracking-wide">Top performers{last?.date ? ` · ${last.date}` : ''}</h2>
+          <h2 className="font-display text-xl font-bold uppercase tracking-wide">Instant Classics{last?.date ? ` · ${last.date}` : ''}</h2>
           <ol className="mt-3 space-y-2">
             {performers.map((x, i) => (
               <li key={x.key + x.player} className="grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-2 text-sm">
