@@ -1,0 +1,269 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode } from 'react';
+import { CURRENT, SEASON_NAME, SEASONS, type SeasonKey } from '../types';
+import { useLeague } from '../data/LeagueContext';
+import { cx, shortTeam } from '../lib/format';
+import { gameHash, parseRoute, playerHash, teamHash, viewHash } from '../lib/hash';
+import { useRoute } from '../lib/useRoute';
+import { Logo } from './ui';
+
+const NAV: { id: string; label: string; pages: { id: string; label: string }[] }[] = [
+  { id: 'home', label: 'Home', pages: [{ id: 'home', label: 'Home' }] },
+  {
+    id: 'players',
+    label: 'Players',
+    pages: [
+      { id: 'players-stats', label: 'Stats' },
+      { id: 'players-map', label: 'Player map' },
+      { id: 'players-ladder', label: 'Impact ladder' },
+      { id: 'players-compare', label: 'Compare' },
+    ],
+  },
+  {
+    id: 'games',
+    label: 'Games',
+    pages: [
+      { id: 'games-scores', label: 'Box scores' },
+      { id: 'games-playoffs', label: 'Playoffs' },
+      { id: 'games-matchups', label: 'Matchups' },
+    ],
+  },
+  {
+    id: 'records',
+    label: 'Records',
+    pages: [
+      { id: 'records-book', label: 'Record book' },
+      { id: 'records-fame', label: 'Hall of Fame' },
+      { id: 'records-stinkers', label: 'Hall of Stinkers' },
+      { id: 'records-ass', label: 'Generationally Ass' },
+    ],
+  },
+  {
+    id: 'league',
+    label: 'League',
+    pages: [
+      { id: 'league-awards', label: 'Awards' },
+      { id: 'league-leaders', label: 'Leaders' },
+      { id: 'league-rosters', label: 'Rosters' },
+      { id: 'league-contracts', label: 'Contracts' },
+      { id: 'league-moves', label: 'Transactions' },
+    ],
+  },
+];
+
+function goSeason(next: SeasonKey) {
+  const r = parseRoute(location.hash);
+  if (r.kind === 'player') location.hash = playerHash(next, r.name);
+  else if (r.kind === 'team') location.hash = teamHash(next, r.team);
+  else if (r.kind === 'game') location.hash = viewHash(next, 'games-scores');
+  else location.hash = viewHash(next, r.view || 'home');
+}
+
+export function Layout({ children }: { children: ReactNode }) {
+  const route = useRoute();
+  const { seasons, consts } = useLeague();
+  const season = route.season;
+  const data = seasons[season];
+  const view = route.kind === 'view' ? route.view : route.kind === 'player' ? 'players-stats' : 'games-scores';
+  const tab = NAV.find((n) => n.pages.some((p) => p.id === view)) ?? NAV[0];
+  const sub = tab.pages.filter((p) => season !== 's1' || (p.id !== 'league-contracts' && p.id !== 'league-moves'));
+  const games = data.games.slice(-12).reverse();
+
+  const [q, setQ] = useState('');
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const [theme, setTheme] = useState(() => document.documentElement.getAttribute('data-theme') || 'dark');
+
+  const hits = useMemo(() => {
+    const query = q.trim().toLowerCase();
+    if (!query) return [];
+    const players = new Map<string, { team: string; season: SeasonKey }>();
+    for (const k of ['s3', 's2', 's1'] as SeasonKey[]) {
+      for (const p of [...seasons[k].players, ...seasons[k].po_players]) {
+        if (!consts.HIDDEN[p.player] && !players.has(p.player)) players.set(p.player, { team: p.team, season: k });
+      }
+    }
+    const score = (text: string) => {
+      const t = text.toLowerCase();
+      if (t === query) return 0;
+      if (t.startsWith(query)) return 1;
+      if (t.includes(query)) return 2;
+      return 9;
+    };
+    const ps = [...players.entries()]
+      .map(([n, info]) => {
+        const nick = consts.NICK[n] || '';
+        return { kind: 'p' as const, label: n, sub: `${info.team} · ${SEASON_NAME[info.season]}`, hash: playerHash(info.season, n), s: Math.min(score(n), nick ? score(nick) + 1 : 9) };
+      })
+      .filter((x) => x.s < 9);
+    const ts = data.standings
+      .map((t) => ({ kind: 't' as const, label: t.team, sub: `Team · ${SEASON_NAME[season]}`, hash: teamHash(season, t.team), s: Math.min(score(shortTeam(t.team)), score(t.team)) }))
+      .filter((x) => x.s < 9);
+    return [...ts, ...ps].sort((a, b) => a.s - b.s || a.label.localeCompare(b.label)).slice(0, 8);
+  }, [q, seasons, consts, data.standings, season]);
+
+  useEffect(() => {
+    setActive(0);
+  }, [q]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement?.tagName || ''))) {
+        e.preventDefault();
+        input.current?.focus();
+      }
+    };
+    const onClick = (e: MouseEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('click', onClick);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('click', onClick);
+    };
+  }, []);
+
+  function pick(i: number) {
+    const h = hits[i];
+    if (!h) return;
+    location.hash = h.hash;
+    setQ('');
+    setOpen(false);
+    input.current?.blur();
+  }
+
+  function toggleTheme() {
+    const next = theme === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('pact-theme', next);
+    setTheme(next);
+  }
+
+  return (
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
+        <div className="mx-auto flex max-w-site flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3">
+          <a href={viewHash(season, 'home')} className="hit flex items-center gap-3">
+            <Logo className="h-9 w-9 text-accent" />
+            <div>
+              <div className="font-display text-[1.65rem] font-extrabold uppercase leading-none tracking-wide">
+                Pact <span className="text-accent">Elite</span>
+              </div>
+              <div className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">NBA 2K27 crew league</div>
+            </div>
+          </a>
+          <div className="ml-auto flex items-center gap-2">
+            <div className="inline-flex rounded-md border border-line bg-elev p-0.5" role="group" aria-label="Season">
+              {SEASONS.slice().reverse().map((s) => (
+                <button key={s} type="button" className={cx('hit rounded px-2.5 py-1 text-sm font-semibold', s === season ? 'bg-accent text-ink' : 'text-muted hover:text-fg')} aria-pressed={s === season} onClick={() => goSeason(s)}>
+                  S{s.slice(1)}
+                </button>
+              ))}
+            </div>
+            <button type="button" className="hit rounded-md border border-line px-2.5 py-1 text-xs font-semibold text-muted hover:text-fg" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
+              {theme === 'dark' ? 'Light' : 'Dark'}
+            </button>
+          </div>
+          <div ref={box} className="relative w-full sm:w-72" role="search">
+            <input
+              ref={input}
+              value={q}
+              onChange={(e) => {
+                setQ(e.target.value);
+                setOpen(true);
+              }}
+              onFocus={() => q.trim() && setOpen(true)}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowDown') {
+                  setActive((n) => Math.min(hits.length - 1, n + 1));
+                  e.preventDefault();
+                } else if (e.key === 'ArrowUp') {
+                  setActive((n) => Math.max(0, n - 1));
+                  e.preventDefault();
+                } else if (e.key === 'Enter') {
+                  pick(active);
+                  e.preventDefault();
+                } else if (e.key === 'Escape') {
+                  setOpen(false);
+                  input.current?.blur();
+                }
+              }}
+              placeholder="Search players and teams"
+              aria-label="Search players and teams"
+              className="hit w-full rounded-md border border-line bg-elev px-3 py-2 text-sm outline-none placeholder:text-muted"
+            />
+            <kbd className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded border border-line px-1 text-[10px] text-muted sm:inline">/</kbd>
+            {open && q.trim() && (
+              <ul className="absolute z-50 mt-1 max-h-80 w-full overflow-auto rounded-md border border-line bg-panel shadow-card" role="listbox">
+                {hits.length ? (
+                  hits.map((h, i) => (
+                    <li key={h.hash + h.label}>
+                      <button type="button" className={cx('hit flex w-full items-baseline gap-2 px-3 py-2 text-left text-sm', i === active && 'bg-soft')} onMouseDown={(e) => { e.preventDefault(); pick(i); }}>
+                        <span className="kicker !text-[10px]">{h.kind === 't' ? 'Team' : 'Player'}</span>
+                        <span className="font-semibold">{h.kind === 't' ? shortTeam(h.label) : h.label}</span>
+                        <span className="ml-auto truncate text-xs text-muted">{h.sub}</span>
+                      </button>
+                    </li>
+                  ))
+                ) : (
+                  <li className="px-3 py-2 text-sm text-muted">No match</li>
+                )}
+              </ul>
+            )}
+          </div>
+        </div>
+        <nav className="mx-auto flex max-w-site gap-1 overflow-x-auto px-3" aria-label="Sections">
+          {NAV.map((n) => {
+            const first = n.pages.find((p) => season !== 's1' || (p.id !== 'league-contracts' && p.id !== 'league-moves')) ?? n.pages[0];
+            const on = n.id === tab.id;
+            return (
+              <a key={n.id} href={viewHash(season, first.id)} aria-current={on ? 'page' : undefined} className={cx('hit shrink-0 border-b-2 px-3 py-2 text-sm font-semibold', on ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg')}>
+                {n.label}
+              </a>
+            );
+          })}
+        </nav>
+        {sub.length > 1 && (
+          <nav className="mx-auto flex max-w-site gap-1 overflow-x-auto border-t border-line px-3" aria-label="Pages">
+            {sub.map((p) => {
+              const on = route.kind === 'view' && route.view === p.id;
+              return (
+                <a key={p.id} href={viewHash(season, p.id)} aria-current={on ? 'page' : undefined} className={cx('hit shrink-0 px-3 py-2 text-xs font-semibold uppercase tracking-wide', on ? 'text-accent' : 'text-muted hover:text-fg')}>
+                  {p.label}
+                </a>
+              );
+            })}
+          </nav>
+        )}
+      </header>
+
+      {games.length > 0 && (
+        <div className="border-b border-line bg-elev/80">
+          <div className="mx-auto flex max-w-site gap-2 overflow-x-auto px-4 py-2" aria-label="Latest scores">
+            {games.map((g) => {
+              const [a, b] = g.sides;
+              if (!a || !b) return null;
+              const aw = a.pts > b.pts;
+              return (
+                <a key={g.key} href={gameHash(season, g.key)} className="hit shrink-0 rounded-md border border-line bg-panel px-2.5 py-1.5 text-xs">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-muted">{g.playoff ? 'Playoffs' : 'Final'} · {g.label.replace(/^Game /, 'G')}{g.date ? ` · ${g.date}` : ''}</div>
+                  <div className={cx('nums flex justify-between gap-3 font-semibold', aw ? 'text-fg' : 'text-muted')}><span>{shortTeam(a.team)}</span><span>{a.pts}</span></div>
+                  <div className={cx('nums flex justify-between gap-3', !aw ? 'font-semibold text-fg' : 'text-muted')}><span>{shortTeam(b.team)}</span><span>{b.pts}</span></div>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <main className="page mx-auto max-w-site px-4 py-6">{children}</main>
+      <footer className="mx-auto max-w-site px-4 pb-10 text-xs text-muted">
+        Stats are computed from the league’s box scores. {SEASON_NAME[season]}
+        {season === CURRENT ? ' is in progress.' : ' is final.'} PactBot reads <span className="font-mono">league.json</span> from this site.
+      </footer>
+    </div>
+  );
+}

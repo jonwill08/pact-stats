@@ -6,3 +6,6 @@ tplconsts.json
 league.json
 _site/
 __pycache__/
+web/node_modules/
+web/dist/
+web/public/data/

@@ -1,0 +1,94 @@
+import { LeagueProvider } from './data/LeagueContext';
+import { Layout } from './components/Layout';
+import { useRoute } from './lib/useRoute';
+import { Empty } from './components/ui';
+import { Home } from './pages/Home';
+import { Players } from './pages/Players';
+import { Compare, Ladder, PlayerMap } from './pages/Lab';
+import { GamePage, Games, Matchups, Playoffs } from './pages/Games';
+import { PlayerPage } from './pages/PlayerPage';
+import { TeamPage } from './pages/TeamPage';
+import { Hall, RecordBook } from './pages/Records';
+import { Awards, Contracts, Leaders, Rosters, Transactions } from './pages/LeaguePages';
+
+function Router() {
+  const route = useRoute();
+  let page;
+  if (route.kind === 'player') page = <PlayerPage key={route.raw} name={route.name} />;
+  else if (route.kind === 'team') page = <TeamPage key={route.raw} team={route.team} />;
+  else if (route.kind === 'game') page = <GamePage key={route.raw} gameKey={route.key} />;
+  else {
+    switch (route.view) {
+      case 'home':
+        page = <Home />;
+        break;
+      case 'players-stats':
+        page = <Players />;
+        break;
+      case 'players-map':
+        page = <PlayerMap />;
+        break;
+      case 'players-ladder':
+        page = <Ladder />;
+        break;
+      case 'players-compare':
+        page = <Compare />;
+        break;
+      case 'games-scores':
+        page = <Games />;
+        break;
+      case 'games-playoffs':
+        page = <Playoffs />;
+        break;
+      case 'games-matchups':
+        page = <Matchups />;
+        break;
+      case 'records-book':
+        page = <RecordBook />;
+        break;
+      case 'records-fame':
+        page = <Hall mode="fame" />;
+        break;
+      case 'records-stinkers':
+        page = <Hall mode="stink" />;
+        break;
+      case 'records-ass':
+        page = <Hall mode="ass" />;
+        break;
+      case 'league-awards':
+        page = <Awards />;
+        break;
+      case 'league-leaders':
+        page = <Leaders />;
+        break;
+      case 'league-rosters':
+        page = <Rosters />;
+        break;
+      case 'league-contracts':
+        page = <Contracts />;
+        break;
+      case 'league-moves':
+        page = <Transactions />;
+        break;
+      default:
+        page = (
+          <Empty>
+            That page isn’t here. <a className="text-accent" href="#home">Back to home</a>
+          </Empty>
+        );
+    }
+  }
+  return (
+    <Layout>
+      <div key={route.raw}>{page}</div>
+    </Layout>
+  );
+}
+
+export function App() {
+  return (
+    <LeagueProvider>
+      <Router />
+    </LeagueProvider>
+  );
+}
