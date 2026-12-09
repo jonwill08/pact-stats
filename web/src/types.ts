@@ -1,0 +1,178 @@
+export type SeasonKey = 's1' | 's2' | 's3';
+export const SEASONS: SeasonKey[] = ['s1', 's2', 's3'];
+export const CURRENT: SeasonKey = 's3';
+export const SEASON_NAME: Record<SeasonKey, string> = {
+  s1: 'Season 1',
+  s2: 'Season 2',
+  s3: 'Season 3',
+};
+
+export interface BoxPlayer {
+  p: string;
+  g: string;
+  pts: number;
+  reb: number;
+  ast: number;
+  stl: number;
+  blk: number;
+  to: number;
+  fg: string;
+  tp: string;
+  ft: string;
+  note?: string;
+}
+
+export interface Side {
+  team: string;
+  name: string;
+  crew?: string;
+  pts: number;
+  players: BoxPlayer[];
+}
+
+export interface Game {
+  id: number;
+  full: boolean;
+  date?: string;
+  playoff: boolean;
+  label: string;
+  key: string;
+  recap?: string;
+  sides: Side[];
+}
+
+export type TaggedGame = Game & { season: SeasonKey };
+
+/** Matchup log row: [label, opponent team, player guarded, pts, fg, his usual, +/−, reported flag]. */
+export type MLog = [string, string, string, number, string, number | null, number | null, number];
+
+export interface PlayerAvg {
+  player: string;
+  team: string;
+  teams: Record<string, number>;
+  gp: number;
+  w: number;
+  pts: number;
+  reb: number;
+  ast: number;
+  stl: number;
+  blk: number;
+  to: number;
+  fg: number | null;
+  tp: number | null;
+  ft: number | null;
+  fgma: string;
+  tpma: string;
+  ftma: string;
+  opp: number;
+  net: number;
+  ofg: number | null;
+  ofgma: string;
+  grd: string;
+  partial: boolean;
+  gs: number | null;
+  pie: number | null;
+  piep: number | null;
+  drtg: number | null;
+  drp: number | null;
+  mpm: number | null;
+  mraw: number | null;
+  mgsd: number | null;
+  msum: number;
+  mn: number;
+  mlog: MLog[];
+  dop?: number;
+  dposs?: number;
+  dx?: number;
+  gsp: number | null;
+  ts: number | null;
+  tsp: number | null;
+  lg?: { gs: number | null; ts: number | null };
+}
+
+export interface Standing {
+  team: string;
+  crew: string;
+  sw: number;
+  sl: number;
+  w: number;
+  l: number;
+  pf: number;
+  pa: number;
+  gp: number;
+}
+
+export interface Series {
+  round: string;
+  keys: string[];
+  a: string;
+  b: string;
+  wa: number;
+  wb: number;
+}
+
+export interface SeasonData {
+  players: PlayerAvg[];
+  po_players: PlayerAvg[];
+  by_pos: Record<string, PlayerAvg[]>;
+  po_by_pos: Record<string, PlayerAvg[]>;
+  games: Game[];
+  standings: Standing[];
+  series: Series[];
+}
+
+export interface AwardS1 {
+  name: string;
+  final?: boolean;
+  team?: string;
+  short?: string;
+  players: [string, string][];
+}
+
+export interface AwardS2 {
+  name: string;
+  w: string[];
+  note?: string;
+  pending?: boolean;
+}
+
+export type ContractRow = [string, string | null, string, string | null, string, string];
+
+export interface Contract {
+  team: string;
+  used: number;
+  cap: number;
+  note?: string;
+  rows: ContractRow[];
+  fix?: string;
+}
+
+export interface Tx {
+  d: string;
+  team: string;
+  type: string;
+  who: string[];
+  note?: string;
+  note2?: string;
+}
+
+export interface Consts {
+  AW: AwardS1[];
+  AW2O: AwardS2[];
+  CAPT3: Record<string, string>;
+  CAPTAINS: Record<string, string>;
+  FORMER: Record<string, string>;
+  NICK: Record<string, string>;
+  HIDDEN: Record<string, string>;
+  CONTRACTS: Contract[];
+  CONTRACTS3: Contract[];
+  TX: Tx[];
+  CRULES: (string | number)[][];
+  TAGS: Record<string, string>;
+  S1CHAMPS: string[];
+  S2CHAMPS: string[];
+  DRAFT: Record<string, [number, string]>;
+  CAREER: Record<string, [string, string, string][]>;
+}
+
+export const POS = ['PG', 'SG', 'SF', 'PF', 'C'] as const;

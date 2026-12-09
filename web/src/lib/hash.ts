@@ -1,0 +1,59 @@
+import { CURRENT, type SeasonKey } from '../types';
+
+export type Route =
+  | { kind: 'view'; season: SeasonKey; view: string; raw: string }
+  | { kind: 'player'; season: SeasonKey; name: string; raw: string }
+  | { kind: 'team'; season: SeasonKey; team: string; raw: string }
+  | { kind: 'game'; season: SeasonKey; key: string; raw: string };
+
+const ALIAS: Record<string, string> = {
+  '': 'home',
+  overview: 'home',
+  analytics: 'players-map',
+  stats: 'players-stats',
+  players: 'players-stats',
+  playoffs: 'games-playoffs',
+  games: 'games-scores',
+  records: 'records-book',
+  offseason: 'league-rosters',
+  media: 'league-awards',
+  league: 'league-awards',
+};
+
+function decode(s: string) {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+}
+
+export function parseRoute(hash: string): Route {
+  const raw = hash || '#home';
+  let h = raw.replace(/^#/, '');
+  const m = /^(s[123])(?:-|$)/.exec(h);
+  const season = (m ? m[1] : CURRENT) as SeasonKey;
+  h = h.replace(/^s[123]-?/, '');
+  if (h.startsWith('p/')) return { kind: 'player', season, name: decode(h.slice(2)), raw };
+  if (h.startsWith('t/')) return { kind: 'team', season, team: decode(h.slice(2)), raw };
+  if (h.startsWith('game-')) return { kind: 'game', season, key: h.slice('game-'.length), raw };
+  return { kind: 'view', season, view: ALIAS[h] ?? h, raw };
+}
+
+export function viewHash(season: SeasonKey, view: string) {
+  return season === CURRENT ? `#${view}` : `#${season}-${view}`;
+}
+
+export function playerHash(season: SeasonKey, name: string) {
+  const p = `p/${encodeURIComponent(name)}`;
+  return season === CURRENT ? `#${p}` : `#${season}-${p}`;
+}
+
+export function teamHash(season: SeasonKey, team: string) {
+  const p = `t/${encodeURIComponent(team)}`;
+  return season === CURRENT ? `#${p}` : `#${season}-${p}`;
+}
+
+export function gameHash(season: SeasonKey, key: string) {
+  return season === CURRENT ? `#game-${key}` : `#${season}-game-${key}`;
+}
