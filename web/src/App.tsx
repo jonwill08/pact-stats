@@ -4,6 +4,7 @@ import { useRoute } from './lib/useRoute';
 import { Empty } from './components/ui';
 import { Home } from './pages/Home';
 import { Players } from './pages/Players';
+import { Duos } from './pages/Duos';
 import { Compare, Ladder, PlayerMap } from './pages/Lab';
 import { GamePage, Games, Matchups, Playoffs } from './pages/Games';
 import { PlayerPage } from './pages/PlayerPage';
@@ -25,6 +26,9 @@ function Router() {
         break;
       case 'players-stats':
         page = <Players />;
+        break;
+      case 'players-duos':
+        page = <Duos />;
         break;
       case 'players-map':
         page = <PlayerMap />;

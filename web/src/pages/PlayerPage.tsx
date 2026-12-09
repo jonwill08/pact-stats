@@ -10,6 +10,7 @@ import { CHAMPION } from '../lib/awards';
 import { Card, Empty, PageHead, PlayerLink, StatCell, TeamLink, placeLabel } from '../components/ui';
 import { GameLog, type LogRow } from '../components/GameLog';
 import { BestRunCard } from './PlayoffRuns';
+import { TeammateCard } from './Duos';
 
 function rank(pool: PlayerAvg[], name: string, key: keyof PlayerAvg, higher = true) {
   const me = pool.find((p) => p.player === name);
@@ -219,6 +220,8 @@ export function PlayerPage({ name }: { name: string }) {
       )}
 
       <BestRunCard name={name} />
+
+      <TeammateCard name={name} />
 
       {log.length >= 2 && (
         <Card>
