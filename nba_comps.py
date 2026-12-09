@@ -173,10 +173,15 @@ def _shown(profile):
     return out
 
 def comps_for(profile, rows, stats, n=3):
+    """Closest seasons, one per NBA player. A second year of the same player is dropped."""
     z = _z(profile, stats)
-    ranked = sorted(rows, key=lambda r: _dist(z, r["z"]))[:n]
+    ranked = sorted(rows, key=lambda r: _dist(z, r["z"]))
     out = []
+    seen = set()
     for r in ranked:
+        if r["name"] in seen:
+            continue
+        seen.add(r["name"])
         d = _dist(z, r["z"])
         score = int(round(100 * math.exp(-(d * d) / (2 * SIGMA * SIGMA))))
         out.append({
@@ -188,6 +193,8 @@ def comps_for(profile, rows, stats, n=3):
             "why": _why(z, r["z"]),
             "stats": _shown(r),
         })
+        if len(out) == n:
+            break
     return out
 
 def attach_nba_comps(players, reg_games):

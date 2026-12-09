@@ -203,7 +203,7 @@ export function PlayerPage({ name }: { name: string }) {
         </Card>
       )}
 
-      <NbaCard nba={reg?.nba} />
+      <NbaCard nba={reg?.nba} name={name} />
 
       {po && (
         <Card>
@@ -352,7 +352,7 @@ function nbaPct(v: number | null | undefined) {
   return `${(v * 100).toFixed(1)}%`;
 }
 
-function NbaCard({ nba }: { nba?: NbaComp | null }) {
+function NbaCard({ nba, name }: { nba?: NbaComp | null; name: string }) {
   const top = nba?.comps?.[0];
   return (
     <Card>
@@ -377,8 +377,8 @@ function NbaCard({ nba }: { nba?: NbaComp | null }) {
           <p className="mt-3 text-sm">{top.why}</p>
           <div className="mt-3 grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] gap-y-1 text-sm">
             <div />
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-muted">You</div>
-            <div className="truncate text-[10px] font-semibold uppercase tracking-wider text-muted">{top.team}</div>
+            <div className="min-w-0 truncate text-[10px] font-semibold uppercase tracking-wider text-muted" title={name}>{name}</div>
+            <div className="min-w-0 truncate text-[10px] font-semibold uppercase tracking-wider text-muted" title={top.team}>{top.team}</div>
             {NBA_STATS.map((s) => (
               <div key={s.k} className="contents">
                 <div className="border-t border-line py-1 text-xs text-muted">{s.label}</div>
