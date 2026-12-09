@@ -39,10 +39,15 @@
 
 html {
   scroll-padding-top: 5.5rem;
+  /* Stop a wide child from widening the layout viewport. iOS Safari pans the
+     whole page when scrollWidth exceeds the screen. Inner scrollers still move. */
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 body {
   margin: 0;
+  max-width: 100%;
   min-height: 100vh;
   background:
     radial-gradient(900px 320px at 100% -40px, color-mix(in oklab, var(--accent) 22%, transparent), transparent 55%),
@@ -103,8 +108,26 @@ body {
   font-weight: 650;
 }
 
-.scroll-table {
+/* Grid items default to min-width: auto (their min-content). A standings or
+   box-score table then stretches every section, and the phone pans the page
+   instead of scrolling the table. */
+.grid > * {
+  min-width: 0;
+}
+
+.h-scroll {
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.scroll-table {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
 }
 .scroll-table table {

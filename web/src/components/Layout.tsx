@@ -167,7 +167,7 @@ export function Layout({ children }: { children: ReactNode }) {
               {theme === 'dark' ? 'Light' : 'Dark'}
             </button>
           </div>
-          <div ref={box} className="relative w-full sm:w-72" role="search">
+          <div ref={box} className="relative w-full min-w-0 sm:w-72" role="search">
             <input
               ref={input}
               value={q}
@@ -193,7 +193,7 @@ export function Layout({ children }: { children: ReactNode }) {
               }}
               placeholder="Search players and teams"
               aria-label="Search players and teams"
-              className="hit w-full rounded-md border border-line bg-elev px-3 py-2 text-sm outline-none placeholder:text-muted"
+              className="hit w-full min-w-0 rounded-md border border-line bg-elev px-3 py-2 text-sm outline-none placeholder:text-muted"
             />
             <kbd className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded border border-line px-1 text-[10px] text-muted sm:inline">/</kbd>
             {open && q.trim() && (
@@ -215,7 +215,8 @@ export function Layout({ children }: { children: ReactNode }) {
             )}
           </div>
         </div>
-        <nav className="mx-auto flex max-w-site gap-1 overflow-x-auto px-3" aria-label="Sections">
+        <nav className="h-scroll" aria-label="Sections">
+          <div className="mx-auto flex w-max min-w-full max-w-site gap-1 px-3">
           {NAV.map((n) => {
             const first = n.pages.find((p) => season !== 's1' || (p.id !== 'league-contracts' && p.id !== 'league-moves')) ?? n.pages[0];
             const on = n.id === tab.id;
@@ -225,9 +226,11 @@ export function Layout({ children }: { children: ReactNode }) {
               </a>
             );
           })}
+          </div>
         </nav>
         {sub.length > 1 && (
-          <nav className="mx-auto flex max-w-site gap-1 overflow-x-auto border-t border-line px-3" aria-label="Pages">
+          <nav className="h-scroll border-t border-line" aria-label="Pages">
+            <div className="mx-auto flex w-max min-w-full max-w-site gap-1 px-3">
             {sub.map((p) => {
               const on = route.kind === 'view' && route.view === p.id;
               return (
@@ -236,13 +239,14 @@ export function Layout({ children }: { children: ReactNode }) {
                 </a>
               );
             })}
+            </div>
           </nav>
         )}
       </header>
 
       {games.length > 0 && (
-        <div className="border-b border-line bg-elev/80">
-          <div className="mx-auto flex max-w-site gap-2 overflow-x-auto px-4 py-2" aria-label="Latest scores">
+        <div className="h-scroll border-b border-line bg-elev/80">
+          <div className="mx-auto flex w-max gap-2 px-4 py-2" aria-label="Latest scores">
             {games.map((g) => {
               const [a, b] = g.sides;
               if (!a || !b) return null;
