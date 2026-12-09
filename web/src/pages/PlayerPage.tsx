@@ -10,6 +10,7 @@ import { CHAMPION } from '../lib/awards';
 import { Card, Empty, PageHead, PlayerLink, StatCell, TeamLink, placeLabel } from '../components/ui';
 import { GameLog, type LogRow } from '../components/GameLog';
 import { BestRunCard } from './PlayoffRuns';
+import { PlayerMilestoneLine } from './Milestones';
 
 function rank(pool: PlayerAvg[], name: string, key: keyof PlayerAvg, higher = true) {
   const me = pool.find((p) => p.player === name);
@@ -167,6 +168,7 @@ export function PlayerPage({ name }: { name: string }) {
             <a key={k} href={playerHash(k, name)} className={`hit rounded-md border px-2 py-1 text-xs font-semibold ${k === season ? 'border-accent bg-accent text-ink' : 'border-line text-muted'}`}>{SEASON_NAME[k]}</a>
           ))}
         </div>
+        <PlayerMilestoneLine name={name} />
         {badges.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-2">
             {badges.map((b) => (
