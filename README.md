@@ -58,6 +58,32 @@ cd web && npm run build
 Vite `base` set to `/pact-stats/`. Routing is hash-based, so GitHub Pages does
 not need a 404 fallback.
 
+## Closing an era
+
+Hall of Fame classes are eras, not one permanent list. The config is the
+hand-edited file `web/src/lib/eras.ts`. Pact 1 covers Seasons 1–3, and any
+later seasons you add to that era, until the league redrafts. While `closed`
+is false, the players on track are a live race (“On track for the Pact 1 Hall of Fame”).
+They are not inducted.
+
+The floor is 21 for Seasons 1–3. It goes up by 10 when each new season starts:
+31 in Season 4, 41 in Season 5, and so on. Those three numbers are `HOF_FLOOR`
+in `web/src/lib/eras.ts` (`base` 21, `step` 10, `climbAt` `s4`). The floor
+follows how many seasons the league has, not which era you are viewing, so it
+keeps climbing in Pact 2 unless you change that constant. A player needs a
+Legacy score at or above the floor, and the class still caps at 10. If more
+than 10 clear the floor, the top 10 make it: higher total, then individual
+points (total minus titles), then career Game Score. If fewer clear it, fewer
+are on track. The page shows this season’s floor and the next season’s floor.
+
+When the league closes the era:
+
+1. Open the Legacy page and copy the gamertags on track, in that order. There are at most 10, and fewer if some miss the floor. The page shows the floor, next season’s floor, the line to beat, and how far 11th and 12th are from that line.
+2. In `web/src/lib/eras.ts`, set that era’s `closed` to `true` and set `inducted` to those 10 gamertags, in the same order.
+3. Leave `inducted` filled in. If `closed` is true and `inducted` is missing or empty, the site recomputes the top 10, and a later box-score correction can change the class.
+4. Start the next era by adding another object, for example `{ id: 'pact2', name: 'Pact 2', seasons: ['s4'], closed: false }`. Pact 2’s Legacy score starts at zero and counts only the seasons listed there. Awards, records, milestones, playoff runs, and Game Score ranks from Pact 1 do not carry over. The Pact 1 class stays on the Legacy page and as a badge on those player pages.
+5. A new season key is a code change, not a generated file. Add it to `SeasonKey` and `SEASONS` in `web/src/types.ts`, load `s4.json` in `web/src/data/load.ts`, add `games_s4.json` plus a `compute2.py s4` path, and list that key on the era. Do not put a season in `eras.ts` until the app can load it.
+
 ## Deploy
 
 `.github/workflows/deploy.yml` runs on every push to `main`:

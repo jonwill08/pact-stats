@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { awardPoints, LEGACY_WEIGHTS, scoreLegacy, type LegacyGame, type LegacyInput, type LegacyPlayer } from './legacy.ts';
+import { hofFloor, nextHofFloor } from './eras.ts';
+import { awardPoints, compareLegacy, eraRace, LEGACY_WEIGHTS, scopeLegacy, scoreLegacy, type LegacyGame, type LegacyInput, type LegacyPlayer } from './legacy.ts';
 
 const MARKS: LegacyInput['marks'] = [
   { stat: 'pts', marks: [10, 20] },
@@ -136,4 +137,100 @@ test('individual points break a total tie, then career Game Score', () => {
   assert.equal(rows[2].individual, rows[2].total - 10);
   assert.equal(rows[0].rank, 1);
   assert.equal(rows[0].hof, true);
+});
+
+test('an era only counts its own seasons', () => {
+  const full = {
+    champs: [{ season: 's1', players: ['Ace'] }, { season: 's2', players: ['Bo'] }],
+    awards: [{ season: 's2', name: 'MVP', players: ['Bo'] }],
+    games: [
+      game('s1', [player('Ace', 12)]),
+      game('s2', [player('Ace', 40), player('Bo', 15)]),
+    ],
+    runs: [{ player: 'Bo', season: 's2', gs: 20 }],
+    qualifyMin: { s1: 1, s2: 1 },
+    marks: MARKS,
+  };
+  const both = scoreLegacy(full);
+  const early = scoreLegacy(scopeLegacy(full, ['s1']));
+  const aceBoth = both.find((r) => r.player === 'Ace');
+  const aceEarly = early.find((r) => r.player === 'Ace');
+  assert.ok(aceBoth && aceEarly);
+  assert.ok(aceBoth.milestones > aceEarly.milestones);
+  assert.equal(aceEarly.titles, 10);
+  assert.equal(early.some((r) => r.player === 'Bo'), false);
+  assert.equal(early.some((r) => r.lines.some((l) => l.label.includes('s2') || l.label.startsWith('S2'))), false);
+});
+
+test('a frozen class stays put when someone else later scores more', () => {
+  const rows = [
+    { player: 'Newcomer', total: 40 },
+    { player: 'Old', total: 10 },
+  ];
+  const race = eraRace(rows, { name: 'Pact 1', closed: true, inducted: ['Old'] });
+  assert.deepEqual(race.names, ['Old']);
+  assert.equal(race.status, 'inducted');
+  assert.equal(race.label, 'Pact 1 Hall of Fame');
+  assert.equal(race.computed, false);
+});
+
+test('a closed era with no stored class is computed and marked as such', () => {
+  const rows = [{ player: 'Ace', total: 5 }, { player: 'Bo', total: 4 }];
+  const race = eraRace(rows, { name: 'Pact 1', closed: true });
+  assert.deepEqual(race.names, ['Ace', 'Bo']);
+  assert.equal(race.computed, true);
+});
+
+test('an open era is a live race, with the 10th score as the line to beat', () => {
+  const rows = Array.from({ length: 12 }, (_, i) => ({ player: `P${i + 1}`, total: 30 - i }));
+  const race = eraRace(rows, { name: 'Pact 1', closed: false });
+  assert.equal(race.status, 'live');
+  assert.equal(race.label, 'On track for the Pact 1 Hall of Fame');
+  assert.equal(race.names.length, 10);
+  assert.equal(race.names[9], 'P10');
+  assert.equal(race.line, 21);
+  assert.deepEqual(race.behind.map((c) => [c.player, c.rank, c.gap]), [
+    ['P11', 11, 1],
+    ['P12', 12, 2],
+  ]);
+});
+
+test('the floor stays 21 through season 3, then climbs by 10 from season 4', () => {
+  assert.equal(hofFloor(1), 21);
+  assert.equal(hofFloor(2), 21);
+  assert.equal(hofFloor(3), 21);
+  assert.equal(hofFloor(4), 31);
+  assert.equal(hofFloor(5), 41);
+  assert.equal(nextHofFloor(3), 31);
+  assert.equal(nextHofFloor(5), 51);
+});
+
+test('at a tie on the floor, individual points then career Game Score decide who is left out', () => {
+  const rows = [
+    ...Array.from({ length: 6 }, (_, i) => ({ player: `High${i}`, total: 40 - i, individual: 40 - i, careerGs: 10 })),
+    { player: 'DreLimitz-', total: 21, individual: 21, careerGs: 17.77 },
+    { player: 'Sam_iwnl1', total: 21, individual: 11, careerGs: 12.92 },
+    { player: 'Symmph', total: 21, individual: 11, careerGs: 12.6 },
+    { player: 'CashoutAC', total: 21, individual: 11, careerGs: 11.83 },
+    { player: 'vNard0_', total: 21, individual: 11, careerGs: 8.08 },
+  ].sort(compareLegacy);
+  const race = eraRace(rows, { name: 'Pact 1', closed: false }, hofFloor(3));
+  assert.equal(race.names.length, 10);
+  assert.equal(race.names.includes('DreLimitz-'), true);
+  assert.equal(race.names.includes('CashoutAC'), true);
+  assert.equal(race.names.includes('vNard0_'), false);
+  assert.equal(race.line, 21);
+  assert.equal(race.behind[0].player, 'vNard0_');
+  assert.equal(race.behind[0].gap, 0);
+});
+
+test('a score under the floor is not on track', () => {
+  const race = eraRace(
+    [{ player: 'Ace', total: 25 }, { player: 'Bo', total: 20 }],
+    { name: 'Pact 1', closed: false },
+    21,
+  );
+  assert.deepEqual(race.names, ['Ace']);
+  assert.equal(race.line, 21);
+  assert.equal(race.behind[0].gap, 1);
 });
