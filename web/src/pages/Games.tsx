@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
 import { tagGames } from '../lib/career';
-import { computeElo, h2h, matchupMatrix, rateOf } from '../lib/analytics';
+import { computeElo, h2h, matchupMatrix, rateOf, seasonsThrough } from '../lib/analytics';
 import { cx, shortTeam } from '../lib/format';
 import { sortedStandings } from '../lib/standings';
 import { CHAMPION } from '../lib/awards';
@@ -99,21 +99,21 @@ export function Matchups() {
   const { season } = useRoute();
   const data = seasons[season];
   const standings = sortedStandings(data, season);
-  const eloGames = useMemo(() => tagGames(seasons, season === 's1' ? ['s1'] : ['s1', 's2', 's3']), [seasons, season]);
-  const elo = useMemo(() => computeElo(eloGames), [eloGames]);
+  const loggedGames = useMemo(() => tagGames(seasons, season === 's1' ? ['s1'] : ['s1', 's2', 's3']), [seasons, season]);
+  const elo = useMemo(() => computeElo(tagGames(seasons, seasonsThrough(season))), [seasons, season]);
   const teams = standings.map((s) => s.team).sort((a, b) => rateOf(elo, b) - rateOf(elo, a));
   const [a, setA] = useState(teams[0] || '');
   const [b, setB] = useState(teams[1] || teams[0] || '');
   const pa = a && teams.includes(a) ? a : teams[0];
   const pb = b && teams.includes(b) ? b : teams[1] || teams[0];
   const p = pa && pb ? 1 / (1 + 10 ** ((rateOf(elo, pb) - rateOf(elo, pa)) / 400)) : 0.5;
-  const head = h2h(eloGames, pa, pb);
-  const { T, seen } = matchupMatrix(eloGames);
+  const head = h2h(loggedGames, pa, pb);
+  const { T, seen } = matchupMatrix(loggedGames);
   const order = [...new Set([...teams, ...seasons.s1.standings.map((s) => s.team)])].filter((t) => seen.has(t)).sort((x, y) => rateOf(elo, y) - rateOf(elo, x));
 
   return (
     <div>
-      <PageHead kicker="Games" title="Matchups" sub="Win chance is the two Elo ratings and nothing else. The grid is the all-time record of the row team against the column team, regular season and playoffs." />
+      <PageHead kicker="Games" title="Matchups" sub={season === 's3' ? 'Win chance is the two current Elo ratings and nothing else. The grid is every logged game, regular season and playoffs.' : 'Win chance uses the Elo at the end of this season. Later seasons are not in that number. The grid still counts every logged game between the teams.'} />
       <Card>
         <div className="flex flex-wrap items-center gap-2">
           <select className="hit rounded-md border border-line bg-elev px-2 py-1.5" aria-label="First team" value={pa} onChange={(e) => setA(e.target.value)}>

@@ -1,4 +1,4 @@
-import type { BoxPlayer, Standing, TaggedGame } from '../types';
+import type { BoxPlayer, SeasonKey, Standing, TaggedGame } from '../types';
 import { shot } from './format';
 
 export interface GLine {
@@ -234,6 +234,13 @@ export interface EloResult {
   H: Record<string, number[]>;
   log: EloGame[];
   start: Record<string, number>;
+}
+
+/** Seasons included in an Elo run. A past season stops at its last game; the current season stays live. Carry-over between the seasons in this list is unchanged. */
+export function seasonsThrough(season: SeasonKey): SeasonKey[] {
+  if (season === 's1') return ['s1'];
+  if (season === 's2') return ['s1', 's2'];
+  return ['s1', 's2', 's3'];
 }
 
 /** Elo. Everyone starts at 1500. Season-to-season, ratings carry 75% of the distance from 1500. */

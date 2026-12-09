@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { SEASON_NAME } from '../types';
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
-import { computeElo, gameLines, rateOf, type EloResult } from '../lib/analytics';
+import { computeElo, gameLines, rateOf, seasonsThrough, type EloResult } from '../lib/analytics';
 import { tagGames } from '../lib/career';
 import { cx, fmt, shortTeam, signed } from '../lib/format';
 import { gbOf, isLive, lastN, schedLen, sortedStandings, streakOf, teamResults } from '../lib/standings';
@@ -38,10 +38,7 @@ export function Home() {
   const last = games[games.length - 1];
   const day = last ? (last.date ? games.filter((g) => g.date === last.date) : games.slice(-2)) : [];
 
-  const elo: EloResult = useMemo(() => {
-    const keys = season === 's1' ? (['s1'] as const) : (['s1', 's2', 's3'] as const);
-    return computeElo(tagGames(seasons, [...keys]));
-  }, [seasons, season]);
+  const elo: EloResult = useMemo(() => computeElo(tagGames(seasons, seasonsThrough(season))), [seasons, season]);
 
   const pulse = useMemo(() => {
     const active = standings.filter((t) => t.gp > 0 && elo.R[t.team] !== undefined);
@@ -210,7 +207,7 @@ export function Home() {
       <section>
         <h2 className="font-display text-2xl font-bold uppercase tracking-wide">Power ratings</h2>
         <p className="mb-3 mt-1 max-w-2xl text-sm text-muted">
-          Elo. Everyone starts at 1500. Wins against strong teams earn more, and blowouts count extra. Between seasons, 75% of the gap from 1500 carries over. The change is since the start of the latest season in the rating.
+          Elo. Everyone starts at 1500. Wins against strong teams earn more, and blowouts count extra. Between seasons, 75% of the gap from 1500 carries over. A finished season is the rating at the end of that season, with later games left out. The change is since that season started.
         </p>
         <ol className="divide-y divide-line rounded-lg border border-line bg-panel">
           {order.map((t, i) => {
