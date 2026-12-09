@@ -9,6 +9,7 @@ import { playsLike, qualifiedIn, simPool } from '../lib/similar';
 import { CHAMPION } from '../lib/awards';
 import { Card, Empty, PageHead, PlayerLink, StatCell, TeamLink, placeLabel } from '../components/ui';
 import { GameLog, type LogRow } from '../components/GameLog';
+import { BestRunCard } from './PlayoffRuns';
 
 function rank(pool: PlayerAvg[], name: string, key: keyof PlayerAvg, higher = true) {
   const me = pool.find((p) => p.player === name);
@@ -216,6 +217,8 @@ export function PlayerPage({ name }: { name: string }) {
           <Grid player={po} pool={po.gp >= 2 ? poq : null} />
         </Card>
       )}
+
+      <BestRunCard name={name} />
 
       {log.length >= 2 && (
         <Card>

@@ -23,7 +23,7 @@ are ignored by the exporter. `ALIAS` still fails to extract; that is expected.
 
 - `games.json`, `games_s2.json`, `games_s3.json` — raw box scores
 - `season_meta.json` — playoff labels, series, crew names, matchup rules
-- `compute2.py` — `python3 compute2.py s1|s2|s3` writes the season JSON
+- `compute2.py` — `python3 compute2.py s1|s2|s3` writes the season JSON, including playoff runs (average Game Score, 2+ games, graded-out lines left out)
 - `tpl.html` — legacy page, and the source of the constants the bot export reads
 - `extract.js` — `node extract.js` writes `tplconsts.json`
 - `export_bot.py` — `python3 export_bot.py league.json`

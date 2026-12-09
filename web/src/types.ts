@@ -146,6 +146,28 @@ export interface SeasonData {
   games: Game[];
   standings: Standing[];
   series: Series[];
+  /** Optional. One row per player who cleared the playoff-run floor. */
+  playoff_runs?: PlayoffRun[];
+  playoff_run_min?: number;
+}
+
+export interface PlayoffRun {
+  player: string;
+  season: SeasonKey;
+  team: string;
+  gp: number;
+  gs: number;
+  pts: number;
+  reb: number;
+  ast: number;
+  stl: number;
+  blk: number;
+  fg: number | null;
+  tp: number | null;
+  ft: number | null;
+  fgma: string;
+  tpma: string;
+  ftma: string;
 }
 
 export interface AwardS1 {
