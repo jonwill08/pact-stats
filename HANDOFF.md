@@ -155,7 +155,7 @@ Team EJ (wristfroze5379), Team Vee (LILVEEJR), Team Tone (ToneeSpinabenz), Team 
 - **Propose changes (need approval):** `add_game`, `grade_out`, `set_game_date`
 
 ### How a box score gets onto the site
-1. **Ask.** An allowlisted user (`cassiusclayed` or `cutcarter`) @mentions the bot with screenshots, or asks it to read ones already posted. It skips screenshots that already have a ✅ reaction.
+1. **Ask.** An allowlisted user (`cassiusclayed` or `cutcarter`) @mentions the bot with screenshots attached, or asks it to add/read the games in the box-score channel. Only then does it sweep that channel's unchecked screenshots from the last 7 days (no ✅ yet). It never sweeps other channels (`BOX_SCORE_CHANNELS`, default: channel names containing "box" or "score"), and it skips GIFs and tiny images.
 2. **Propose.** The bot posts **one** short proposal: the score, a player of the game per team, and ⚠️ lines only when something's off (totals don't add up, a greyed-out player, a possible duplicate).
 3. **Approve.** An allowlisted user reacts ✅ (publish) or ❌ (cancel). Nobody else's reaction counts.
 4. **Publish.** On ✅ the bot commits the change to `games_s3.json` through the GitHub API, posts "Published…" with the recap, and ✅-reacts the source screenshots. The site rebuilds in about a minute.
