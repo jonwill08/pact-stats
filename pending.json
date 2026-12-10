@@ -320,5 +320,168 @@
     1580431382654619769
    ]
   ]
+ },
+ "1580453954381283379": {
+  "kind": "add_games",
+  "args": {
+   "games": [
+    {
+     "sides": [
+      {
+       "team": "szning",
+       "pts": 37,
+       "players": [
+        {
+         "p": "WhySoSmooove",
+         "g": "B-",
+         "pts": 4,
+         "reb": 1,
+         "ast": 3,
+         "stl": 1,
+         "blk": 1,
+         "to": 2,
+         "fg": "2/6",
+         "tp": "0/0",
+         "ft": "0/0"
+        },
+        {
+         "p": "EmanDaGawd2140",
+         "g": "B-",
+         "pts": 11,
+         "reb": 0,
+         "ast": 2,
+         "stl": 2,
+         "blk": 2,
+         "to": 2,
+         "fg": "5/11",
+         "tp": "0/0",
+         "ft": "1/2"
+        },
+        {
+         "p": "szning",
+         "g": "C+",
+         "pts": 15,
+         "reb": 5,
+         "ast": 2,
+         "stl": 0,
+         "blk": 0,
+         "to": 6,
+         "fg": "6/14",
+         "tp": "3/9",
+         "ft": "0/0"
+        },
+        {
+         "p": "Xx_RAIDER_ICY_xX",
+         "g": "B-",
+         "pts": 4,
+         "reb": 9,
+         "ast": 3,
+         "stl": 1,
+         "blk": 2,
+         "to": 6,
+         "fg": "2/6",
+         "tp": "0/2",
+         "ft": "0/0"
+        },
+        {
+         "p": "hunchochan",
+         "g": "B",
+         "pts": 3,
+         "reb": 6,
+         "ast": 5,
+         "stl": 0,
+         "blk": 2,
+         "to": 3,
+         "fg": "1/5",
+         "tp": "1/5",
+         "ft": "0/2"
+        }
+       ]
+      },
+      {
+       "team": "LILVEEJR",
+       "pts": 68,
+       "players": [
+        {
+         "p": "IvFlight",
+         "g": "A-",
+         "pts": 12,
+         "reb": 2,
+         "ast": 6,
+         "stl": 1,
+         "blk": 0,
+         "to": 1,
+         "fg": "6/11",
+         "tp": "0/1",
+         "ft": "0/0"
+        },
+        {
+         "p": "CashoutAC",
+         "g": "B+",
+         "pts": 19,
+         "reb": 0,
+         "ast": 2,
+         "stl": 4,
+         "blk": 0,
+         "to": 0,
+         "fg": "9/19",
+         "tp": "1/4",
+         "ft": "0/0"
+        },
+        {
+         "p": "LILVEEJR",
+         "g": "A",
+         "pts": 21,
+         "reb": 1,
+         "ast": 3,
+         "stl": 5,
+         "blk": 1,
+         "to": 1,
+         "fg": "9/13",
+         "tp": "2/4",
+         "ft": "1/2"
+        },
+        {
+         "p": "Sam_iwnl1",
+         "g": "A",
+         "pts": 7,
+         "reb": 10,
+         "ast": 6,
+         "stl": 3,
+         "blk": 3,
+         "to": 2,
+         "fg": "3/3",
+         "tp": "1/1",
+         "ft": "0/0"
+        },
+        {
+         "p": "StayPaidTwan",
+         "g": "A",
+         "pts": 9,
+         "reb": 11,
+         "ast": 4,
+         "stl": 3,
+         "blk": 3,
+         "to": 3,
+         "fg": "4/7",
+         "tp": "0/0",
+         "ft": "1/2"
+        }
+       ]
+      }
+     ],
+     "notes": "Same teams as game 341 (szning 37-56 LILVEEJR) but a different final score (37-68), so treated as game 2."
+    }
+   ],
+   "flags": []
+  },
+  "by": "cutcarter",
+  "dropped": [],
+  "sources": [
+   [
+    1559556046270501017,
+    1580449528350376009
+   ]
+  ]
  }
 }
