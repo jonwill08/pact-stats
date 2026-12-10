@@ -5,6 +5,7 @@ import { useRoute } from '../lib/useRoute';
 import { tagGames } from '../lib/career';
 import { hall, recordBook } from '../lib/records';
 import { SEASON_NAME } from '../types';
+import { viewHash } from '../lib/hash';
 import { Card, Empty, GameLink, PageHead, PlayerLink, Seg } from '../components/ui';
 
 function useCut() {
@@ -65,6 +66,9 @@ export function RecordBook() {
                 ))}
                 {!c.rows.length && <li className="text-sm text-muted">None yet.</li>}
               </ol>
+              {c.title === 'Streaks' && (
+                <a href={viewHash(cut.season, 'records-streaks')} className="hit mt-2 inline-block text-sm font-semibold text-accent">See all streaks</a>
+              )}
             </Card>
           ))}
         </div>

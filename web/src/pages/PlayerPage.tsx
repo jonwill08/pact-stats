@@ -12,6 +12,7 @@ import { GameLog, type LogRow } from '../components/GameLog';
 import { BestRunCard } from './PlayoffRuns';
 import { TeammateCard } from './Duos';
 import { PlayerMilestoneLine } from './Milestones';
+import { PlayerStreakLine } from './Streaks';
 import { LegacyCard } from './Legacy';
 
 function rank(pool: PlayerAvg[], name: string, key: keyof PlayerAvg, higher = true) {
@@ -84,6 +85,7 @@ export function PlayerPage({ name }: { name: string }) {
           )}
         </Empty>
         <PlayerMilestoneLine name={name} />
+        <PlayerStreakLine name={name} />
         <LegacyCard name={name} />
         <TeammateCard name={name} />
       </div>
@@ -176,6 +178,7 @@ export function PlayerPage({ name }: { name: string }) {
           ))}
         </div>
         <PlayerMilestoneLine name={name} />
+        <PlayerStreakLine name={name} />
         {badges.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-2">
             {badges.map((b) => (

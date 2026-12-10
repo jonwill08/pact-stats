@@ -1,5 +1,6 @@
 import type { SeasonData, SeasonKey, TaggedGame } from '../types';
 import { shot } from './format';
+import { computeStreaks, recordStreaks, type Streak, type StreakGroup } from './streaks';
 import { qualifyAll, qualifyMin } from './standings';
 
 export interface RecBit {
@@ -224,33 +225,28 @@ export function recordBook(
     rows: [tTop('pts', 'Most points'), tTop('pts', 'Fewest points', true), tTop('ast', 'Most assists'), tTop('tm', 'Most 3s made'), tTop('reb', 'Most rebounds')].filter((x): x is RecRow => !!x),
   });
 
-  const sk: Record<string, { w: number; l: number }> = {};
-  let bestW: { t: string; n: number } | null = null;
-  let bestL: { t: string; n: number } | null = null;
+  // One source of truth: lib/streaks. Team streaks reset each season, so "all" never chains a
+  // team name across redrafts. Seasons are grouped from the games passed in (phase already applied).
+  const groups: StreakGroup[] = [];
   for (const g of games) {
-    for (let si = 0; si < g.sides.length; si++) {
-      const sd = g.sides[si];
-      const o = g.sides[1 - si];
-      if (!sd || !o) continue;
-      const k = (sk[sd.team] ||= { w: 0, l: 0 });
-      if (sd.pts > o.pts) {
-        k.w++;
-        k.l = 0;
-        if (!bestW || k.w > bestW.n) bestW = { t: sd.team, n: k.w };
-      } else {
-        k.l++;
-        k.w = 0;
-        if (!bestL || k.l > bestL.n) bestL = { t: sd.team, n: k.l };
-      }
-    }
+    let grp = groups.find((x) => x.season === g.season);
+    if (!grp) groups.push((grp = { season: g.season, games: [] }));
+    grp.games.push(g);
   }
+  const teamRuns = computeStreaks(groups, { scope: all ? 'all' : 'season' }).filter((s) => s.kind === 'team');
+  const best = (type: 'win' | 'loss') => recordStreaks(teamRuns, 1)[type][0];
+  const streakRow = (label: string, s: Streak | undefined): RecRow =>
+    s
+      ? {
+          label,
+          value: String(s.length),
+          bits: [{ text: `${s.who}${all ? ` · S${s.startSeason.slice(1)}` : ''}`, gameKey: s.end.key, season: s.end.season }],
+        }
+      : { label, bits: [{ text: 'None yet' }] };
   cards.push({
     title: 'Streaks',
-    note: all ? 'Counts across seasons, in the order the games were logged.' : 'This season, in the order the games were logged.',
-    rows: [
-      bestW ? { label: 'Longest winning streak', value: String(bestW.n), bits: [{ text: bestW.t }] } : { label: 'Longest winning streak', bits: [{ text: 'None yet' }] },
-      bestL ? { label: 'Longest losing streak', value: String(bestL.n), bits: [{ text: bestL.t }] } : { label: 'Longest losing streak', bits: [{ text: 'None yet' }] },
-    ],
+    note: all ? 'Team streaks reset each season, since teams are redrafted.' : 'This season, in the order the games were logged.',
+    rows: [streakRow('Longest winning streak', best('win')), streakRow('Longest losing streak', best('loss'))],
   });
 
   return cards;
