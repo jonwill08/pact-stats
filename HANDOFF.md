@@ -141,7 +141,7 @@ Team EJ (wristfroze5379), Team Vee (LILVEEJR), Team Tone (ToneeSpinabenz), Team 
 | File | Purpose |
 |---|---|
 | `pactbot/main.py` | Startup, Discord events, `/digest` command, the Sunday digest loop |
-| `pactbot/ask.py` | Who can talk to it and when: replies when @mentioned or replied to, for everyone (`CHAT_OPEN`) with a per-person daily limit; admins = `ALLOWED_USERNAMES`. 4s cooldown, overall cap `MAX_DAILY_CALLS`. Sends the last 10 channel messages as context. |
+| `pactbot/ask.py` | Who can talk to it and when: replies when @mentioned or replied to, admins only (`ALLOWED_USERNAMES`) unless `CHAT_OPEN=1`. 4s cooldown, overall cap `MAX_DAILY_CALLS`. Sends the last 10 channel messages as context. |
 | `pactbot/agent.py` | Claude tool-use loop, the system prompt, the tools, proposals/approvals, publishing to GitHub, screenshot gathering |
 | `pactbot/data.py` | Loads `league.json` (refreshes every 5 minutes) and answers stat lookups |
 | `pactbot/commands.py` | Slash commands `/stats /standings /leaders /boxscore /awards /roster /site` |
@@ -168,7 +168,7 @@ Team EJ (wristfroze5379), Team Vee (LILVEEJR), Team Tone (ToneeSpinabenz), Team 
 - Hidden players only get the joke treatment when `league.json → hidden` is non-empty.
 
 ### Conversation, context and memory (Dec 10)
-- **Who can talk to it:** anyone in the server (`CHAT_OPEN=1`, `PER_USER_DAILY` a day each). Only admins (`ALLOWED_USERNAMES`) get the site-changing tools and can approve. Messages from admins are marked `[admin]` for the model.
+- **Who can talk to it:** only the admins, cassiusclayed and cutcarter (`CHAT_OPEN` defaults to off; the owner chose to hold off on opening it). Setting `CHAT_OPEN=1` would let everyone chat (`PER_USER_DAILY` a day each), and only admins would still get the site-changing tools and approvals. Messages from admins are marked `[admin]` for the model.
 - **Personality:** the prompt (`PROMPT` in `pactbot/agent.py`) is written as a voice, a group-chat insider with receipts, not a rulebook. Keep new rules short, and only add one when something actually goes wrong.
 - **Context on demand:** the bot sees the last `CONTEXT_MESSAGES` (10) messages. For more it calls `read_channel` (`pactbot/channels.py`) and pages back until it has enough.
   - It can read this channel, or other channels allowed by `READ_CHANNELS` (default: names mentioning transactions, trades, signings, free agency, box scores).
