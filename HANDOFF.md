@@ -195,12 +195,8 @@ Team EJ (wristfroze5379), Team Vee (LILVEEJR), Team Tone (ToneeSpinabenz), Team 
 
 The bot calls Anthropic's API, so it keeps working regardless of which assistant maintains the code.
 
-### Deploying the bot — read this
-**Railway auto-deploy is broken** ("Auto deploy unavailable"). Pushing to `pact-bot` does **not** deploy.
-
-**Deploy by hand:** in Railway open the `pact-bot` service, press Ctrl/Cmd+K, and choose **"Deploy Latest Commit"**. Then confirm the newest commit shows as ACTIVE.
-
-**Likely fix:** at github.com/settings/installations, accept any pending Railway permission update and make sure the Railway app has access to `jonwill08/pact-bot`. Then disconnect and reconnect the repo under the service's Settings → Source. If that fails, add a GitHub Action that runs `railway up` with a Railway token stored as a repo secret.
+### Deploying the bot
+Railway auto-deploys every push to `main` of `pact-bot` (fixed Dec 10). After a push, check that the newest commit shows as ACTIVE in Railway. If a deploy ever gets skipped, open the `pact-bot` service, press Ctrl/Cmd+K, and choose **"Deploy Latest Commit"**.
 
 **Logs:** Railway → `pact-bot` → the active deployment → View logs. Anthropic API errors are logged with the response body.
 
@@ -208,7 +204,7 @@ The bot calls Anthropic's API, so it keeps working regardless of which assistant
 
 ## 6. Open items (as of Dec 9, 2026)
 
-1. **Deploy the bot.** Commits up to `d60eea1` (recaps on publish, Sunday digest, whole-channel context, crew-name fill, Sam no longer hidden in the bot) need a manual deploy if one hasn't happened yet. Check the ACTIVE deployment's commit.
+1. **Bot deploys** are automatic now; just confirm the ACTIVE deployment matches the latest commit after a push.
 2. **Digest channel.** Set `DIGEST_CHANNEL_ID` in Railway. The owner needs to copy the channel ID from Discord (Developer Mode → right-click channel → Copy Channel ID). Nothing auto-posts until then.
 3. **Bot permissions.** The bot can't add reactions in the box-score channel, so ✅/❌ on proposals are added by hand. Cut needs to grant **Add Reactions** (and Send Messages in the digest channel).
 4. **Unconfirmed dates.** Dates on ids 327–331 (Games 27–31 on the site, "Dec 6") are unconfirmed. Id 337 (Game 37) is dated Dec 8 because it was approved after midnight; it may have been played Dec 7.
