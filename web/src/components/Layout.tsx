@@ -26,6 +26,7 @@ const NAV: { id: string; label: string; pages: { id: string; label: string }[] }
     pages: [
       { id: 'games-scores', label: 'Box scores' },
       { id: 'games-playoffs', label: 'Playoffs' },
+      { id: 'games-bracket', label: 'Bracket' },
       { id: 'games-matchups', label: 'Matchups' },
     ],
   },

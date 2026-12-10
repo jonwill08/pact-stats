@@ -7,6 +7,7 @@ import { Players } from './pages/Players';
 import { Duos } from './pages/Duos';
 import { Compare, Ladder, PlayerMap } from './pages/Lab';
 import { GamePage, Games, Matchups, Playoffs } from './pages/Games';
+import { Bracket } from './pages/Bracket';
 import { PlayerPage } from './pages/PlayerPage';
 import { TeamPage } from './pages/TeamPage';
 import { Hall, RecordBook } from './pages/Records';
@@ -46,6 +47,9 @@ function Router() {
         break;
       case 'games-playoffs':
         page = <Playoffs />;
+        break;
+      case 'games-bracket':
+        page = <Bracket />;
         break;
       case 'games-matchups':
         page = <Matchups />;
