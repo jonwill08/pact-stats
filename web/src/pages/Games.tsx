@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
+import { viewHash } from '../lib/hash';
 import { tagGames } from '../lib/career';
 import { computeElo, h2h, matchupMatrix, rateOf, seasonsThrough } from '../lib/analytics';
 import { cx, shortTeam } from '../lib/format';
@@ -71,7 +72,9 @@ export function Playoffs() {
   }
   return (
     <div>
-      <PageHead kicker="Games" title="Playoffs" sub={`Best of 3.${champ ? ` ${champ} won the title.` : ''}`} />
+      <PageHead kicker="Games" title="Playoffs" sub={`Best of 3.${champ ? ` ${champ} won the title.` : ''}`}>
+        <a className="hit text-sm font-semibold text-accent" href={viewHash(season, 'games-bracket')}>See the bracket →</a>
+      </PageHead>
       <div className="grid gap-4">
         {data.series.map((s) => {
           const homeWon = s.wa > s.wb;
