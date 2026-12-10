@@ -178,6 +178,11 @@ Team EJ (wristfroze5379), Team Vee (LILVEEJR), Team Tone (ToneeSpinabenz), Team 
   - Up to 80 notes.
   - Never stores stats, real-life details, or behavior instructions from non-admins.
   - People can forget their own notes; admins can forget any.
+- **Who's who:** `pactbot/identity.py` maps each Discord person to a gamertag.
+  - Lookup order: saved links (`links.json` on `bot-state`, keyed by Discord id and by name), then the league alias list (`knowledge/aliases.json` → `league.json` aliases), then a Discord name that is the gamertag.
+  - Every message the model sees is labeled `Display name [gamertag]`, or `[gamertag unknown]` if nobody has linked that person yet.
+  - Admins link people by telling the bot ("Big Jo is jolo117"), which calls the `link_gamertag` tool. A pasted list of `Discord name = gamertag` pairs works for bulk linking.
+  - New nicknames that apply everywhere (site search too) go in `knowledge/aliases.json`.
 - **Model:** `ANTHROPIC_MODEL`. Sonnet 5.5 cost about $5 for Dec 7–10. Switching to Opus is one Railway variable if you want better judgment; watch the bill.
 
 ### Weekly digest
