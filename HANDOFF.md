@@ -163,7 +163,7 @@ Team EJ (wristfroze5379), Team Vee (LILVEEJR), Team Tone (ToneeSpinabenz), Team 
 **State:** pending approvals and the digest's "last posted" marker live on the **`bot-state` branch** of `pact-stats` (`pending.json`, `digest.json`). That's why a restart doesn't lose them, and why it never triggers a site rebuild.
 
 **Safety rails in code:**
-- `_canon_team` maps any team name the model writes onto an existing team.
+- Each side is matched to an existing team by name, and if the name doesn't match (the model sometimes writes the captain's gamertag, e.g. "Team LILVEEJR"), by the team most of its players last played for (`resolve_team` in `pactbot/batch.py`). A name that still isn't an existing team gets a ⚠️ in the approval.
 - Crew names are filled from the team's previous games.
 - Hidden players only get the joke treatment when `league.json → hidden` is non-empty.
 
