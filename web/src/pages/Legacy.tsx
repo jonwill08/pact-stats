@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { SEASONS } from '../types';
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
@@ -86,6 +86,7 @@ function ordSuffix(n: number) {
   return (['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 }
 
+/** One chunk per run of equal weights, so a chunk like "#6–10 2" never splits across lines. */
 function places(weights: readonly number[]) {
   const bits: string[] = [];
   let i = 0;
@@ -96,7 +97,16 @@ function places(weights: readonly number[]) {
     bits.push(`${label} ${legacyFmt(weights[i])}`);
     i = j + 1;
   }
-  return bits.join(', ');
+  return (
+    <>
+      {bits.map((b, k) => (
+        <span key={b}>
+          <span className="whitespace-nowrap">{b}{k < bits.length - 1 ? ',' : ''}</span>
+          {k < bits.length - 1 ? ' ' : ''}
+        </span>
+      ))}
+    </>
+  );
 }
 
 export function Legacy() {
@@ -260,7 +270,7 @@ export function Legacy() {
   );
 }
 
-function Score({ label, value, note }: { label: string; value: string; note?: string }) {
+function Score({ label, value, note }: { label: string; value: ReactNode; note?: string }) {
   return (
     <li className="flex min-w-0 flex-col gap-1 border-b border-line pb-2 last:border-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
       <span className="min-w-0">
