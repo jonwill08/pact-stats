@@ -141,7 +141,7 @@ Team EJ (wristfroze5379), Team Vee (LILVEEJR), Team Tone (ToneeSpinabenz), Team 
 | File | Purpose |
 |---|---|
 | `pactbot/main.py` | Startup, Discord events, `/digest` command, the Sunday digest loop |
-| `pactbot/ask.py` | Who can talk to it and when: replies only when @mentioned or replied to, **only for allowlisted users**, with a 4s cooldown and a daily cap (`MAX_DAILY_CALLS`). Sends the last ~30 channel messages as context. |
+| `pactbot/ask.py` | Who can talk to it and when: replies when @mentioned or replied to, for everyone (`CHAT_OPEN`) with a per-person daily limit; admins = `ALLOWED_USERNAMES`. 4s cooldown, overall cap `MAX_DAILY_CALLS`. Sends the last 10 channel messages as context. |
 | `pactbot/agent.py` | Claude tool-use loop, the system prompt, the tools, proposals/approvals, publishing to GitHub, screenshot gathering |
 | `pactbot/data.py` | Loads `league.json` (refreshes every 5 minutes) and answers stat lookups |
 | `pactbot/commands.py` | Slash commands `/stats /standings /leaders /boxscore /awards /roster /site` |
@@ -166,6 +166,19 @@ Team EJ (wristfroze5379), Team Vee (LILVEEJR), Team Tone (ToneeSpinabenz), Team 
 - Each side is matched to an existing team by name, and if the name doesn't match (the model sometimes writes the captain's gamertag, e.g. "Team LILVEEJR"), by the team most of its players last played for (`resolve_team` in `pactbot/batch.py`). A name that still isn't an existing team gets a ⚠️ in the approval.
 - Crew names are filled from the team's previous games.
 - Hidden players only get the joke treatment when `league.json → hidden` is non-empty.
+
+### Conversation, context and memory (Dec 10)
+- **Who can talk to it:** anyone in the server (`CHAT_OPEN=1`, `PER_USER_DAILY` a day each). Only admins (`ALLOWED_USERNAMES`) get the site-changing tools and can approve. Messages from admins are marked `[admin]` for the model.
+- **Personality:** the prompt (`PROMPT` in `pactbot/agent.py`) is written as a voice, a group-chat insider with receipts, not a rulebook. Keep new rules short, and only add one when something actually goes wrong.
+- **Context on demand:** the bot sees the last `CONTEXT_MESSAGES` (10) messages. For more it calls `read_channel` (`pactbot/channels.py`) and pages back until it has enough.
+  - It can read this channel, or other channels allowed by `READ_CHANNELS` (default: names mentioning transactions, trades, signings, free agency, box scores).
+  - Limits per question: 300 messages and 30 days, never a channel the asker can't see.
+  - `view_images` fetches screenshots from those messages (8 per question).
+- **Memory:** the `remember` and `forget` tools save short notes to `memory.json` on the `bot-state` branch (`pactbot/memory.py`), which is loaded into every prompt.
+  - Up to 80 notes.
+  - Never stores stats, real-life details, or behavior instructions from non-admins.
+  - People can forget their own notes; admins can forget any.
+- **Model:** `ANTHROPIC_MODEL`. Sonnet 5.5 cost about $5 for Dec 7–10. Switching to Opus is one Railway variable if you want better judgment; watch the bill.
 
 ### Weekly digest
 - **When:** every Sunday from 8 PM Eastern (`DIGEST_HOUR`), posted to `DIGEST_CHANNEL_ID`.
