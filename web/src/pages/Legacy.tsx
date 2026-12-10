@@ -262,12 +262,12 @@ export function Legacy() {
 
 function Score({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <li className="flex min-w-0 items-baseline justify-between gap-3 border-b border-line pb-2 last:border-0">
+    <li className="flex min-w-0 flex-col gap-1 border-b border-line pb-2 last:border-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
       <span className="min-w-0">
         <span className="font-semibold">{label}</span>
         {note && <span className="mt-0.5 block text-xs text-muted">{note}</span>}
       </span>
-      <span className="nums shrink-0 font-mono text-sm">{value}</span>
+      <span className="nums min-w-0 break-words font-mono text-sm sm:shrink-0">{value}</span>
     </li>
   );
 }
