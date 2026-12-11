@@ -183,6 +183,10 @@ Team EJ (wristfroze5379), Team Vee (LILVEEJR), Team Tone (ToneeSpinabenz), Team 
   - Every message the model sees is labeled `Display name [gamertag]`, or `[gamertag unknown]` if nobody has linked that person yet.
   - Admins link people by telling the bot ("Big Jo is jolo117"), which calls the `link_gamertag` tool. A pasted list of `Discord name = gamertag` pairs works for bulk linking.
   - New nicknames that apply everywhere (site search too) go in `knowledge/aliases.json`.
+- **@ pings:** when a reply names someone whose Discord account is known, their first mention becomes a ping (`add_pings` in `identity.py`).
+  - Accounts are known from explicit links, or from anyone the bot has seen post whose name matched a gamertag; they're saved under `seen` in `links.json`.
+  - Gamertags match ignoring case; Discord names (4+ characters) must match exactly; short nicknames never ping.
+  - Limits: one ping per person, `MAX_PINGS` (8) per message, never the person being answered. `PINGS=0` turns it off.
 - **Model:** `ANTHROPIC_MODEL`. Sonnet 5.5 cost about $5 for Dec 7–10. Switching to Opus is one Railway variable if you want better judgment; watch the bill.
 
 ### Weekly digest
