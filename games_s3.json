@@ -7194,5 +7194,158 @@
     ]
    }
   ]
+ },
+ {
+  "id": 348,
+  "full": true,
+  "date": "Dec 11",
+  "sides": [
+   {
+    "team": "Team Mace",
+    "name": "The Hidden Leaf",
+    "crew": "",
+    "pts": 41,
+    "players": [
+     {
+      "p": "SonSonder",
+      "g": "B",
+      "pts": 10,
+      "reb": 1,
+      "ast": 3,
+      "stl": 0,
+      "blk": 0,
+      "to": 3,
+      "fg": "3/8",
+      "tp": "2/4",
+      "ft": "2/2"
+     },
+     {
+      "p": "Slummyy20",
+      "g": "B-",
+      "pts": 11,
+      "reb": 0,
+      "ast": 0,
+      "stl": 2,
+      "blk": 0,
+      "to": 3,
+      "fg": "4/7",
+      "tp": "1/3",
+      "ft": "2/2"
+     },
+     {
+      "p": "GGucci187",
+      "g": "B",
+      "pts": 9,
+      "reb": 6,
+      "ast": 4,
+      "stl": 3,
+      "blk": 0,
+      "to": 1,
+      "fg": "3/12",
+      "tp": "1/4",
+      "ft": "2/2"
+     },
+     {
+      "p": "BLACKMIGO141",
+      "g": "B+",
+      "pts": 11,
+      "reb": 0,
+      "ast": 1,
+      "stl": 2,
+      "blk": 0,
+      "to": 1,
+      "fg": "5/12",
+      "tp": "0/2",
+      "ft": "1/1"
+     },
+     {
+      "p": "B_W1llz22",
+      "g": "B-",
+      "pts": 0,
+      "reb": 13,
+      "ast": 3,
+      "stl": 0,
+      "blk": 2,
+      "to": 1,
+      "fg": "0/6",
+      "tp": "0/4",
+      "ft": "0/0"
+     }
+    ]
+   },
+   {
+    "team": "Team Tone",
+    "name": "Team Crash",
+    "crew": "",
+    "pts": 71,
+    "players": [
+     {
+      "p": "ToneeSpinabenz",
+      "g": "A-",
+      "pts": 13,
+      "reb": 4,
+      "ast": 5,
+      "stl": 1,
+      "blk": 0,
+      "to": 2,
+      "fg": "5/9",
+      "tp": "3/7",
+      "ft": "0/0"
+     },
+     {
+      "p": "ImBugzBunnyy",
+      "g": "A-",
+      "pts": 28,
+      "reb": 1,
+      "ast": 4,
+      "stl": 4,
+      "blk": 1,
+      "to": 1,
+      "fg": "11/15",
+      "tp": "6/8",
+      "ft": "0/0"
+     },
+     {
+      "p": "RyyVall",
+      "g": "B+",
+      "pts": 7,
+      "reb": 0,
+      "ast": 3,
+      "stl": 1,
+      "blk": 1,
+      "to": 1,
+      "fg": "3/5",
+      "tp": "1/3",
+      "ft": "0/0"
+     },
+     {
+      "p": "Backdoor_K3",
+      "g": "A-",
+      "pts": 19,
+      "reb": 1,
+      "ast": 5,
+      "stl": 2,
+      "blk": 0,
+      "to": 1,
+      "fg": "7/13",
+      "tp": "4/8",
+      "ft": "1/1"
+     },
+     {
+      "p": "vNard0_",
+      "g": "B",
+      "pts": 4,
+      "reb": 21,
+      "ast": 4,
+      "stl": 0,
+      "blk": 3,
+      "to": 3,
+      "fg": "2/6",
+      "tp": "0/4",
+      "ft": "0/0"
+     }
+    ]
+   }
+  ]
  }
 ]
