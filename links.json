@@ -3,7 +3,8 @@
   "1099752671394664499": "GGucci187",
   "734689882441515020": "IICertifiedII",
   "1090362350500053063": "JohnnyNoHands",
-  "761872550850199564": "rkwilli35_"
+  "761872550850199564": "rkwilli35_",
+  "709139406732263444": "bruisercarter"
  },
  "by_name": {
   "Baron Davis \u2b50 /VB/passing phenom": "GGucci187",
@@ -14,7 +15,9 @@
   "certifiedwillyt": "IICertifiedII",
   "deathreaux": "JohnnyNoHands",
   "rk": "rkwilli35_",
-  "rkwilli35": "rkwilli35_"
+  "rkwilli35": "rkwilli35_",
+  "(C) Bru": "bruisercarter",
+  "freethegoat225": "bruisercarter"
  },
  "seen": {
   "Symmph": {
@@ -72,6 +75,10 @@
   "JohnnyNoHands": {
    "id": 1090362350500053063,
    "name": "deathreaux"
+  },
+  "bruisercarter": {
+   "id": 709139406732263444,
+   "name": "(C) Bru"
   }
  }
 }
