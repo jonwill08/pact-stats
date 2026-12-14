@@ -996,6 +996,17 @@ const AW2O=[
  {name:"All-Pact 2nd Team",w:["BLACKMIGO141","Steezonaut","Backdoor__K3","szning","B Evans 4"]},
  {name:"Most Improved",w:["B Evans 4","bruisercarter"],note:"Co-winners."},
  {name:"All-Pact 1st Team Defense",w:["Steezonaut","LILVEEJR","J007_XL","IvFlight","ImBugzBunnyy"]}];
+// Season 3 official awards. Voted Dec 14, 2026 by a blind panel of five AI models (Claude, ChatGPT, DeepSeek, Grok, Gemini),
+// one ballot each, from an anonymized regular-season stat sheet with no matchup-based defensive stats. Points: MVP 10-7-5-3-1, others 5-3-1.
+const AW3O=[
+ {name:"MVP",w:["JohnnyNoHands"],note:"47 points, 4 of 5 first-place votes. IICertifiedII 38, Mohskee420 21, EXGKILLA 15, omgimsobricked 8, LILVEEJR 1."},
+ {name:"Defensive Player of the Year",w:["Sam_iwnl1"],note:"21 points, 3 of 5 first-place votes. Mohskee420 11, JohnnyNoHands 5, LILVEEJR 5, J007_XL 3."},
+ {name:"Newcomer of the Year",w:["JohnnyNoHands"],note:"Unanimous. EXGKILLA 15, VenmoNote 5."},
+ {name:"Captain/GM of the Year",w:["SLIMEMAL80"],note:"Unanimous. wristfroze5379 13, cutcarter 7."},
+ {name:"All-Pact 1st Team",w:["JohnnyNoHands","IICertifiedII","Mohskee420","EXGKILLA","omgimsobricked"],note:"Unanimous."},
+ {name:"All-Pact 2nd Team",w:["ImBugzBunnyy","LILVEEJR","Sam_iwnl1","rkwilli35_","J007_XL"],note:"J007_XL on 3 of 5 ballots; the other four unanimous."},
+ {name:"Most Improved",w:["Mohskee420"],note:"Unanimous. jolo117 12, StayPaidTwan 4, LILVEEJR 3, omgimsobricked 1."},
+ {name:"All-Pact 1st Team Defense",w:["Sam_iwnl1","Mohskee420","JohnnyNoHands","LILVEEJR","J007_XL"],note:"Unanimous."}];
 function officialS2(){
  const tm=n=>{const r=ALLDATA.s2.players.find(p=>p.player===n);return r?r.team.replace(/^Team /,""):""};
  return AW2O.map(a=>a.pending?`<div class="aw"><div class="awh"><h3>${a.name}</h3><span class="pill live">Voting</span></div><p class="awnote">Still being voted on in #award-voting.</p></div>`:

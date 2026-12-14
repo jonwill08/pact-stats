@@ -46,7 +46,7 @@ Secrets (Discord token, Anthropic key, GitHub token) live **only** in Railway va
 | `recap.py` | Writes the one-line game recap ("X posts 22 & 17 as Ahmad rolls past Vee 61–40…"). **A copy lives in the bot repo as `pactbot/recap.py`; keep them identical.** |
 | `tpl.html` | The whole site: HTML + CSS + JS in one file (~1,800 lines). `build.py` injects the data. |
 | `build.py` | Injects `__DATA__`, `__DATA2__`, `__DATA3__` into `tpl.html` → `season-averages.html` (published as `index.html`) |
-| `extract.js` | Reads JS constants out of `tpl.html` (awards `AW`/`AW2O`, captains `CAPT3`, `NICK`, `HIDDEN`, `CONTRACTS3`, transactions `TX`, contract rules `CRULES`, reviews `RV`/`PV3`, media day `MD`, `DRAFT`, `RETIRED`, `CAREER`) → `tplconsts.json`. `ALIAS` always fails to extract; that's known and harmless. |
+| `extract.js` | Reads JS constants out of `tpl.html` (awards `AW`/`AW2O`/`AW3O`, captains `CAPT3`, `NICK`, `HIDDEN`, `CONTRACTS3`, transactions `TX`, contract rules `CRULES`, reviews `RV`/`PV3`, media day `MD`, `DRAFT`, `RETIRED`, `CAREER`) → `tplconsts.json`. `ALIAS` always fails to extract; that's known and harmless. |
 | `export_bot.py` | `python3 export_bot.py league.json` → the bot's data file |
 | `knowledge/league_notes.md` | The bot's background knowledge and voice. Published at `/league_notes.md`. **Update it when house rules or storylines change.** |
 | `.github/workflows/deploy.yml` | On every push to `main`: compute all 3 seasons → build → extract → export → deploy to GitHub Pages (~1 minute) |
@@ -209,7 +209,7 @@ Railway auto-deploys every push to `main` of `pact-bot` (fixed Dec 10). After a 
 ### Season status and playoffs (Dec 13)
 - **Final regular season.** `season_meta.json → s3.regular_season_final: true` marks the S3 regular season final. `seeds` holds Cut's seeding, which the final standings, the bracket and the digest use instead of record order. `unplayed` lists the 6 games that never happened (EJ–Tone, EJ–Tre and Tone–Tre, twice each). `compute2.py` and `export_bot.py` pass all three through.
 - **Playoff games.** Once a season is final, the bot (`pactbot/playoffs.py`) registers every game it adds as a playoff game. It adds the id to `playoff_ids`, sets a label like "Round 1 G2" in `playoff_labels`, and appends it to the matching `series`. If two teams haven't met yet in the playoffs, it opens a new series in the next round: Round 1, then Semifinals, then Final. It writes `season_meta.json` before the games file.
-- **Awards.** The React award page switches to "final projections" when `final` is set. Official S3 awards come from the league vote, so record them by hand when they're announced.
+- **Awards.** Official S3 awards are `AW3O` in `tpl.html` (same shape as `AW2O`), announced Dec 14, 2026 from a five-AI blind vote. `extract.js` exports it, the award page shows it above the final stat projections, player pages show badges, Legacy counts it, and `export_bot.py` puts it in league.json for the bot. Future seasons: add `AW4O` the same way.
 - **Next season.** When S4 starts, add an `s4` block without `regular_season_final`.
 
 ## 6. Open items (as of Dec 9, 2026)

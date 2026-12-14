@@ -215,6 +215,7 @@ export interface Tx {
 export interface Consts {
   AW: AwardS1[];
   AW2O: AwardS2[];
+  AW3O: AwardS2[];
   CAPT3: Record<string, string>;
   CAPTAINS: Record<string, string>;
   FORMER: Record<string, string>;

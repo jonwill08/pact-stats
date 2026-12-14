@@ -59,6 +59,7 @@ export function useEraViews() {
       awards: [
         ...consts.AW.filter((a) => !a.team).map((a) => ({ season: 's1', name: a.name, players: a.players.map((p) => p[0]) })),
         ...consts.AW2O.filter((a) => !a.pending).map((a) => ({ season: 's2', name: a.name, players: a.w || [] })),
+        ...consts.AW3O.filter((a) => !a.pending).map((a) => ({ season: 's3', name: a.name, players: a.w || [] })),
       ],
       games,
       runs: SEASONS.flatMap((season) => (seasons[season].playoff_runs || []).map((r) => ({ player: r.player, season, gs: r.gs }))),

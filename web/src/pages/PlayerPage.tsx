@@ -108,6 +108,7 @@ export function PlayerPage({ name }: { name: string }) {
   if (consts.S2CHAMPS.includes(name)) badges.push({ t: 'Champion', s: 'Season 2 · Team EJ', win: true });
   for (const a of consts.AW) if (!a.team && a.players.some((x) => x[0] === name)) badges.push({ t: a.name, s: 'Season 1', win: true });
   for (const a of consts.AW2O) if (!a.pending && a.w?.includes(name)) badges.push({ t: a.name, s: 'Season 2', win: true });
+  for (const a of consts.AW3O) if (!a.pending && a.w?.includes(name)) badges.push({ t: a.name, s: 'Season 3', win: true });
   if (reg && q) {
     for (const [k, label, hi] of [['pts', 'Scoring champ', true], ['reb', 'Glass cleaner', true], ['ast', 'Floor general', true], ['stl', 'Pickpocket', true], ['blk', 'Rim protector', true], ['to', 'Sure hands', false]] as const) {
       const r = rank(qual, name, k, hi);
