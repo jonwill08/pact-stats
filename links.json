@@ -1,7 +1,8 @@
 {
  "by_id": {
   "1099752671394664499": "GGucci187",
-  "734689882441515020": "IICertifiedII"
+  "734689882441515020": "IICertifiedII",
+  "1090362350500053063": "JohnnyNoHands"
  },
  "by_name": {
   "Baron Davis \u2b50 /VB/passing phenom": "GGucci187",
@@ -9,7 +10,8 @@
   "bonafidegucci": "GGucci187",
   "Joker \ud83e\uddea\ud83c\udf40\ud83c\udfc6 (SG)": "IICertifiedII",
   "||CERTIFIED||": "IICertifiedII",
-  "certifiedwillyt": "IICertifiedII"
+  "certifiedwillyt": "IICertifiedII",
+  "deathreaux": "JohnnyNoHands"
  },
  "seen": {
   "Symmph": {
@@ -62,7 +64,11 @@
   },
   "IICertifiedII": {
    "id": 734689882441515020,
-   "name": "Joker \ud83e\uddea\ud83c\udf40\ud83c\udfc6 (SG)"
+   "name": "||CERTIFIED||"
+  },
+  "JohnnyNoHands": {
+   "id": 1090362350500053063,
+   "name": "deathreaux"
   }
  }
 }
