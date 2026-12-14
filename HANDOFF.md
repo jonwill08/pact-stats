@@ -206,6 +206,12 @@ Railway auto-deploys every push to `main` of `pact-bot` (fixed Dec 10). After a 
 
 ---
 
+### Season status and playoffs (Dec 13)
+- **Final regular season.** `season_meta.json → s3.regular_season_final: true` marks the S3 regular season final. `seeds` holds Cut's seeding, which the final standings, the bracket and the digest use instead of record order. `unplayed` lists the 6 games that never happened (EJ–Tone, EJ–Tre and Tone–Tre, twice each). `compute2.py` and `export_bot.py` pass all three through.
+- **Playoff games.** Once a season is final, the bot (`pactbot/playoffs.py`) registers every game it adds as a playoff game. It adds the id to `playoff_ids`, sets a label like "Round 1 G2" in `playoff_labels`, and appends it to the matching `series`. If two teams haven't met yet in the playoffs, it opens a new series in the next round: Round 1, then Semifinals, then Final. It writes `season_meta.json` before the games file.
+- **Awards.** The React award page switches to "final projections" when `final` is set. Official S3 awards come from the league vote, so record them by hand when they're announced.
+- **Next season.** When S4 starts, add an `s4` block without `regular_season_final`.
+
 ## 6. Open items (as of Dec 9, 2026)
 
 1. **Bot deploys** are automatic now; just confirm the ACTIVE deployment matches the latest commit after a push.

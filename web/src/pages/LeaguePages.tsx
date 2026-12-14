@@ -23,13 +23,21 @@ export function Awards() {
     const ng = seasons.s3.games.filter((g) => !g.playoff).length;
     return (
       <div className="min-w-0">
-        <PageHead kicker="League" title="Season 3 award race" sub={`Where the awards would land if the season ended today, from ${ng} games. Only qualified players (${qa}+ games). Arrows compare to a week ago. These are stat projections, not the league vote. Official Season 1 and 2 awards are on those seasons.`} />
+        <PageHead
+          kicker="League"
+          title={seasons.s3.final ? 'Season 3 final award projections' : 'Season 3 award race'}
+          sub={seasons.s3.final
+            ? `Final projections from the complete regular season (${ng} games). Only qualified players (${qa}+ games). These are stat projections, not the league vote: official Season 3 awards haven’t been announced. Arrows compare to a week before the end. Official Season 1 and 2 awards are on those seasons.`
+            : `Where the awards would land if the season ended today, from ${ng} games. Only qualified players (${qa}+ games). Arrows compare to a week ago. These are stat projections, not the league vote. Official Season 1 and 2 awards are on those seasons.`}
+        />
         <div className="grid gap-3 md:grid-cols-2">
           {cards.map((c) => (
             <Card key={c.title}>
               <div className="flex items-center justify-between gap-2">
                 <h2 className="min-w-0 font-display text-lg font-bold uppercase">{c.title}</h2>
-                <span className="shrink-0 rounded-full bg-bad px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Live</span>
+                {seasons.s3.final
+                  ? <span className="shrink-0 rounded-full border border-line px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted">Final projection</span>
+                  : <span className="shrink-0 rounded-full bg-bad px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Live</span>}
               </div>
               <p className="mt-1 text-xs text-muted">{c.how}</p>
               <ol className="mt-2 space-y-2">

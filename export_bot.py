@@ -10,7 +10,9 @@ def season(fn):
                 po_players=[{k: v for k, v in p.items() if k != 'mlog'} for p in d['po_players'] if keep(p)],
                 games=d['games'], standings=d['standings'], series=d['series'],
                 playoff_runs=d.get('playoff_runs') or [],
-                playoff_run_min=d.get('playoff_run_min'))
+                playoff_run_min=d.get('playoff_run_min'),
+                final=d.get('final', False), seeds=d.get('seeds') or [], unplayed=d.get('unplayed') or [],
+                playoff_note=d.get('playoff_note', ''))
 S = {'1': season('data2.json'), '2': season('data_s2.json'), '3': season('data_s3.json')}
 S['1'].update(status='final', champion='Team Tone',
               awards=[{'award': a['name'], **({'team': a['team']} if a.get('team') else {}), 'players': [x[0] for x in a.get('players', [])]} for a in C['AW']])

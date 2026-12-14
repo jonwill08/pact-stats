@@ -33,7 +33,7 @@ function SeriesCard({ s, season }: { s: BracketSeries; season: SeasonKey }) {
     <article className="min-w-0 rounded-lg border border-line bg-panel p-3 shadow-card" aria-label={`${s.a.team} vs ${s.b.team}`}>
       <div className="mb-2 flex items-center justify-between gap-2">
         <span className={cx('rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider', final ? 'border-line text-muted' : 'border-accent text-accent')}>
-          {final ? 'Final' : 'In progress'}
+          {final ? 'Final' : s.games.length ? 'In progress' : 'Up next'}
         </span>
         <span className="truncate text-xs text-muted">{text}</span>
       </div>
@@ -105,7 +105,7 @@ export function Bracket() {
   }
 
   const nSeries = bracket.rounds.reduce((n, r) => n + r.series.length, 0);
-  const sub = `${SEASON_NAME[season]} · best of 3 · ${nSeries} series`;
+  const sub = `${SEASON_NAME[season]} · best of 3 · ${nSeries} series${!bracket.champion && data.playoff_note ? ` · ${data.playoff_note.replace(/^Round 1 is best of 3\. /, '')}` : ''}`;
   const first = bracket.rounds[0]?.name;
   const second = bracket.rounds[1]?.name;
   return (

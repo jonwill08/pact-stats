@@ -5,7 +5,7 @@ import { useRoute } from '../lib/useRoute';
 import { computeElo, gameLines, rateOf, seasonsThrough, type EloResult } from '../lib/analytics';
 import { tagGames } from '../lib/career';
 import { cx, fmt, shortTeam, signed } from '../lib/format';
-import { gbOf, isLive, lastN, schedLen, sortedStandings, streakOf, teamResults } from '../lib/standings';
+import { gbOf, isLive, lastN, schedLen, sortedStandings, streakOf, teamResults, unplayedText } from '../lib/standings';
 import { CHAMPION } from '../lib/awards';
 import { hall } from '../lib/records';
 import { Card, GameLink, PlayerLink, TeamLink } from '../components/ui';
@@ -31,6 +31,7 @@ export function Home() {
   const { season } = useRoute();
   const data = seasons[season];
   const live = isLive(season, data);
+  const seeded = !!(data.final && data.seeds?.length);
   const standings = sortedStandings(data, season);
   const leftN = schedLen(data);
   const games = data.games;
@@ -157,7 +158,11 @@ export function Home() {
       <section>
         <h2 className="font-display text-2xl font-bold uppercase tracking-wide">Standings</h2>
         <p className="mb-3 mt-1 text-sm text-muted">
-          {live ? 'Sorted by win percentage. Every team plays every other team twice.' : 'Final order, by wins.'}
+          {live
+            ? 'Sorted by win percentage. Every team plays every other team twice.'
+            : data.final && data.seeds?.length
+              ? `Final regular season, in the commissioner’s playoff seeding.${unplayedText(data) ? ` Never played: ${unplayedText(data)}.` : ''}`
+              : 'Final order, by wins.'}
           {champ ? ` ${champ} won the title.` : ''}
         </p>
         <div className="scroll-table rounded-lg border border-line bg-panel">
@@ -166,7 +171,7 @@ export function Home() {
               <tr>
                 <th>Team</th>
                 <th>W–L</th>
-                <th>GB</th>
+                {!seeded && <th>GB</th>}
                 <th>Strk</th>
                 <th>L5</th>
                 <th>Diff</th>
@@ -189,7 +194,7 @@ export function Home() {
                       {s.crew && <span className="mt-0.5 block text-[11px] font-normal text-muted">{s.crew}</span>}
                     </td>
                     <td className="font-semibold">{s.gp ? `${s.w}–${s.l}` : '0–0'}</td>
-                    <td>{i && s.gp ? gbOf(standings, s) : '–'}</td>
+                    {!seeded && <td>{i && s.gp ? gbOf(standings, s) : '–'}</td>}
                     <td className={sk.startsWith('W') ? 'text-good' : sk.startsWith('L') ? 'text-bad' : ''}>{s.gp ? sk : '–'}</td>
                     <td>{s.gp ? lastN(R) : '–'}</td>
                     <td className={d > 0.05 ? 'text-good' : d < -0.05 ? 'text-bad' : ''}>{s.gp ? signed(d) : '–'}</td>

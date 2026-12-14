@@ -180,3 +180,15 @@ test('games keep the order season_meta lists them even when ids are out of order
   assert.deepEqual(s.games.map((x) => [x.aPts, x.bPts]), [[55, 43], [45, 56], [63, 62]]);
   assert.equal(s.a.wins, 2);
 });
+
+test('final season: commissioner seeds win over records, nothing left to play', () => {
+  const st = (team: string, w: number, l: number) => ({ team, crew: '', sw: 0, sl: 0, w, l, pf: 50 * (w + l), pa: 50 * (w + l), gp: w + l });
+  const d = {
+    players: [], po_players: [], by_pos: {}, po_by_pos: {}, games: [],
+    standings: [st('Team EJ', 9, 1), st('Team Algorithm', 10, 4), st('Team Vee', 9, 5)],
+    series: [], final: true, seeds: ['Team Algorithm', 'Team Vee', 'Team EJ'],
+  } as unknown as Parameters<typeof seedingNow>[0];
+  const rows = seedingNow(d, 's3');
+  assert.deepEqual(rows.map((r) => r.team), ['Team Algorithm', 'Team Vee', 'Team EJ']);
+  assert.ok(rows.every((r) => r.left === 0));
+});

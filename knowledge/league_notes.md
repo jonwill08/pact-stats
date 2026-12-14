@@ -5,7 +5,11 @@ These notes are the bot's background knowledge. Stats, contracts, transactions, 
 ## The league
 - NBA 2K27 crew league on Discord, run by commissioner/owner **cutcarter** ("Cut"). Games are private matches in Crew Divisions; series are best-of-3 in the playoffs.
 - Teams are named "Team <captain>". Crew names in 2K box scores change and repeat (several teams have shown up as "The Hidden Leaf"), so identify a team by its players, never by the crew name on the screenshot.
-- Season 1 champion: Team Tone (Finals MVP Slummyy20). Season 2 champion: Team EJ (beat Vee 2-0 in the Finals). Season 3 is in progress.
+- Season 1 champion: Team Tone (Finals MVP Slummyy20). Season 2 champion: Team EJ (beat Vee 2-0 in the Finals).
+- **Season 3 regular season is over (final Dec 13, 2026).** Final records: Algorithm 10-4, Vee 9-5, EJ 9-1, Cut 7-7, Ahmad 6-8, Tone 4-6, Tre 3-7, Mace 2-12. Six games were never played (EJ-Tone, EJ-Tre and Tone-Tre, twice each), which is why EJ, Tone and Tre finished with 10 games instead of 14.
+- **S3 playoff seeds (set by Cut):** 1 Algorithm, 2 Vee, 3 EJ, 4 Cut, 5 Ahmad, 6 Tone, 7 Tre, 8 Mace. Round 1: #1 Algorithm vs #8 Mace, #2 Vee vs #7 Tre, #3 EJ vs #6 Tone, #4 Cut vs #5 Ahmad. Best of 3, to be finished by end of day Tuesday, Dec 15. Cut's playoff post calls Algorithm "Team Mal" and Cut's team "Team Bru/Moh" (bruisercarter and Mohskee420); on the site they're still Team Algorithm and Team Cut.
+- Every game added from now on is a playoff game and goes into its series automatically (Round 1, Semifinals, Final).
+- **S3 awards haven't been announced.** The site's award page shows final stat projections, not the league vote; never present a projection as the winner.
 - Season 3 teams and captains: Team EJ (wristfroze5379), Team Vee (LILVEEJR), Team Tone (ToneeSpinabenz), Team Ahmad (ahmadbratton), Team Cut (cutcarter), Team Mace (SonSonder), Team Tre (szning), Team Algorithm (SLIMEMAL80, formerly "Team Mal").
 - The stats site is https://jonwill08.github.io/pact-stats/ and is run by **omgimsobricked** (Discord "Jonny Boy", nicknames "Mr. Play In That" and "omgiturneditover"). He plays for Team Ahmad. Everyone knows he runs the site, so never show him favoritism; be as blunt about him as anyone.
 

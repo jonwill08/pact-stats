@@ -162,7 +162,32 @@
  "s3": {
   "playoff_ids": [],
   "playoff_labels": {},
-  "series": [],
+  "series": [
+   {
+    "round": "Round 1 \u00b7 #1 Algorithm vs #8 Mace",
+    "ids": [],
+    "a": "Team Algorithm",
+    "b": "Team Mace"
+   },
+   {
+    "round": "Round 1 \u00b7 #2 Vee vs #7 Tre",
+    "ids": [],
+    "a": "Team Vee",
+    "b": "Team Tre"
+   },
+   {
+    "round": "Round 1 \u00b7 #3 EJ vs #6 Tone",
+    "ids": [],
+    "a": "Team EJ",
+    "b": "Team Tone"
+   },
+   {
+    "round": "Round 1 \u00b7 #4 Cut vs #5 Ahmad",
+    "ids": [],
+    "a": "Team Cut",
+    "b": "Team Ahmad"
+   }
+  ],
   "crews": {
    "Team Algorithm": "For The Brand",
    "Team Vee": "Richmond VA",
@@ -175,6 +200,35 @@
   },
   "matchup_rules": {
    "cutcarter": 0
-  }
+  },
+  "regular_season_final": true,
+  "seeds": [
+   "Team Algorithm",
+   "Team Vee",
+   "Team EJ",
+   "Team Cut",
+   "Team Ahmad",
+   "Team Tone",
+   "Team Tre",
+   "Team Mace"
+  ],
+  "unplayed": [
+   [
+    "Team EJ",
+    "Team Tone",
+    2
+   ],
+   [
+    "Team EJ",
+    "Team Tre",
+    2
+   ],
+   [
+    "Team Tone",
+    "Team Tre",
+    2
+   ]
+  ],
+  "playoff_note": "Round 1 is best of 3. Finish by end of day Tuesday, Dec 15."
  }
 }
