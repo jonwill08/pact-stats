@@ -6,7 +6,7 @@ import { cx } from '../lib/format';
 import { viewHash } from '../lib/hash';
 import { ERAS, hofFloor, nextHofFloor } from '../lib/eras';
 import { MILESTONE_MARKS } from '../lib/milestones';
-import { qualifyMin } from '../lib/standings';
+import { avgTeamGames, qualifyMin } from '../lib/standings';
 import {
   LEGACY_WEIGHTS,
   eraRace,
@@ -65,6 +65,8 @@ export function useEraViews() {
       runs: SEASONS.flatMap((season) => (seasons[season].playoff_runs || []).map((r) => ({ player: r.player, season, gs: r.gs }))),
       qualifyMin: qualify,
       marks: MILESTONE_MARKS,
+      tabRecords: true,
+      teamGames: Object.fromEntries(SEASONS.map((season) => [season, avgTeamGames(seasons[season])])),
     };
     const floor = hofFloor(SEASONS.length);
     return ERAS.map((era) => {
@@ -253,8 +255,10 @@ export function Legacy() {
           <Score label="All-Pact 1st Team Defense" value={String(LEGACY_WEIGHTS.awards.allDefense)} />
           <Score label="Coach / GM of the Year" value={String(LEGACY_WEIGHTS.awards.coachGm)} />
           <Score label="Captain / GM of the Year" value={String(LEGACY_WEIGHTS.awards.captainGm)} />
-          <Score label="Single-game record" value={String(LEGACY_WEIGHTS.record.game)} note="Regular season points, rebounds, assists, steals, or blocks. Tied holders split it." />
-          <Score label="Single-season record" value={String(LEGACY_WEIGHTS.record.season)} note="Best regular-season total for those same stats. Tied holders split it." />
+          <Score label="Single-game record" value={String(LEGACY_WEIGHTS.record.game)} note="Regular season points, field goals made, rebounds, assists, steals, blocks, or 3s made. Tied holders split it." />
+          <Score label="Playoff single-game record" value={String(LEGACY_WEIGHTS.record.playoffGame)} note="The same stats in a playoff game. Tied holders split it." />
+          <Score label="Single-season record" value={String(LEGACY_WEIGHTS.record.season)} note="Best regular-season total for points, rebounds, assists, steals, or blocks. Tied holders split it." />
+          <Score label="Career record" value={String(LEGACY_WEIGHTS.record.career)} note="Most double-doubles, best true shooting, and best assist-to-turnover in this era, for the regular season and the playoffs, as on the Records tab. Bad marks and shot mix don't count." />
           {MILESTONE_MARKS.map((m) => (
             <Score
               key={m.stat}

@@ -17,7 +17,7 @@ export const LEGACY_WEIGHTS = {
     captainGm: 2,
   },
   /** Split evenly when more than one player currently holds the mark. */
-  record: { game: 3, season: 4 },
+  record: { game: 3, season: 4, playoffGame: 3, career: 3 },
   /** Cumulative. Index 0 is the first rung of that stat. */
   milestones: {
     pts: [1, 2, 3, 4],
@@ -81,6 +81,7 @@ export interface LegacyPlayer {
   to: number;
   fg: string;
   ft: string;
+  tp?: string;
   note?: string;
 }
 
@@ -103,6 +104,13 @@ export interface LegacyInput {
   runs: { player: string; season: string; gs: number }[];
   qualifyMin: Record<string, number>;
   marks: LegacyMark[];
+  /**
+   * Score the rest of the Records tab too: field goals and 3s made, playoff single-game
+   * highs, most double-doubles, best true shooting and best assist-to-turnover.
+   */
+  tabRecords?: boolean;
+  /** Average team games per season, for the tab's all-time qualifying line. */
+  teamGames?: Record<string, number>;
 }
 
 export function awardPoints(name: string): number | null {
@@ -272,6 +280,8 @@ export function scoreLegacy(input: LegacyInput): LegacyRow[] {
     }
   }
 
+  if (input.tabRecords) scoreTabRecords(input, take);
+
   for (const [name, b] of bags) {
     const totals: Record<RecordStat, number> = { pts: 0, reb: 0, ast: 0, stl: 0, blk: 0 };
     for (const [key, map] of seasonStat) {
@@ -381,6 +391,101 @@ export interface EraRace {
   line: number | null;
   /** 11th and 12th, while the era is open. */
   behind: EraChaser[];
+}
+
+const HIGH_STATS = [
+  ['pts', 'points'], ['fm', 'field goals made'], ['reb', 'rebounds'], ['ast', 'assists'],
+  ['stl', 'steals'], ['blk', 'blocks'], ['tm', '3s made'],
+] as const;
+
+interface TabLine {
+  p: string;
+  pts: number; reb: number; ast: number; stl: number; blk: number; to: number;
+  fm: number; fa: number; tm: number; ta: number; ftm: number; fta: number;
+}
+
+function tabLine(p: LegacyPlayer): TabLine {
+  const [fm, fa] = shot(p.fg);
+  const [tm, ta] = shot(p.tp);
+  const [ftm, fta] = shot(p.ft);
+  return {
+    p: p.p, pts: p.pts, reb: p.reb, ast: p.ast, stl: p.stl, blk: p.blk, to: p.to,
+    fm, fa: fa ?? 0, tm, ta: ta ?? 0, ftm, fta: fta ?? ftm,
+  };
+}
+
+/** Same line as the Records tab's all-time view: half the era's average team games. */
+function eraQualify(input: LegacyInput) {
+  const seasons = [...new Set(input.games.filter((g) => !g.playoff).map((g) => g.season))];
+  if (input.teamGames) {
+    const sum = seasons.reduce((a, s) => a + (input.teamGames?.[s] ?? 0), 0);
+    return Math.max(1, Math.ceil(sum / 2 - 1e-9));
+  }
+  return Math.max(1, seasons.reduce((a, s) => a + (input.qualifyMin[s] ?? 0), 0));
+}
+
+/**
+ * The Records tab's remaining individual marks, with its definitions (lib/records.ts):
+ * every line counts, graded-out ones included, and double-doubles and efficiency use the
+ * qualified pool. Bad marks (turnovers, worst shooting) and shot mix don't score.
+ */
+function scoreTabRecords(input: LegacyInput, take: (name: string) => Bag) {
+  const w = LEGACY_WEIGHTS.record;
+  const give = (names: string[], points: number, label: string) => {
+    const holders = [...new Set(names)];
+    if (!holders.length) return;
+    const split = holders.length > 1 ? `, split ${holders.length} ways` : '';
+    for (const name of holders) {
+      take(name).lines.push({ source: 'record', label: `${label}${split}`, points: points / holders.length });
+    }
+  };
+  for (const playoff of [false, true]) {
+    const L: TabLine[] = [];
+    for (const g of input.games) {
+      if (g.playoff !== playoff || g.sides.length < 2) continue;
+      for (const side of g.sides) for (const p of side.players) L.push(tabLine(p));
+    }
+    if (!L.length) continue;
+    const pre = playoff ? 'playoff ' : '';
+
+    for (const [k, label] of HIGH_STATS) {
+      // The regular season's points, rebounds, assists, steals and blocks are scored above.
+      if (!playoff && (RECORD_STATS as readonly string[]).includes(k)) continue;
+      const top = Math.max(...L.map((x) => x[k]));
+      if (top <= 0) continue;
+      const name = playoff ? 'Playoff single-game' : 'Single-game';
+      give(L.filter((x) => x[k] === top).map((x) => x.p), playoff ? w.playoffGame : w.game, `${name} ${label} record, ${top}`);
+    }
+
+    const gp = new Map<string, number>();
+    for (const x of L) gp.set(x.p, (gp.get(x.p) ?? 0) + 1);
+    const min = playoff ? 2 : eraQualify(input);
+    const Q = new Set([...gp].filter(([, n]) => n >= min).map(([n]) => n));
+
+    const dd = new Map<string, number>();
+    for (const x of L) {
+      if (!Q.has(x.p)) continue;
+      if ([x.pts, x.reb, x.ast, x.stl, x.blk].filter((v) => v >= 10).length >= 2) dd.set(x.p, (dd.get(x.p) ?? 0) + 1);
+    }
+    const ddTop = Math.max(0, ...dd.values());
+    if (ddTop > 0) give([...dd].filter(([, c]) => c === ddTop).map(([n]) => n), w.career, `Most ${pre}double-doubles, ${ddTop}`);
+
+    const A = new Map<string, { pts: number; fa: number; fta: number; ast: number; to: number }>();
+    for (const x of L) {
+      if (!Q.has(x.p)) continue;
+      const a = A.get(x.p) ?? { pts: 0, fa: 0, fta: 0, ast: 0, to: 0 };
+      a.pts += x.pts; a.fa += x.fa; a.fta += x.fta; a.ast += x.ast; a.to += x.to;
+      A.set(x.p, a);
+    }
+    if (!A.size) continue;
+    const ts = [...A].map(([n, a]) => ({ n, v: (100 * a.pts) / (2 * (a.fa + 0.44 * a.fta) || 1) }));
+    const bestTs = Math.max(...ts.map((x) => x.v));
+    give(ts.filter((x) => nearly(x.v, bestTs)).map((x) => x.n), w.career, `Best ${pre}true shooting, ${bestTs.toFixed(1)}%`);
+    const ato = [...A].map(([n, a]) => ({ n, v: a.ast / Math.max(a.to, 1), a }));
+    const bestAto = Math.max(...ato.map((x) => x.v));
+    const top = ato.filter((x) => nearly(x.v, bestAto));
+    give(top.map((x) => x.n), w.career, `Best ${pre}assist-to-turnover, ${top[0].a.ast}:${top[0].a.to}`);
+  }
 }
 
 export function scopeLegacy(input: LegacyInput, seasons: string[]): LegacyInput {
