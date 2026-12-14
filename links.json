@@ -1,11 +1,15 @@
 {
  "by_id": {
-  "1099752671394664499": "GGucci187"
+  "1099752671394664499": "GGucci187",
+  "734689882441515020": "IICertifiedII"
  },
  "by_name": {
   "Baron Davis \u2b50 /VB/passing phenom": "GGucci187",
   "Pat White": "GGucci187",
-  "bonafidegucci": "GGucci187"
+  "bonafidegucci": "GGucci187",
+  "Joker \ud83e\uddea\ud83c\udf40\ud83c\udfc6 (SG)": "IICertifiedII",
+  "||CERTIFIED||": "IICertifiedII",
+  "certifiedwillyt": "IICertifiedII"
  },
  "seen": {
   "Symmph": {
@@ -26,7 +30,7 @@
   },
   "cutcarter": {
    "id": 799102763618664509,
-   "name": "(c) Cut"
+   "name": "cutcarter"
   },
   "SonSonder": {
    "id": 554890033900027905,
@@ -55,6 +59,10 @@
   "EXGKILLA": {
    "id": 1009196125032566794,
    "name": "Killa"
+  },
+  "IICertifiedII": {
+   "id": 734689882441515020,
+   "name": "Joker \ud83e\uddea\ud83c\udf40\ud83c\udfc6 (SG)"
   }
  }
 }
