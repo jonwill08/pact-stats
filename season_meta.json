@@ -162,11 +162,13 @@
  "s3": {
   "playoff_ids": [
    351,
-   352
+   352,
+   353
   ],
   "playoff_labels": {
    "351": "Round 1 G1",
-   "352": "Round 1 G2"
+   "352": "Round 1 G2",
+   "353": "Round 1 G1"
   },
   "series": [
    {
@@ -177,7 +179,9 @@
    },
    {
     "round": "Round 1 \u00b7 #2 Vee vs #7 Tre",
-    "ids": [],
+    "ids": [
+     353
+    ],
     "a": "Team Vee",
     "b": "Team Tre"
    },
