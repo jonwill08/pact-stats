@@ -6,7 +6,7 @@
 import { SEASONS, type Consts, type SeasonData, type SeasonKey } from '../types.ts';
 import { ERAS, hofFloor, nextHofFloor, type Era } from './eras.ts';
 import { MILESTONE_MARKS } from './milestones.ts';
-import { qualifyMin } from './standings.ts';
+import { avgTeamGames, qualifyMin } from './standings.ts';
 import {
   HOF_SIZE,
   LEGACY_WEIGHTS,
@@ -28,7 +28,7 @@ export interface EraView {
 }
 
 /** Everything the scorer needs, from the loaded seasons and constants. */
-export function legacyInput(seasons: Record<SeasonKey, SeasonData>, consts: Pick<Consts, 'AW' | 'AW2O' | 'S1CHAMPS' | 'S2CHAMPS'>): LegacyInput {
+export function legacyInput(seasons: Record<SeasonKey, SeasonData>, consts: Pick<Consts, 'AW' | 'AW2O' | 'AW3O' | 'S1CHAMPS' | 'S2CHAMPS'>): LegacyInput {
   const games = SEASONS.flatMap((season) => seasons[season].games.map((g) => ({
     season,
     playoff: g.playoff,
@@ -45,18 +45,21 @@ export function legacyInput(seasons: Record<SeasonKey, SeasonData>, consts: Pick
     awards: [
       ...consts.AW.filter((a) => !a.team).map((a) => ({ season: 's1', name: a.name, players: a.players.map((p) => p[0]) })),
       ...consts.AW2O.filter((a) => !a.pending).map((a) => ({ season: 's2', name: a.name, players: a.w || [] })),
+      ...consts.AW3O.filter((a) => !a.pending).map((a) => ({ season: 's3', name: a.name, players: a.w || [] })),
     ],
     games,
     runs: SEASONS.flatMap((season) => (seasons[season].playoff_runs || []).map((r) => ({ player: r.player, season, gs: r.gs }))),
     qualifyMin: qualify,
     marks: MILESTONE_MARKS,
+    tabRecords: true,
+    teamGames: Object.fromEntries(SEASONS.map((season) => [season, avgTeamGames(seasons[season])])),
   };
 }
 
 /** The Legacy page's data: one scored table and one race per era. */
 export function eraViews(
   seasons: Record<SeasonKey, SeasonData>,
-  consts: Pick<Consts, 'AW' | 'AW2O' | 'S1CHAMPS' | 'S2CHAMPS'>,
+  consts: Pick<Consts, 'AW' | 'AW2O' | 'AW3O' | 'S1CHAMPS' | 'S2CHAMPS'>,
   eras: Era[] = ERAS,
 ): EraView[] {
   const full = legacyInput(seasons, consts);
@@ -145,7 +148,7 @@ function chaser(row: LegacyRow, gap?: number): ExportChaser {
  */
 export function buildLegacyExport(
   seasons: Record<SeasonKey, SeasonData>,
-  consts: Pick<Consts, 'AW' | 'AW2O' | 'S1CHAMPS' | 'S2CHAMPS' | 'HIDDEN'>,
+  consts: Pick<Consts, 'AW' | 'AW2O' | 'AW3O' | 'S1CHAMPS' | 'S2CHAMPS' | 'HIDDEN'>,
   eras: Era[] = ERAS,
 ): LegacyExport {
   const hidden = consts.HIDDEN || {};

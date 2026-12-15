@@ -5,7 +5,7 @@ import { useRoute } from '../lib/useRoute';
 import { SEASON_NAME } from '../types';
 import { fmt, ord, shortTeam, shot, signed } from '../lib/format';
 import { gameHash, viewHash } from '../lib/hash';
-import { gbOf, isLive, lastN, schedLen, sortedStandings, streakOf, teamResults } from '../lib/standings';
+import { gbOf, isLive, lastN, schedLen, sortedStandings, streakOf, teamResults, unplayedBetween } from '../lib/standings';
 import { Card, Empty, GameLink, PageHead, PlayerLink, StatCell, TeamLink } from '../components/ui';
 import { GameLog } from '../components/GameLog';
 
@@ -117,7 +117,11 @@ export function TeamPage({ team }: { team: string }) {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <div className="nums font-display text-6xl font-extrabold leading-none">{s.w}–{s.l}</div>
-            <div className="mt-1 text-sm text-muted">{ord(rank)} of {st.length}{rank > 1 ? ` · ${gbOf(st, s)} GB` : ' · first place'}</div>
+            <div className="mt-1 text-sm text-muted">
+              {data.final && data.seeds?.includes(team)
+                ? `${data.seeds.indexOf(team) + 1} seed · final regular season`
+                : `${ord(rank)} of ${st.length}${rank > 1 ? ` · ${gbOf(st, s)} GB` : ' · first place'}`}
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             <StatCell label="Streak" value={sk} tone={sk.startsWith('W') ? 'good' : sk.startsWith('L') ? 'bad' : undefined} />
@@ -145,7 +149,9 @@ export function TeamPage({ team }: { team: string }) {
                 <tr key={x.o.team}>
                   <td><TeamLink team={x.o.team} /></td>
                   <td>{x.o.w}–{x.o.l}</td>
-                  <td className={x.w > x.l ? 'text-good' : x.l > x.w ? 'text-bad' : ''}>{x.w}–{x.l}</td>
+                  <td className={x.w > x.l ? 'text-good' : x.l > x.w ? 'text-bad' : ''}>
+                    {x.w + x.l === 0 && unplayedBetween(data, team, x.o.team) ? <span className="text-muted">Not played</span> : `${x.w}–${x.l}`}
+                  </td>
                   {live && <td>{x.left || '–'}</td>}
                 </tr>
               ))}

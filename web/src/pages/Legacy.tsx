@@ -219,8 +219,10 @@ export function Legacy() {
           <Score label="All-Pact 1st Team Defense" value={String(LEGACY_WEIGHTS.awards.allDefense)} />
           <Score label="Coach / GM of the Year" value={String(LEGACY_WEIGHTS.awards.coachGm)} />
           <Score label="Captain / GM of the Year" value={String(LEGACY_WEIGHTS.awards.captainGm)} />
-          <Score label="Single-game record" value={String(LEGACY_WEIGHTS.record.game)} note="Regular season points, rebounds, assists, steals, or blocks. Tied holders split it." />
-          <Score label="Single-season record" value={String(LEGACY_WEIGHTS.record.season)} note="Best regular-season total for those same stats. Tied holders split it." />
+          <Score label="Single-game record" value={String(LEGACY_WEIGHTS.record.game)} note="Regular season points, field goals made, rebounds, assists, steals, blocks, or 3s made. Tied holders split it." />
+          <Score label="Playoff single-game record" value={String(LEGACY_WEIGHTS.record.playoffGame)} note="The same stats in a playoff game. Tied holders split it." />
+          <Score label="Single-season record" value={String(LEGACY_WEIGHTS.record.season)} note="Best regular-season total for points, rebounds, assists, steals, or blocks. Tied holders split it." />
+          <Score label="Career record" value={String(LEGACY_WEIGHTS.record.career)} note="Most double-doubles, best true shooting, and best assist-to-turnover in this era, for the regular season and the playoffs, as on the Records tab. Bad marks and shot mix don't count." />
           {MILESTONE_MARKS.map((m) => (
             <Score
               key={m.stat}

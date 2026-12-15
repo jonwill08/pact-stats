@@ -21,15 +21,49 @@ export function Awards() {
     const snap = snapshotSeason(early);
     const cards = withMovement(now, awardRace(snap, seasons.s2, prior, qualifyMin(snap), qp));
     const ng = seasons.s3.games.filter((g) => !g.playoff).length;
+    const official = consts.AW3O.filter((a) => !a.pending);
     return (
       <div className="min-w-0">
-        <PageHead kicker="League" title="Season 3 award race" sub={`Where the awards would land if the season ended today, from ${ng} games. Only qualified players (${qa}+ games). Arrows compare to a week ago. These are stat projections, not the league vote. Official Season 1 and 2 awards are on those seasons.`} />
+        {official.length > 0 ? (
+          <>
+            <PageHead
+              kicker="League"
+              title="Season 3 awards"
+              sub="Official results. Voted by a blind panel of five AI models (Claude, ChatGPT, DeepSeek, Grok and Gemini), one ballot each, from an anonymized regular-season stat sheet without matchup-based defensive stats. MVP points 10-7-5-3-1, other awards 5-3-1."
+            />
+            <div className="grid gap-3 md:grid-cols-2">
+              {official.map((a) => (
+                <Card key={a.name} className={a.name === 'MVP' ? 'border-gold' : ''}>
+                  <h2 className="font-display text-lg font-bold uppercase">{a.name}</h2>
+                  <ol className="mt-2 space-y-1 text-sm">
+                    {(a.w || []).map((n) => (
+                      <li key={n}>{n.startsWith('~') ? n.slice(1) : <PlayerLink name={n} season="s3" />}</li>
+                    ))}
+                  </ol>
+                  {a.note && <p className="mt-2 text-xs text-muted">{a.note}</p>}
+                </Card>
+              ))}
+            </div>
+            <h2 className="mb-1 mt-8 font-display text-lg font-bold uppercase">Final stat projections</h2>
+            <p className="mb-3 text-xs text-muted">{`The site's formula picks from the complete regular season (${ng} games, ${qa}+ games to qualify), kept for comparison. They are not the vote.`}</p>
+          </>
+        ) : (
+          <PageHead
+            kicker="League"
+            title={seasons.s3.final ? 'Season 3 final award projections' : 'Season 3 award race'}
+            sub={seasons.s3.final
+              ? `Final projections from the complete regular season (${ng} games). Only qualified players (${qa}+ games). These are stat projections, not the league vote: official Season 3 awards haven’t been announced. Arrows compare to a week before the end. Official Season 1 and 2 awards are on those seasons.`
+              : `Where the awards would land if the season ended today, from ${ng} games. Only qualified players (${qa}+ games). Arrows compare to a week ago. These are stat projections, not the league vote. Official Season 1 and 2 awards are on those seasons.`}
+          />
+        )}
         <div className="grid gap-3 md:grid-cols-2">
           {cards.map((c) => (
             <Card key={c.title}>
               <div className="flex items-center justify-between gap-2">
                 <h2 className="min-w-0 font-display text-lg font-bold uppercase">{c.title}</h2>
-                <span className="shrink-0 rounded-full bg-bad px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Live</span>
+                {seasons.s3.final
+                  ? <span className="shrink-0 rounded-full border border-line px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted">Final projection</span>
+                  : <span className="shrink-0 rounded-full bg-bad px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Live</span>}
               </div>
               <p className="mt-1 text-xs text-muted">{c.how}</p>
               <ol className="mt-2 space-y-2">

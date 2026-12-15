@@ -149,6 +149,13 @@ export interface SeasonData {
   /** Optional. One row per player who cleared the playoff-run floor. */
   playoff_runs?: PlayoffRun[];
   playoff_run_min?: number;
+  /** Regular season is over (season_meta.json regular_season_final). */
+  final?: boolean;
+  /** The commissioner's playoff seeds, 1st first. When set, the final standings use this order. */
+  seeds?: string[];
+  /** Matchups that were never played: [team, team, games]. */
+  unplayed?: [string, string, number][];
+  playoff_note?: string;
 }
 
 export interface PlayoffRun {
@@ -208,6 +215,7 @@ export interface Tx {
 export interface Consts {
   AW: AwardS1[];
   AW2O: AwardS2[];
+  AW3O: AwardS2[];
   CAPT3: Record<string, string>;
   CAPTAINS: Record<string, string>;
   FORMER: Record<string, string>;

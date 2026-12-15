@@ -50,6 +50,11 @@ export function qualifyAll(seasons: Record<SeasonKey, SeasonData>) {
 
 export function sortedStandings(d: SeasonData, season: SeasonKey) {
   const st = d.standings.slice();
+  if (d.seeds?.length) {
+    // Final standings follow the commissioner's seeding.
+    const at = (t: string) => { const i = d.seeds!.indexOf(t); return i < 0 ? 99 : i; };
+    return st.sort((a, b) => at(a.team) - at(b.team) || b.w - a.w || a.l - b.l);
+  }
   if (season === CURRENT) {
     const pct = (s: Standing) => (s.gp ? s.w / s.gp : 0);
     st.sort((a, b) => pct(b) - pct(a) || b.w - a.w || b.pf - b.pa - (a.pf - a.pa));
@@ -70,7 +75,24 @@ export function schedLen(d: SeasonData) {
 }
 
 export function isLive(season: SeasonKey, d: SeasonData) {
-  return season === CURRENT && !d.games.some((g) => g.playoff);
+  return season === CURRENT && !d.final && !d.games.some((g) => g.playoff);
+}
+
+/** How many games a pair never played (from season_meta.json), 0 if none. */
+export function unplayedBetween(d: SeasonData, a: string, b: string) {
+  const hit = (d.unplayed || []).find(([x, y]) => (x === a && y === b) || (x === b && y === a));
+  return hit ? hit[2] : 0;
+}
+
+/** "EJ–Tone, EJ–Tre and Tone–Tre (2 each)" style summary of unplayed games, or ''. */
+export function unplayedText(d: SeasonData) {
+  const u = d.unplayed || [];
+  if (!u.length) return '';
+  const short = (t: string) => t.replace(/^Team /, '');
+  const pairs = u.map(([a, b]) => `${short(a)}–${short(b)}`);
+  const list = pairs.length > 1 ? `${pairs.slice(0, -1).join(', ')} and ${pairs[pairs.length - 1]}` : pairs[0];
+  const same = u.every((x) => x[2] === u[0][2]);
+  return same ? `${list} (${u[0][2]} each)` : list;
 }
 
 export function findGame(games: Game[], key: string) {

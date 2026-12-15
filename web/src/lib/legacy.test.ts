@@ -234,3 +234,29 @@ test('a score under the floor is not on track', () => {
   assert.equal(race.line, 21);
   assert.equal(race.behind[0].gap, 1);
 });
+
+test('tab records score field goals, 3s, playoff highs, double-doubles and efficiency', () => {
+  const a = player('A', 30, { fg: '12/20', tp: '4/8', ft: '2/2', reb: 10, ast: 2, to: 1 });
+  const b = player('B', 20, { fg: '8/20', tp: '1/6', ft: '3/4', reb: 4, ast: 9, to: 1, blk: 3 });
+  const games = [
+    game('s1', [a, b]),
+    game('s1', [{ ...a, pts: 12, reb: 11, fg: '5/9', tp: '2/3' }, b]),
+    game('s1', [a, { ...b, fg: '9/15', tp: '5/7', pts: 23 }], { playoff: true }),
+    game('s1', [{ ...a, ast: 10 }, b], { playoff: true }),
+  ];
+  const on = board({ games, tabRecords: true, teamGames: { s1: 2 } });
+  const off = board({ games });
+  const labels = (rows: ReturnType<typeof board>, name: string) =>
+    rows.find((r) => r.player === name)?.lines.filter((l) => l.source === 'record').map((l) => l.label) ?? [];
+  assert.ok(labels(on, 'A').includes('Single-game field goals made record, 12'));
+  assert.ok(labels(on, 'B').includes('Single-game 3s made record, 5') === false, 'playoff 3s are not regular-season 3s');
+  assert.ok(labels(on, 'B').includes('Playoff single-game 3s made record, 5'));
+  assert.ok(labels(on, 'A').includes('Most double-doubles, 2'));
+  assert.ok(labels(on, 'A').includes('Most playoff double-doubles, 2'));
+  assert.ok(labels(on, 'B').some((l) => l.startsWith('Best assist-to-turnover')));
+  // Turnovers never score, and nothing new scores unless the flag is on.
+  assert.ok(!labels(on, 'A').some((l) => l.includes('turnovers record')));
+  assert.equal(labels(off, 'A').some((l) => l.includes('field goals made')), false);
+  const total = (rows: ReturnType<typeof board>, name: string) => rows.find((r) => r.player === name)?.total ?? 0;
+  assert.ok(total(on, 'A') > total(off, 'A'));
+});

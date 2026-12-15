@@ -46,7 +46,7 @@ Secrets (Discord token, Anthropic key, GitHub token) live **only** in Railway va
 | `recap.py` | Writes the one-line game recap ("X posts 22 & 17 as Ahmad rolls past Vee 61–40…"). **A copy lives in the bot repo as `pactbot/recap.py`; keep them identical.** |
 | `tpl.html` | The whole site: HTML + CSS + JS in one file (~1,800 lines). `build.py` injects the data. |
 | `build.py` | Injects `__DATA__`, `__DATA2__`, `__DATA3__` into `tpl.html` → `season-averages.html` (published as `index.html`) |
-| `extract.js` | Reads JS constants out of `tpl.html` (awards `AW`/`AW2O`, captains `CAPT3`, `NICK`, `HIDDEN`, `CONTRACTS3`, transactions `TX`, contract rules `CRULES`, reviews `RV`/`PV3`, media day `MD`, `DRAFT`, `RETIRED`, `CAREER`) → `tplconsts.json`. `ALIAS` always fails to extract; that's known and harmless. |
+| `extract.js` | Reads JS constants out of `tpl.html` (awards `AW`/`AW2O`/`AW3O`, captains `CAPT3`, `NICK`, `HIDDEN`, `CONTRACTS3`, transactions `TX`, contract rules `CRULES`, reviews `RV`/`PV3`, media day `MD`, `DRAFT`, `RETIRED`, `CAREER`) → `tplconsts.json`. `ALIAS` always fails to extract; that's known and harmless. |
 | `export_bot.py` | `python3 export_bot.py league.json` → the bot's data file |
 | `knowledge/league_notes.md` | The bot's background knowledge and voice. Published at `/league_notes.md`. **Update it when house rules or storylines change.** |
 | `.github/workflows/deploy.yml` | On every push to `main`: compute all 3 seasons → build → extract → export → deploy to GitHub Pages (~1 minute) |
@@ -183,6 +183,10 @@ Team EJ (wristfroze5379), Team Vee (LILVEEJR), Team Tone (ToneeSpinabenz), Team 
   - Every message the model sees is labeled `Display name [gamertag]`, or `[gamertag unknown]` if nobody has linked that person yet.
   - Admins link people by telling the bot ("Big Jo is jolo117"), which calls the `link_gamertag` tool. A pasted list of `Discord name = gamertag` pairs works for bulk linking.
   - New nicknames that apply everywhere (site search too) go in `knowledge/aliases.json`.
+- **@ pings:** when a reply names someone whose Discord account is known, their first mention becomes a ping (`add_pings` in `identity.py`).
+  - Accounts are known from explicit links, or from anyone the bot has seen post whose name matched a gamertag; they're saved under `seen` in `links.json`.
+  - Gamertags match ignoring case; Discord names (4+ characters) must match exactly; short nicknames never ping.
+  - Limits: one ping per person, `MAX_PINGS` (8) per message, never the person being answered. `PINGS=0` turns it off.
 - **Model:** `ANTHROPIC_MODEL`. Sonnet 5.5 cost about $5 for Dec 7–10. Switching to Opus is one Railway variable if you want better judgment; watch the bill.
 
 ### Weekly digest
@@ -201,6 +205,13 @@ Railway auto-deploys every push to `main` of `pact-bot` (fixed Dec 10). After a 
 **Logs:** Railway → `pact-bot` → the active deployment → View logs. Anthropic API errors are logged with the response body.
 
 ---
+
+### Season status and playoffs (Dec 13)
+- **Final regular season.** `season_meta.json → s3.regular_season_final: true` marks the S3 regular season final. `seeds` holds Cut's seeding, which the final standings, the bracket and the digest use instead of record order. `unplayed` lists the 6 games that never happened (EJ–Tone, EJ–Tre and Tone–Tre, twice each). `compute2.py` and `export_bot.py` pass all three through.
+- **Playoff games.** Once a season is final, the bot (`pactbot/playoffs.py`) registers every game it adds as a playoff game. It adds the id to `playoff_ids`, sets a label like "Round 1 G2" in `playoff_labels`, and appends it to the matching `series`. If two teams haven't met yet in the playoffs, it opens a new series in the next round: Round 1, then Semifinals, then Final. It writes `season_meta.json` before the games file.
+- **Awards.** Official S3 awards are `AW3O` in `tpl.html` (same shape as `AW2O`), announced Dec 14, 2026 from a five-AI blind vote. `extract.js` exports it, the award page shows it above the final stat projections, player pages show badges, Legacy counts it, and `export_bot.py` puts it in league.json for the bot. Future seasons: add `AW4O` the same way.
+- **Legacy records (Dec 14).** Legacy now scores every positive individual record on the Records tab, using the tab's own definitions: regular-season single-game field goals and 3s made (on top of points, rebounds, assists, steals, blocks), playoff single-game highs in those seven stats, and most double-doubles, best true shooting and best assist-to-turnover for the regular season (17+ games, the tab's all-time line) and the playoffs (2+ games). Single-game and career marks are worth 3, split on ties. Turnovers, worst shooting and shot mix don't count. Code: `scoreTabRecords` in `web/src/lib/legacy.ts`, switched on by `tabRecords: true` from the Legacy page. omgimsobricked made this change while one point behind Mohskee420; it moved him from 4th to 3rd, and IICertifiedII gained the most (+10.5).
+- **Next season.** When S4 starts, add an `s4` block without `regular_season_final`.
 
 ## 6. Open items (as of Dec 9, 2026)
 

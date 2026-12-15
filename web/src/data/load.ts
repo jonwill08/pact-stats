@@ -30,6 +30,7 @@ export async function loadLeague(): Promise<LeagueData> {
   const consts: Consts = {
     AW: arr(raw.AW),
     AW2O: arr(raw.AW2O),
+    AW3O: arr(raw.AW3O),
     CAPT3: obj(raw.CAPT3),
     CAPTAINS: obj(raw.CAPTAINS),
     FORMER: obj(raw.FORMER),

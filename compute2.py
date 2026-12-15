@@ -230,5 +230,10 @@ attach_nba_comps(data["players"], reg)
 from playoff_runs import MIN_GAMES, playoff_runs
 data["playoff_runs"] = playoff_runs(po, SEASON)
 data["playoff_run_min"] = MIN_GAMES
+# Season status from season_meta.json: regular season final, the commissioner's seeds, games never played.
+data["final"] = bool(META.get("regular_season_final"))
+data["seeds"] = META.get("seeds", [])
+data["unplayed"] = META.get("unplayed", [])
+data["playoff_note"] = META.get("playoff_note", "")
 json.dump(data, open(OUT[SEASON], "w"))
 print(SEASON, len(reg), "reg games,", len(po), "playoff games,", len(data["players"]), "players")

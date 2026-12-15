@@ -74,7 +74,11 @@ function textSeeds(round: string, teams: string[]) {
   return out;
 }
 
-function standingsOrder(st: Standing[]) {
+function standingsOrder(st: Standing[], seeds?: string[]) {
+  if (seeds?.length) {
+    const at = (t: string) => { const i = seeds.indexOf(t); return i < 0 ? 99 : i; };
+    return st.slice().sort((a, b) => at(a.team) - at(b.team));
+  }
   return st.slice().sort((a, b) => b.w - a.w || a.l - b.l);
 }
 
@@ -157,7 +161,7 @@ export function buildBracket(data: SeasonData): Bracket | null {
   for (const r of textSrc) for (const [t, n] of textSeeds(r, teams)) if (!seeds.has(t)) seeds.set(t, n);
   const taken = new Set(seeds.values());
   let next = 1;
-  const order = standingsOrder(data.standings).map((s) => s.team);
+  const order = standingsOrder(data.standings, data.seeds).map((s) => s.team);
   const ranked = [...order.filter((t) => teams.includes(t)), ...teams.filter((t) => !order.includes(t))];
   for (const t of ranked) {
     if (seeds.has(t)) continue;
@@ -214,6 +218,7 @@ export interface SeedRow {
 /** Today's standings as a seeding list. `sorted` lets callers pass the site's own ordering. */
 export function seedingNow(data: SeasonData, season: SeasonKey, sorted?: Standing[]): SeedRow[] {
   let st = sorted;
+  if (!st && data.seeds?.length) st = standingsOrder(data.standings, data.seeds);
   if (!st) {
     st = data.standings.slice();
     if (season === 's3') {
@@ -222,6 +227,6 @@ export function seedingNow(data: SeasonData, season: SeasonKey, sorted?: Standin
     }
   }
   const len = 2 * Math.max(0, data.standings.length - 1);
-  return st.map((s, i) => ({ seed: i + 1, team: s.team, w: s.w, l: s.l, gp: s.gp, left: Math.max(0, len - s.gp) }));
+  return st.map((s, i) => ({ seed: i + 1, team: s.team, w: s.w, l: s.l, gp: s.gp, left: data.final ? 0 : Math.max(0, len - s.gp) }));
 }
 
