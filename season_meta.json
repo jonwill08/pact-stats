@@ -160,8 +160,14 @@
   "matchup_rules": {}
  },
  "s3": {
-  "playoff_ids": [],
-  "playoff_labels": {},
+  "playoff_ids": [
+   351,
+   352
+  ],
+  "playoff_labels": {
+   "351": "Round 1 G1",
+   "352": "Round 1 G2"
+  },
   "series": [
    {
     "round": "Round 1 \u00b7 #1 Algorithm vs #8 Mace",
@@ -183,7 +189,10 @@
    },
    {
     "round": "Round 1 \u00b7 #4 Cut vs #5 Ahmad",
-    "ids": [],
+    "ids": [
+     351,
+     352
+    ],
     "a": "Team Cut",
     "b": "Team Ahmad"
    }
