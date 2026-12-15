@@ -8,7 +8,8 @@
   "134693679943254016": "LILVEEJR",
   "343278592320602112": "GuapoGotGameTTV",
   "799104271307112508": "Mohskee420",
-  "210200189531586560": "VenmoNote"
+  "210200189531586560": "VenmoNote",
+  "843855417444663327": "J007_XL"
  },
  "by_name": {
   "Baron Davis \u2b50 /VB/passing phenom": "GGucci187",
@@ -27,7 +28,9 @@
   "guapogotgamettv": "GuapoGotGameTTV",
   "laam_jeff": "Mohskee420",
   "Whitty": "VenmoNote",
-  "whitty69": "VenmoNote"
+  "whitty69": "VenmoNote",
+  "I\u2019m Just John": "J007_XL",
+  "nexcodexl": "J007_XL"
  },
  "seen": {
   "Symmph": {
@@ -113,6 +116,10 @@
   "VenmoNote": {
    "id": 210200189531586560,
    "name": "Whitty"
+  },
+  "J007_XL": {
+   "id": 843855417444663327,
+   "name": "I\u2019m Just John"
   }
  }
 }
