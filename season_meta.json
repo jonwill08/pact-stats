@@ -167,7 +167,8 @@
    354,
    355,
    356,
-   357
+   357,
+   358
   ],
   "playoff_labels": {
    "351": "Round 1 G1",
@@ -176,13 +177,15 @@
    "354": "Round 1 G2",
    "355": "Round 1 G1",
    "356": "Round 1 G2",
-   "357": "Round 1 G1"
+   "357": "Round 1 G1",
+   "358": "Round 1 G2"
   },
   "series": [
    {
     "round": "Round 1 \u00b7 #1 Algorithm vs #8 Mace",
     "ids": [
-     357
+     357,
+     358
     ],
     "a": "Team Algorithm",
     "b": "Team Mace"
