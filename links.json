@@ -7,7 +7,8 @@
   "709139406732263444": "bruisercarter",
   "134693679943254016": "LILVEEJR",
   "343278592320602112": "GuapoGotGameTTV",
-  "799104271307112508": "Mohskee420"
+  "799104271307112508": "Mohskee420",
+  "210200189531586560": "VenmoNote"
  },
  "by_name": {
   "Baron Davis \u2b50 /VB/passing phenom": "GGucci187",
@@ -24,7 +25,9 @@
   "Team \ud83d\udd2b #PG&\ud83d\udd90\ud83c\udffd": "LILVEEJR",
   "toetag_em": "LILVEEJR",
   "guapogotgamettv": "GuapoGotGameTTV",
-  "laam_jeff": "Mohskee420"
+  "laam_jeff": "Mohskee420",
+  "Whitty": "VenmoNote",
+  "whitty69": "VenmoNote"
  },
  "seen": {
   "Symmph": {
@@ -106,6 +109,10 @@
   "GuapoGotGameTTV": {
    "id": 343278592320602112,
    "name": "guapogotgamettv"
+  },
+  "VenmoNote": {
+   "id": 210200189531586560,
+   "name": "Whitty"
   }
  }
 }
