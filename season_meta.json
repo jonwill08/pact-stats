@@ -164,13 +164,15 @@
    351,
    352,
    353,
-   354
+   354,
+   355
   ],
   "playoff_labels": {
    "351": "Round 1 G1",
    "352": "Round 1 G2",
    "353": "Round 1 G1",
-   "354": "Round 1 G2"
+   "354": "Round 1 G2",
+   "355": "Round 1 G1"
   },
   "series": [
    {
@@ -190,7 +192,9 @@
    },
    {
     "round": "Round 1 \u00b7 #3 EJ vs #6 Tone",
-    "ids": [],
+    "ids": [
+     355
+    ],
     "a": "Team EJ",
     "b": "Team Tone"
    },
