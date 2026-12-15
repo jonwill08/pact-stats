@@ -1,5 +1,5 @@
-import type { Game, SeasonData, SeasonKey, Standing } from '../types';
-import { CURRENT } from '../types';
+import type { Game, SeasonData, SeasonKey, Standing } from '../types.ts';
+import { CURRENT } from '../types.ts';
 
 export function regGames(d: SeasonData) {
   return d.games.filter((g) => !g.playoff).slice().sort((a, b) => a.id - b.id);

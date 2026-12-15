@@ -1,18 +1,13 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { SEASONS } from '../types';
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
 import { cx } from '../lib/format';
 import { viewHash } from '../lib/hash';
-import { ERAS, hofFloor, nextHofFloor } from '../lib/eras';
+import { eraViews } from '../lib/legacyExport';
 import { MILESTONE_MARKS } from '../lib/milestones';
-import { qualifyMin } from '../lib/standings';
 import {
   LEGACY_WEIGHTS,
-  eraRace,
   legacyFmt,
-  scopeLegacy,
-  scoreLegacy,
   type EraRace,
   type LegacyRow,
   type LegacySource,
@@ -42,35 +37,7 @@ const SOURCE: { id: LegacySource; label: string }[] = [
 
 export function useEraViews() {
   const { seasons, consts } = useLeague();
-  return useMemo(() => {
-    const games = SEASONS.flatMap((season) => seasons[season].games.map((g) => ({
-      season,
-      playoff: g.playoff,
-      full: g.full,
-      sides: g.sides,
-    })));
-    const qualify: Record<string, number> = {};
-    for (const season of SEASONS) qualify[season] = qualifyMin(seasons[season]);
-    const full = {
-      champs: [
-        { season: 's1', players: consts.S1CHAMPS },
-        { season: 's2', players: consts.S2CHAMPS },
-      ],
-      awards: [
-        ...consts.AW.filter((a) => !a.team).map((a) => ({ season: 's1', name: a.name, players: a.players.map((p) => p[0]) })),
-        ...consts.AW2O.filter((a) => !a.pending).map((a) => ({ season: 's2', name: a.name, players: a.w || [] })),
-      ],
-      games,
-      runs: SEASONS.flatMap((season) => (seasons[season].playoff_runs || []).map((r) => ({ player: r.player, season, gs: r.gs }))),
-      qualifyMin: qualify,
-      marks: MILESTONE_MARKS,
-    };
-    const floor = hofFloor(SEASONS.length);
-    return ERAS.map((era) => {
-      const rows = scoreLegacy(scopeLegacy(full, era.seasons));
-      return { era, rows, race: eraRace(rows, era, floor), floor, nextFloor: nextHofFloor(SEASONS.length) };
-    });
-  }, [seasons, consts]);
+  return useMemo(() => eraViews(seasons, consts), [seasons, consts]);
 }
 
 function gapText(chaser: EraRace['behind'][number], line: number) {
