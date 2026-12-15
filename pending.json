@@ -320,5 +320,169 @@
     1580431382654619769
    ]
   ]
+ },
+ "1582223491229290609": {
+  "kind": "add_games",
+  "args": {
+   "games": [
+    {
+     "date": "Dec 14",
+     "sides": [
+      {
+       "team": "Team Vee",
+       "pts": 61,
+       "players": [
+        {
+         "p": "IvFlight",
+         "g": "A-",
+         "pts": 16,
+         "reb": 3,
+         "ast": 9,
+         "stl": 3,
+         "blk": 0,
+         "to": 3,
+         "fg": "7/11",
+         "tp": "1/1",
+         "ft": "1/2"
+        },
+        {
+         "p": "CashoutAC",
+         "g": "B",
+         "pts": 14,
+         "reb": 1,
+         "ast": 1,
+         "stl": 0,
+         "blk": 0,
+         "to": 0,
+         "fg": "5/14",
+         "tp": "3/7",
+         "ft": "1/1"
+        },
+        {
+         "p": "LILVEEJR",
+         "g": "B",
+         "pts": 13,
+         "reb": 1,
+         "ast": 2,
+         "stl": 2,
+         "blk": 2,
+         "to": 0,
+         "fg": "5/11",
+         "tp": "1/3",
+         "ft": "2/2"
+        },
+        {
+         "p": "Sam_iwnl1",
+         "g": "B+",
+         "pts": 16,
+         "reb": 8,
+         "ast": 1,
+         "stl": 1,
+         "blk": 0,
+         "to": 1,
+         "fg": "6/7",
+         "tp": "4/4",
+         "ft": "0/0"
+        },
+        {
+         "p": "StayPaidTwan",
+         "g": "A",
+         "pts": 2,
+         "reb": 12,
+         "ast": 4,
+         "stl": 0,
+         "blk": 3,
+         "to": 2,
+         "fg": "1/2",
+         "tp": "0/1",
+         "ft": "0/0"
+        }
+       ]
+      },
+      {
+       "team": "Team Tre",
+       "pts": 43,
+       "players": [
+        {
+         "p": "IHoop4Kobe_hb",
+         "g": "B+",
+         "pts": 17,
+         "reb": 2,
+         "ast": 5,
+         "stl": 4,
+         "blk": 1,
+         "to": 3,
+         "fg": "5/10",
+         "tp": "1/2",
+         "ft": "6/8"
+        },
+        {
+         "p": "Xx_RAIDER_ICY_xX",
+         "g": "B-",
+         "pts": 11,
+         "reb": 1,
+         "ast": 2,
+         "stl": 0,
+         "blk": 0,
+         "to": 3,
+         "fg": "4/8",
+         "tp": "3/4",
+         "ft": "0/0"
+        },
+        {
+         "p": "GuapoGotGameTTV",
+         "g": "B",
+         "pts": 0,
+         "reb": 2,
+         "ast": 2,
+         "stl": 1,
+         "blk": 0,
+         "to": 0,
+         "fg": "0/3",
+         "tp": "0/0",
+         "ft": "0/2"
+        },
+        {
+         "p": "szning",
+         "g": "A-",
+         "pts": 11,
+         "reb": 5,
+         "ast": 2,
+         "stl": 0,
+         "blk": 3,
+         "to": 1,
+         "fg": "5/11",
+         "tp": "1/3",
+         "ft": "0/0"
+        },
+        {
+         "p": "hunchochan",
+         "g": "B+",
+         "pts": 4,
+         "reb": 4,
+         "ast": 0,
+         "stl": 0,
+         "blk": 2,
+         "to": 0,
+         "fg": "2/4",
+         "tp": "0/0",
+         "ft": "0/0"
+        }
+       ]
+      }
+     ],
+     "notes": "GuapoGotGameTTV isn't a gamertag I recognize on Tre's roster; may be a new player or alt."
+    }
+   ],
+   "flags": []
+  },
+  "by": "cutcarter",
+  "dropped": [],
+  "sources": [
+   [
+    1559556046270501017,
+    1582223177474506893
+   ]
+  ]
  }
 }
