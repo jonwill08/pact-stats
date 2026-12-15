@@ -26,6 +26,7 @@ const seasons = {
 const consts = {
   AW: [{ name: 'MVP', players: [['Ace', '']] }, { name: 'Champions', team: 'Team A', players: [] }],
   AW2O: [{ name: 'MVP', w: ['Bo'] }],
+  AW3O: [{ name: 'DPOY', w: ['Cy'] }],
   S1CHAMPS: ['Ace', 'Hid'],
   S2CHAMPS: ['Eli'],
   HIDDEN: { Hid: 'SECRET' } as Record<string, string>,
@@ -98,7 +99,7 @@ test('real league data: export matches the page and nobody in the race is out of
   const read = (f: string) => JSON.parse(readFileSync(new URL(f, root), 'utf8'));
   const raw = read('tplconsts.json');
   const real = { s1: read('data2.json'), s2: read('data_s2.json'), s3: read('data_s3.json') };
-  const c = { AW: raw.AW, AW2O: raw.AW2O, S1CHAMPS: raw.S1CHAMPS, S2CHAMPS: raw.S2CHAMPS, HIDDEN: raw.HIDDEN || {} };
+  const c = { AW: raw.AW, AW2O: raw.AW2O, AW3O: raw.AW3O || [], S1CHAMPS: raw.S1CHAMPS, S2CHAMPS: raw.S2CHAMPS, HIDDEN: raw.HIDDEN || {} };
   const doc = buildLegacyExport(real, c);
   const view = eraViews(real, c)[0];
   const hide = (n: string) => !c.HIDDEN[n];

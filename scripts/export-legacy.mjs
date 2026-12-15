@@ -33,6 +33,7 @@ try {
   const consts = {
     AW: arr(raw.AW),
     AW2O: arr(raw.AW2O),
+    AW3O: arr(raw.AW3O),
     S1CHAMPS: arr(raw.S1CHAMPS),
     S2CHAMPS: arr(raw.S2CHAMPS),
     HIDDEN: raw.HIDDEN && typeof raw.HIDDEN === 'object' && !Array.isArray(raw.HIDDEN) ? raw.HIDDEN : {},
