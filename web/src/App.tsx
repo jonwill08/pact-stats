@@ -10,6 +10,7 @@ import { GamePage, Games, Matchups, Playoffs } from './pages/Games';
 import { Bracket } from './pages/Bracket';
 import { PlayerPage } from './pages/PlayerPage';
 import { TeamPage } from './pages/TeamPage';
+import { TeamStats } from './pages/TeamStats';
 import { Hall, RecordBook } from './pages/Records';
 import { Milestones } from './pages/Milestones';
 import { Streaks } from './pages/Streaks';
@@ -42,6 +43,9 @@ function Router() {
         break;
       case 'players-compare':
         page = <Compare />;
+        break;
+      case 'teams-stats':
+        page = <TeamStats />;
         break;
       case 'games-scores':
         page = <Games />;

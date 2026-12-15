@@ -12,6 +12,7 @@ const ALIAS: Record<string, string> = {
   analytics: 'players-map',
   stats: 'players-stats',
   players: 'players-stats',
+  teams: 'teams-stats',
   playoffs: 'games-playoffs',
   games: 'games-scores',
   records: 'records-book',

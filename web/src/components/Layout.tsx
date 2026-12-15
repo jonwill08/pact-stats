@@ -21,6 +21,11 @@ const NAV: { id: string; label: string; pages: { id: string; label: string }[] }
     ],
   },
   {
+    id: 'teams',
+    label: 'Teams',
+    pages: [{ id: 'teams-stats', label: 'Team stats' }],
+  },
+  {
     id: 'games',
     label: 'Games',
     pages: [
@@ -70,7 +75,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const { seasons, consts } = useLeague();
   const season = route.season;
   const data = seasons[season];
-  const view = route.kind === 'view' ? route.view : route.kind === 'player' ? 'players-stats' : 'games-scores';
+  const view = route.kind === 'view' ? route.view : route.kind === 'player' ? 'players-stats' : route.kind === 'team' ? 'teams-stats' : 'games-scores';
   const tab = NAV.find((n) => n.pages.some((p) => p.id === view)) ?? NAV[0];
   const sub = tab.pages.filter((p) => season !== 's1' || (p.id !== 'league-contracts' && p.id !== 'league-moves'));
   const games = data.games.slice(-12).reverse();

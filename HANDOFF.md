@@ -101,6 +101,7 @@ node extract.js && python3 export_bot.py league.json   # confirms the bot export
 - **Player cards:** ranks, PIE+, matchup defense, awards and superlatives, a game-log chart, a "Plays like" list of the 5 most similar players, a Share button, and a downloadable card image.
 - **Team pages:** record, margin chart, season series and remaining-schedule strength, team stats with league ranks, roster, lineups used 2+ games, results with recaps.
 - **Search** over every player in every season plus this season's teams. The `/` key focuses it.
+- **Team stats (`#teams`, Teams menu):** league-wide team table with Team / Opponents / Advanced views and a regular season / playoffs toggle. Points are the final score; everything else sums player lines. Possessions = FGA + 0.44×FTA + TO, averaged across both teams. Code: `web/src/lib/teamStats.ts` (tested) and `web/src/pages/TeamStats.tsx`. Suggested by jolo117.
 - **Records and league pages:** records (hall of fame and shame), awards and MVP race projections, contracts, transactions, draft, power ratings, player map.
 
 ---
