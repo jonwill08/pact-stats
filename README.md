@@ -14,10 +14,16 @@ PactBot fetches these two URLs every five minutes. The shape does not change:
 - `https://jonwill08.github.io/pact-stats/league.json`
 - `https://jonwill08.github.io/pact-stats/league_notes.md`
 
-`export_bot.py` still builds `league.json` from `compute2.py` output plus the
-constants `extract.js` pulls out of `tpl.html`. Extra keys extracted for the
-React app (`CONTRACTS`, `TAGS`, `CAPTAINS`, `FORMER`, `S1CHAMPS`, `S2CHAMPS`)
-are ignored by the exporter. `ALIAS` still fails to extract; that is expected.
+It also reads a third file, `https://jonwill08.github.io/pact-stats/data/legacy.json`:
+every player's Legacy score (titles, awards, records, milestones, playoff runs, season
+Game Score), the weights, and the Hall of Fame race. `scripts/stage-data.mjs` writes it
+into `web/public/data/` (git-ignored) on every `npm run dev` and `npm run build`, so it is
+generated at deploy and never committed or edited by hand. It comes from
+`scripts/export-legacy.mjs`, which runs the same code as the Legacy page
+(`web/src/lib/legacyExport.ts`), so the bot and the page cannot disagree. Hidden players are
+left out. If the export fails, the build prints a warning and carries on without the file.
+If you change how Legacy is scored, change `legacy.ts` or `legacyExport.ts`; do not copy the
+rules anywhere else.
 
 ## Source files
 
@@ -27,6 +33,7 @@ are ignored by the exporter. `ALIAS` still fails to extract; that is expected.
 - `tpl.html` — legacy page, and the source of the constants the bot export reads
 - `extract.js` — `node extract.js` writes `tplconsts.json`
 - `export_bot.py` — `python3 export_bot.py league.json`
+- `scripts/export-legacy.mjs` — `node scripts/export-legacy.mjs OUTFILE` writes `legacy.json` (needs `npm ci` in `web/` first). `scripts/stage-data.mjs` calls it, so you rarely run it by hand
 - `knowledge/league_notes.md` — published next to `league.json`
 - `knowledge/nba_seasons.csv` — NBA player-season rate profiles used for comps. Source: [Basketball-Reference](https://www.basketball-reference.com/leagues/) season totals, 1979-80 on. Refresh with `python3 scripts/fetch_nba_seasons.py` (not part of the site build).
 - `web/` — the React app
@@ -39,7 +46,7 @@ are ignored by the exporter. `ALIAS` still fails to extract; that is expected.
 python3 compute2.py s1 && python3 compute2.py s2 && python3 compute2.py s3
 node extract.js
 python3 export_bot.py league.json   # confirms the bot export still builds
-cd web && npm install && npm run dev
+cd web && npm install && npm run dev   # also writes web/public/data/legacy.json
 ```
 
 Open http://localhost:5173/pact-stats/ . `npm run dev` copies the generated JSON
@@ -90,8 +97,8 @@ When the league closes the era:
 
 1. Compute all three seasons.
 2. Extract template constants and write `league.json`.
-3. Build the React app.
-4. Publish `web/dist` plus `league.json` and `knowledge/league_notes.md`.
+3. Build the React app. Its `prebuild` step stages the season JSON and writes `data/legacy.json`.
+4. Publish `web/dist` (including `data/legacy.json`) plus `league.json` and `knowledge/league_notes.md`.
 
 `tpl.html` stays in the repo so `extract.js` can keep feeding the bot. It is
 no longer what GitHub Pages serves as the homepage. The old `build.py` one-file
