@@ -170,7 +170,9 @@
    357,
    358,
    359,
-   360
+   360,
+   361,
+   362
   ],
   "playoff_labels": {
    "351": "Round 1 G1",
@@ -182,7 +184,9 @@
    "357": "Round 1 G1",
    "358": "Round 1 G2",
    "359": "Semifinals G1",
-   "360": "Semifinals G2"
+   "360": "Semifinals G2",
+   "361": "Semifinals G1",
+   "362": "Semifinals G2"
   },
   "series": [
    {
@@ -229,6 +233,15 @@
     ],
     "a": "Team Vee",
     "b": "Team EJ"
+   },
+   {
+    "round": "Semifinals \u00b7 #1 Algorithm vs #4 Cut",
+    "ids": [
+     361,
+     362
+    ],
+    "a": "Team Algorithm",
+    "b": "Team Cut"
    }
   ],
   "crews": {
