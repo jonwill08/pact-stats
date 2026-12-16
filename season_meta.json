@@ -168,7 +168,8 @@
    355,
    356,
    357,
-   358
+   358,
+   359
   ],
   "playoff_labels": {
    "351": "Round 1 G1",
@@ -178,7 +179,8 @@
    "355": "Round 1 G1",
    "356": "Round 1 G2",
    "357": "Round 1 G1",
-   "358": "Round 1 G2"
+   "358": "Round 1 G2",
+   "359": "Semifinals G1"
   },
   "series": [
    {
@@ -216,6 +218,14 @@
     ],
     "a": "Team Cut",
     "b": "Team Ahmad"
+   },
+   {
+    "round": "Semifinals \u00b7 #2 Vee vs #3 EJ",
+    "ids": [
+     359
+    ],
+    "a": "Team Vee",
+    "b": "Team EJ"
    }
   ],
   "crews": {
