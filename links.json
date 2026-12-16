@@ -10,7 +10,8 @@
   "799104271307112508": "Mohskee420",
   "210200189531586560": "VenmoNote",
   "843855417444663327": "J007_XL",
-  "1091254876966764595": "Black00woTTV"
+  "1091254876966764595": "Black00woTTV",
+  "724780755355566121": "wristfroze5379"
  },
  "by_name": {
   "Baron Davis \u2b50 /VB/passing phenom": "GGucci187",
@@ -33,7 +34,9 @@
   "I\u2019m Just John": "J007_XL",
   "nexcodexl": "J007_XL",
   "Black00wo": "Black00woTTV",
-  "black00wo.": "Black00woTTV"
+  "black00wo.": "Black00woTTV",
+  "Wrist": "wristfroze5379",
+  "wrist8_24": "wristfroze5379"
  },
  "seen": {
   "Symmph": {
@@ -54,7 +57,7 @@
   },
   "cutcarter": {
    "id": 799102763618664509,
-   "name": "(c) Cut"
+   "name": "cutcarter"
   },
   "SonSonder": {
    "id": 554890033900027905,
@@ -131,6 +134,10 @@
   "Black00woTTV": {
    "id": 1091254876966764595,
    "name": "Black00wo"
+  },
+  "wristfroze5379": {
+   "id": 724780755355566121,
+   "name": "Wrist"
   }
  }
 }
