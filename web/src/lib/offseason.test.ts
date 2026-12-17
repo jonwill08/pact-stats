@@ -71,7 +71,7 @@ test('real data: expiring players all have 1 year left and free agents are uniqu
   assert.equal(new Set(names).size, names.length);
 });
 
-test('Jon rules: Algorithm S4 cap 13, exercised 1-yr options need confirmation, roster max 8 without captain', () => {
+test('Jon rules: Algorithm S4 cap 13, exercised 1-yr options need confirmation, S4 roster max 6 without captain', () => {
   const meta = JSON.parse(readFileSync(new URL('season_meta.json', root), 'utf8'));
   const o = project(moves, box, aliases, s3Champions(meta, games as never));
   const by = Object.fromEntries(o.teams.map((t) => [t.team, t]));
@@ -85,6 +85,11 @@ test('Jon rules: Algorithm S4 cap 13, exercised 1-yr options need confirmation, 
   const rayskii = by['Team Tone'].expiring.find((e) => e.player === 'Rayskii914')!;
   assert.equal(rayskii.option, 'team');
   assert.equal(rayskii.can_resign, true);
-  assert.ok(!o.teams.some((t) => t.flags.some((f) => /max(imum roster)? (is )?6|at least 1/.test(f))));
+  // Season 3 sheets aren't checked against the Season 4 limit; Season 4 carry-over is.
+  assert.ok(!o.teams.some((t) => t.flags.some((f) => /on the S3 sheet|at least 1/.test(f))));
+  for (const t of o.teams) {
+    const left = t.carry.filter((x) => x.deal !== 'Captain' && !/^(player|team) option/.test(x.note || '')).length;
+    assert.equal(t.flags.some((f) => /maximum roster is 6/.test(f)), left > 6, t.team);
+  }
   for (const f of o.free_agents) if (/played in S3 but on no contract sheet/.test(f.reason)) assert.equal(f.status, 'unclear');
 });

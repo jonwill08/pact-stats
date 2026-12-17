@@ -9,6 +9,9 @@
  *  re-signed; 1 token = 1 year; option years cost nothing; captains don't count.
  */
 
+/** Roster size from Season 4 on: 4 to 6 players, not counting the captain (admin ruling, Dec 17). Same as offseason.py. */
+export const ROSTER_MAX = 6;
+
 export type ContractRow = [string, string | null, string, string | null, string, string];
 export interface MovesTeam { team: string; used: number | null; cap: number | null; note?: string; rows: ContractRow[]; fix?: string }
 export interface MovesTx { d: string; team: string; type: string; who: string[]; note?: string }
@@ -143,7 +146,6 @@ export function project(moves: Moves, boxPlayers: [string, string][] = [], alias
     const activeNow = (c.rows ?? []).filter((r) => !isLeft(r) && !isExpired(r));
     t.roster_now = activeNow.filter((r) => norm(r[1] || r[0]) !== norm(cap)).length;
     t.roster_now_with_captain = t.roster_now + (cap ? 1 : 0);
-    if (t.roster_now > 8) t.flags.push(`${t.roster_now} players on the S3 sheet, not counting the captain; the maximum roster is 8, not counting the captain.`);
     for (const r of c.rows ?? []) {
       const [name, known] = resolve(team, r);
       const pk = String(r[0] ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -189,7 +191,7 @@ export function project(moves: Moves, boxPlayers: [string, string][] = [], alias
     if (po > 2) t.flags.push(`${po} player options listed; the max is 2.`);
     const playersLeft = t.carry.filter((x) => x.deal !== 'Captain' && !/^(player|team) option/.test(x.note || '')).length;
     if (playersLeft < 4) t.flags.push(`${playersLeft} players under contract for S4 before the captain, re-signings and free agency; the minimum roster is 4.`);
-    if (playersLeft > 8) t.flags.push(`${playersLeft} players under contract for S4 before the captain; the maximum roster is 8, not counting the captain.`);
+    if (playersLeft > ROSTER_MAX) t.flags.push(`${playersLeft} players under contract for S4 before the captain; the maximum roster is ${ROSTER_MAX}, not counting the captain.`);
     teams.push(t);
   }
 

@@ -22,7 +22,7 @@ function TeamCard({ t }: { t: OffTeam }) {
         </span>
       </div>
       <p className="text-xs text-muted">S3 sheet: {t.posted_used ?? 'not posted'} of {t.cap ?? '?'} tokens used.{t.s4_cap !== t.cap ? ` S3 champion, so the S4 cap is ${t.s4_cap}.` : ''} Tokens on released or waived players come back for S4 and aren't counted here.</p>
-      <p className="text-xs text-muted">S3 roster: {t.roster_now} players + captain = {t.roster_now_with_captain} (max 8, not counting the captain).</p>
+      <p className="text-xs text-muted">S3 roster: {t.roster_now} players + captain = {t.roster_now_with_captain} Season 4 limit: 6, not counting the captain.</p>
 
       <h3 className="mt-3 text-[11px] font-semibold uppercase tracking-wider text-muted">Expiring after Season 3</h3>
       {t.expiring.length ? (

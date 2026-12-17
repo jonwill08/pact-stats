@@ -24,6 +24,9 @@ SAME = {'leek2wavey': 'xieatbotsx', 'smooove': 'whysosmooove'}
 # Contract rows with no gamertag that the sheet itself ties to a box-score player ("Probably", "Assuming").
 PROBABLE = {'blazers': 'vNard0_', 'doublerr': 'Rayskii914'}
 RELEASE_TYPES = ('Released', 'Waived', 'Cut')
+# Roster size from Season 4 on: 4 to 6 players, not counting the captain (admin ruling, Dec 17;
+# every Season 4 sheet posted so far counts to 6). Season 3 sheets aren't checked against it.
+ROSTER_MAX = 6
 
 
 def norm(name):
@@ -114,8 +117,6 @@ def project(moves, box_players=(), aliases=None, s3_champions=None):
         active_now = [r for r in c.get('rows') or [] if not is_left(r) and not is_expired(r)]
         t['roster_now'] = len([r for r in active_now if norm(r[1] or r[0]) != norm(cap)])
         t['roster_now_with_captain'] = t['roster_now'] + (1 if cap else 0)
-        if t['roster_now'] > 8:
-            t['flags'].append('%d players on the S3 sheet, not counting the captain; the maximum roster is 8, not counting the captain.' % t['roster_now'])
         for r in c.get('rows') or []:
             name, known = resolve(team, r)
             if known:
@@ -174,8 +175,8 @@ def project(moves, box_players=(), aliases=None, s3_champions=None):
         players_left = len([x for x in t['carry'] if x['deal'] != 'Captain' and not str(x.get('note', '')).startswith(('player option', 'team option'))])
         if players_left < 4:
             t['flags'].append('%d players under contract for S4 before the captain, re-signings and free agency; the minimum roster is 4.' % players_left)
-        if players_left > 8:
-            t['flags'].append('%d players under contract for S4 before the captain; the maximum roster is 8, not counting the captain.' % players_left)
+        if players_left > ROSTER_MAX:
+            t['flags'].append('%d players under contract for S4 before the captain; the maximum roster is %d, not counting the captain.' % (players_left, ROSTER_MAX))
         teams.append(t)
 
     # Free agents.
