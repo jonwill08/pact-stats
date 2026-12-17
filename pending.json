@@ -320,55 +320,5 @@
     1580431382654619769
    ]
   ]
- },
- "1583164503623991357": {
-  "kind": "moves",
-  "by": "cassiusclayed",
-  "args": {
-   "moves": [
-    {
-     "kind": "trade",
-     "note": "3-for-1: EJ sends Snacks, Black00wo and Certified to Vee for Flight.",
-     "pieces": [
-      {
-       "player": "HimSnacksTTV",
-       "from": "Team EJ",
-       "to": "Team Vee"
-      },
-      {
-       "player": "Black00woTTV",
-       "from": "Team EJ",
-       "to": "Team Vee"
-      },
-      {
-       "player": "IICertifiedII",
-       "from": "Team EJ",
-       "to": "Team Vee"
-      },
-      {
-       "player": "IvFlight",
-       "from": "Team Vee",
-       "to": "Team EJ"
-      }
-     ],
-     "teams": [
-      "Team EJ",
-      "Team Vee"
-     ]
-    }
-   ],
-   "warnings": [
-    [
-     "Team Vee would be at 13 tokens (years left on the sheet), over its cap of 12"
-    ]
-   ],
-   "pid": "b4288b1227ad46379d3e93c541102ea2",
-   "text": "cassiusclayed: trade in <#1563212510402838750>",
-   "author": "cassiusclayed",
-   "when": "Dec 17 · 11:50 AM",
-   "header": "Transaction",
-   "link": ""
-  },
-  "sources": []
  }
 }
