@@ -198,6 +198,12 @@
    ["Evan", "E_vO94", "1 yr", "1 yr", "ok", "Season 3 deal (2 yrs) with the finished year off."],
    ["BWillz22", "B_W1llz22", "1 yr", "1 yr", "ok", "Season 3 re-signing (2 yrs) with the finished year off."]
   ], "fix": "8 of 12 tokens used, 4 left. GGucci187 (posted as Baron Davis, 2 yrs) was on the 10:39 post and is off this one, though Mace extended him 2 years on Dec 16. If Mace released him, that release isn't in the transaction log yet. Ju1ce isn't listed (his 1-year reserve deal ended). Mace says 1 roster spot is left with five players, within the 6-player limit."},
+  {"team": "Team Ahmad", "used": 4, "cap": 12, "note": "Pre-Season 4 sheet, posted by Magic as Beasley elite, Dec 17 · 10:51 AM (edited). Says 4 tokens used, 8 left, 2 roster spots.", "fix": "Adds up: 4 of 12 tokens, 1 guaranteed starter, 1 no-trade clause. 4 players, exactly the minimum, with 2 spots open. Every deal is in its final year. The1Uno_ (1-year deal) and jay20gill (reserve) are off, and both are in the Free Agents role.", "rows": [
+   ["Pacers", "Yvng_co1725", "3 yrs (1 left)", "1 yr", "ok", "Season 3 deal (2 left) with the finished year off."],
+   ["shuHEEM", "shuHEEM", "3 yrs (1 left)", "1 yr", "ok", "Season 3 deal (2 left) with the finished year off."],
+   ["Ziggy", "ZiggyAlk", "3 yrs (1 left)", "1 yr", "ok", "Season 3 deal (2 left) with the finished year off."],
+   ["Symmph (SG/SF)", "Symmph", "2 yrs · guaranteed starter · NTC (1 left)", "1 yr", "ok", "Came from EJ for omgimsobricked in Season 3. Final year."]
+  ]},
   {"team": "Team Cut", "used": 9, "cap": 12, "note": "Pre-Season 4 update, posted Dec 17 · 10:25 AM as Team Bru/Moh. Says 2 roster spots left.", "rows": [
    ["jolo117", "jolo117", "4 yrs (2 left)", "2 yrs", "ok", "Season 3 deal (4 yrs, 3 left) with the finished year off. Posted with 🪝🔒."],
    ["(C) Bru", "bruisercarter", "3 yrs · guaranteed starter", "3 yrs", "ok", "His Season 3 re-signing (4 yrs, guaranteed starter) with the finished year off. The Season 3 sheet also had a player option; this post doesn't mention it."],
