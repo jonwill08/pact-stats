@@ -23,6 +23,8 @@ const ALIAS: Record<string, string> = {
   offseason: 'league-rosters',
   media: 'league-awards',
   league: 'league-awards',
+  'free-agents': 'league-free-agents',
+  fa: 'league-free-agents',
 };
 
 function decode(s: string) {

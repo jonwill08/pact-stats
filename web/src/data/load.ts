@@ -69,6 +69,8 @@ export async function loadLeague(): Promise<LeagueData> {
     CONTRACTS: arr(raw.CONTRACTS),
     CONTRACTS3: arr(raw.CONTRACTS3),
     CONTRACTS4: arr(raw.CONTRACTS4),
+    FREE_AGENTS: arr(raw.FREE_AGENTS),
+    FREE_AGENTS_NOTE: typeof raw.FREE_AGENTS_NOTE === 'string' ? raw.FREE_AGENTS_NOTE : '',
     TX: arr(raw.TX),
     CRULES: arr(raw.CRULES),
     TAGS: obj(raw.TAGS),

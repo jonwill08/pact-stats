@@ -17,6 +17,7 @@ import { Streaks } from './pages/Streaks';
 import { Legacy } from './pages/Legacy';
 import { PlayoffRuns } from './pages/PlayoffRuns';
 import { Offseason } from './pages/Offseason';
+import { FreeAgents } from './pages/FreeAgents';
 import { Awards, Contracts, Leaders, Rosters, Transactions } from './pages/LeaguePages';
 
 function Router() {
@@ -98,6 +99,9 @@ function Router() {
         break;
       case 'league-offseason':
         page = <Offseason />;
+        break;
+      case 'league-free-agents':
+        page = <FreeAgents />;
         break;
       case 'league-moves':
         page = <Transactions />;

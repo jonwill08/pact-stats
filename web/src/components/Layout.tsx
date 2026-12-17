@@ -61,6 +61,7 @@ const NAV: { id: string; label: string; pages: { id: string; label: string }[] }
       { id: 'league-contracts', label: 'Contracts' },
       { id: 'league-moves', label: 'Transactions' },
       { id: 'league-offseason', label: 'Offseason' },
+      { id: 'league-free-agents', label: 'Free agents' },
     ],
   },
 ];

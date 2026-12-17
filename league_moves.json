@@ -176,6 +176,16 @@
    ["omgiturneditover", "omgimsobricked", "2 yrs + player option", "2 yrs", "ok", "Ahmad re-signed him for 2 yrs + player option after the Season 3 regular season, then traded him to EJ. Award winner, so the option is allowed."],
    ["Snacks PF/SF", "HimSnacksTTV", "2 yrs · refuses to play (benched)", "2 yrs", "warn", "Season 3 deal (3 yrs) with the finished year off. He refuses to play, so under the rules he's benched: EJ gets his 2 tokens back, he doesn't take a roster spot, he can't sign anywhere else, and he can only be moved in a trade."]
   ], "fix": "Joker, Black00wo and omgiturneditover come to 6 of 13 tokens, so 7 are left. The post says 5 tokens used after Snacks' 2 come back, but 8 minus 2 is 6. M50 (team option year) and J007_XL (reserve) aren't listed: both deals ended, so they're free agents unless EJ re-signs M50. With Snacks benched, EJ has three active players, one short of the 4-player minimum."},
+  {"team": "Team Vee", "used": 2, "cap": 12, "note": "Pre-Season 4 sheet, posted Dec 17 · 11:21 AM as Team 🔫 #PG&✋. Flight is the only contract.", "fix": "2 of 12 tokens, counting 1 token per year left like every other Season 4 sheet (the post doesn't give a number; it was edited from \"3 left\" to \"2 left\"). Sam_iwnl1 and CashoutAC's deals ended. StayPaidTwan signed for 2 years on Nov 28, so he had a year left, but he's off this sheet and in the Free Agents role, so Vee let him go. That isn't in #transactions yet. One player, three short of the 4-player minimum before free agency.", "rows": [
+   ["Flight (All)", "IvFlight", "4 yrs max (2 left)", "2 yrs", "ok", "Season 3 max deal (3 left) with the finished year off. Back-to-back MVP."]
+  ]},
+  {"team": "Team Tone", "used": 7, "cap": 13, "note": "Pre-Season 4 sheet, posted by Cut for Team Tone, Dec 17 · 11:14 AM (edited). Says 7 of 13 tokens used.", "fix": "Adds up: 7 of 13 tokens, 3 guaranteed starters (max 3), 2 no-trade clauses (max 2), 1 team option, 5 players. Backdoor__K3 (deal ended) and Beetle juice (reserve) are off, and both are in the Free Agents role. Tech Holmgren signed for 2 years on Nov 27, so he should have a year left, but he isn't on this sheet or in the Free Agents role. Tone's own post had Blazers at 2 years left; Cut's says 1, which matches the Season 3 sheet.", "rows": [
+   ["Blazers", null, "3 yrs · guaranteed starter · NTC (1 left)", "1 yr", "ok", "Season 3 deal (2 left) with the finished year off. Gamertag needed, probably vNard0_."],
+   ["DreLimitz (Pg/Lock/PF)", "DreLimitz-", "Guaranteed starter · NTC (2 left)", "2 yrs", "ok", "Season 3 deal (3 left) with the finished year off."],
+   ["ImBugzBunny", "ImBugzBunnyy", "2 yrs (re-signed) · guaranteed starter", "2 yrs", "ok", "Tone's one re-signing."],
+   ["Double RR", "Rayskii914", "1 yr + team option (exercised)", "1 yr", "ok", "Tone picked up the team option. Assuming Double RR is Rayskii."],
+   ["Philly(SF/SG)", "Philly(SF)", "2 yrs (1 left)", "1 yr", "ok", "Signed out of free agency in Season 3."]
+  ]},
   {"team": "Team Tre", "used": 3, "cap": 12, "note": "Pre-Season 4 update, posted Dec 16 · 9:32 PM as Southern Executive Clappers. Says 3 roster spots open.", "rows": [
    ["Julian Stephens Jr", "Julian Stephens Jr", "3 yrs · guaranteed starter · NTC (1 left)", "1 yr", "ok", "Season 3 deal (2 left) with the finished year off. First-round pick."],
    ["hunchochan PF/C", "hunchochan", "2 yrs (1 left)", "1 yr", "ok", "His Season 3 re-signing with the finished year off."],
@@ -194,5 +204,38 @@
    ["LAAM 1-5", "Mohskee420", "3 yrs · guaranteed starter · player option (1 left)", "1 yr", "ok", "Season 3 deal with the finished year off. Award winner, so the option is allowed."],
    ["steez!", "Steezonaut", "4 yrs + player option (3 left)", "3 yrs", "ok", "His Season 3 re-signing, terms now posted. Award winner (Season 2 DPOY), so the option is allowed."]
   ], "fix": "9 of 12 tokens used, 3 left. Two guaranteed starters (Bru, LAAM), under the max of 3. Mr_Henry504 and EXGKILLA aren't listed: both were on 1-year deals that ended, so they're free agents. Cut says 2 roster spots are left with four players, within the 6-player limit."}
+ ],
+ "FREE_AGENTS_NOTE": "The Free Agents role in Discord, Dec 17 · 11:22 AM (30 players).",
+ "FREE_AGENTS": [
+  ["hbarnes213", "hbarnes213", "Tre's 1-year deal ended."],
+  ["san1052", null, ""],
+  ["kaveman_98", null, ""],
+  ["AC", "CashoutAC", "Vee's deal ended after Season 3."],
+  ["Backdoor_K3", "Backdoor__K3", "Tone's deal ended after Season 3."],
+  ["Baron Davis", "GGucci187", "Off Mace's Season 4 sheet, despite a 2-year extension on Dec 16."],
+  ["Beetle juice", null, "Tone's reserve deal ended. Gamertag needed."],
+  ["BIG MICHAEL MICHAEL “C/PF”", null, ""],
+  ["Boeskii2x", null, ""],
+  ["Cowboy__Nation", null, ""],
+  ["DBlack 3-4", "dblack9", "Waived by Tre on Nov 16."],
+  ["DeRay", null, ""],
+  ["DonJ", null, ""],
+  ["Guapo SF", "GuapoGotGameTTV", "Tre's reserve deal ended."],
+  ["Jay20gill", "jay20gill", "Ahmad's reserve deal ended."],
+  ["Ju1ce", null, "Mace's reserve deal ended. Gamertag needed."],
+  ["Justincider___", "Justincider___", "Waived by Mace on Dec 2."],
+  ["Kdawg", null, ""],
+  ["Killa", "EXGKILLA", "Cut's reserve deal ended."],
+  ["Leek 2wavey", "X-iEatBots-X", "Cut by Vee on Dec 14."],
+  ["M50", "MellyDinero", "EJ's team-option year ended. M50 is MellyDinero, per the Season 2 contract sheet."],
+  ["Martino", null, "On Tre's Season 2 sheet with no gamertag; no box scores under that name."],
+  ["NLS PG/SG", null, "Dropped by Vee on Dec 14. No box scores under that name."],
+  ["NSFW", null, "Signed by Tone in Season 2. No box scores under that name."],
+  ["Sam THE SPECIALIST", "Sam_iwnl1", "Vee's deal ended after Season 3."],
+  ["Smooove 1-5", "WhySoSmooove", "Tre's 1-year deal ended."],
+  ["Tak/KD/JB/SGA/AI/KLAW", "TakieseDRoberts", "Played for Vee in Season 2 as Kiese."],
+  ["Twan", "StayPaidTwan", "Vee signed him for 2 years on Nov 28, but he's off Vee's Season 4 sheet, so Vee let him go."],
+  ["Uno (Kawhi/AD)", "The1Uno_", "Ahmad's 1-year deal ended."],
+  ["Zino", null, ""]
  ]
 }

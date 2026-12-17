@@ -76,6 +76,12 @@ Top-level keys (other keys are allowed and ignored by the site):
   shows the posted sheets and lists the teams still waiting; `league.json` carries them as `contracts_s4`,
   and PactBot's `team` and `league_info` tools show a team's posted Season 4 sheet. PactBot's move tools
   still write `CONTRACTS3`.
+- **`FREE_AGENTS_NOTE`**: where the free-agent list came from and when, e.g. the Discord Free Agents role on a date.
+- **`FREE_AGENTS`**: the current free agents, one row per line: `[name as listed, gamertag or null, note]`.
+  Copy it from the Discord Free Agents role and match each name to a gamertag (box scores, contract sheets,
+  `knowledge/aliases.json`). The site's Free agents page (`#free-agents`) shows career, per-season and playoff
+  stats for every row with box scores and lists the rest as new to the league. `league.json` carries it as
+  `free_agents`. When an approved signing goes through, PactBot drops that player from the list.
 
 The Season 3 roster the site and bot use is `CAPT3` plus every `CONTRACTS3` row with a
 gamertag whose display isn't `Gone` / `Cut` / `Released`.

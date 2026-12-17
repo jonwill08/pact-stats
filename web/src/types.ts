@@ -244,6 +244,10 @@ export interface Consts {
   CONTRACTS3: Contract[];
   /** Season 4 sheets as teams post them (league_moves.json). Teams that haven't posted are absent. */
   CONTRACTS4: Contract[];
+  /** Current free agents, hand-kept in league_moves.json: [name as listed, gamertag or null, note]. */
+  FREE_AGENTS: [string, string | null, string][];
+  /** Where the free-agent list came from and when. */
+  FREE_AGENTS_NOTE: string;
   TX: Tx[];
   CRULES: (string | number)[][];
   TAGS: Record<string, string>;
