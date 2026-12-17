@@ -80,7 +80,8 @@
   {"d": "Dec 14", "team": "Team Vee", "type": "Released", "who": ["NLS PG/SG"], "note": "Vee drops NLS."},
   {"d": "Dec 14", "team": "Team Vee", "type": "Cut", "who": ["Leek 2wavey"], "note": "Vee cuts Leek."},
   {"d": "Dec 14", "team": "Team Algorithm", "type": "Extension", "who": ["B Evans 4"], "note": "Mal extends Casper (B Evans 4). Length not given."},
-  {"d": "Dec 16", "team": "Team Mace", "type": "Extension", "who": ["GGucci187"], "note": "Mace extends GGucci187 for 2 years, after signing him to a reserve deal."}
+  {"d": "Dec 16", "team": "Team Mace", "type": "Extension", "who": ["GGucci187"], "note": "Mace extends GGucci187 for 2 years, after signing him to a reserve deal."},
+  {"d": "Dec 17", "team": "Team EJ", "type": "Trade", "who": ["IvFlight", "IICertifiedII", "Black00woTTV", "HimSnacksTTV"], "note": "EJ sends IICertifiedII (Joker), Black00woTTV and HimSnacksTTV (Snacks) to Team Vee for IvFlight (Flight). Shown in both teams' Pre-Season 4 updates (EJ 11:49 AM, Vee 11:53 AM)."}
  ],
  "CONTRACTS3": [
   {"team": "Team EJ", "used": 13, "cap": 13, "note": "posted Nov 27 · 🏆 champions get a 13th token", "rows": [
@@ -170,14 +171,18 @@
   "Team Algorithm": "SLIMEMAL80"
  },
  "CONTRACTS4": [
-  {"team": "Team EJ", "used": 6, "cap": 13, "note": "Pre-Season 4 update, posted Dec 17 · 10:44 AM as Team Wrist. Says 5 tokens used.", "rows": [
-   ["Joker", "IICertifiedII", "2 yrs · guaranteed starter · player option", "2 yrs", "ok", "Season 3 deal (3 yrs, guaranteed starter, player option) with the finished year off. Award winner, so the option is allowed."],
-   ["Black00wo", "Black00woTTV", "2 yrs", "2 yrs", "ok", "His Season 3 re-signing (3 yrs) with the finished year off."],
-   ["omgiturneditover", "omgimsobricked", "2 yrs + player option", "2 yrs", "ok", "Ahmad re-signed him for 2 yrs + player option after the Season 3 regular season, then traded him to EJ. Award winner, so the option is allowed."],
-   ["Snacks PF/SF", "HimSnacksTTV", "2 yrs · refuses to play (benched)", "2 yrs", "warn", "Season 3 deal (3 yrs) with the finished year off. He refuses to play, so under the rules he's benched: EJ gets his 2 tokens back, he doesn't take a roster spot, he can't sign anywhere else, and he can only be moved in a trade."]
-  ], "fix": "Joker, Black00wo and omgiturneditover come to 6 of 13 tokens, so 7 are left. The post says 5 tokens used after Snacks' 2 come back, but 8 minus 2 is 6. M50 (team option year) and J007_XL (reserve) aren't listed: both deals ended, so they're free agents unless EJ re-signs M50. With Snacks benched, EJ has three active players, one short of the 4-player minimum."},
-  {"team": "Team Vee", "used": 2, "cap": 12, "note": "Pre-Season 4 sheet, posted Dec 17 · 11:21 AM as Team 🔫 #PG&✋. Flight is the only contract.", "fix": "2 of 12 tokens, counting 1 token per year left like every other Season 4 sheet (the post doesn't give a number; it was edited from \"3 left\" to \"2 left\"). Sam_iwnl1 and CashoutAC's deals ended. StayPaidTwan signed for 2 years on Nov 28, so he had a year left, but he's off this sheet and in the Free Agents role, so Vee let him go. That isn't in #transactions yet. One player, three short of the 4-player minimum before free agency.", "rows": [
-   ["Flight (All)", "IvFlight", "4 yrs max (2 left)", "2 yrs", "ok", "Season 3 max deal (3 left) with the finished year off. Back-to-back MVP."]
+  {"team": "Team EJ", "used": 4, "cap": 13, "note": "Pre-Season 4 update, posted Dec 17 · 11:49 AM as Wrist, after the Flight trade. Says 13 tokens.", "rows": [
+   ["omgiturneditover AKA Mr.playinit", "omgimsobricked", "2 yrs + player option", "2 yrs", "ok", "Ahmad re-signed him for 2 yrs + player option after the Season 3 regular season, then traded him to EJ. Award winner, so the option is allowed."],
+   ["Flight (All)", "IvFlight", "4 yrs max (2 left)", "2 yrs", "ok", "From Vee for Joker, Black00wo and Snacks on Dec 17. His Season 3 max deal with the finished year off. Back-to-back MVP."],
+   ["Gone", "IICertifiedII", "Traded to Vee", null, "ok", "Joker, traded to Vee in the Flight deal on Dec 17."],
+   ["Gone", "Black00woTTV", "Traded to Vee", null, "ok", "Traded to Vee in the Flight deal on Dec 17."],
+   ["Gone", "HimSnacksTTV", "Traded to Vee", null, "ok", "Snacks, traded to Vee in the Flight deal on Dec 17. He was benched on EJ for refusing to play."]
+  ], "fix": "4 of 13 tokens (1 per year left), so 9 are left. 2 players, two short of the 4-player minimum. The 10:44 AM sheet's token question (5 posted, 6 added up) no longer matters after the trade. M50 (MellyDinero) and J007_XL are free agents."},
+  {"team": "Team Vee", "used": 6, "cap": 12, "note": "Pre-Season 4 update, posted Dec 17 · 11:53 AM (edited), after the Flight trade. Says 12 tokens.", "fix": "6 of 12 tokens (1 per year left), so 6 are left. 3 players, one short of the 4-player minimum, or two short if Snacks still won't play. Sam_iwnl1 and CashoutAC's deals ended. StayPaidTwan had a year left but is in the Free Agents role, so Vee let him go. That isn't in #transactions yet.", "rows": [
+   ["Joker 🧪🍀🏆 (SG)", "IICertifiedII", "2 yrs · guaranteed starter · player option", "2 yrs", "ok", "From EJ in the Flight trade, Dec 17. Award winner, so the option is allowed."],
+   ["Black00wo", "Black00woTTV", "2 yrs", "2 yrs", "ok", "From EJ in the Flight trade, Dec 17."],
+   ["Snacks PF/SF", "HimSnacksTTV", "2 yrs", "2 yrs", "warn", "From EJ in the Flight trade, Dec 17. EJ had him benched for refusing to play. If he still won't play for Vee, his 2 tokens come back and he doesn't take a roster spot."],
+   ["Gone", "IvFlight", "Traded to EJ", null, "ok", "Flight, traded to EJ for Joker, Black00wo and Snacks on Dec 17."]
   ]},
   {"team": "Team Tone", "used": 7, "cap": 13, "note": "Pre-Season 4 sheet, posted by Cut for Team Tone, Dec 17 · 11:14 AM (edited). Says 7 of 13 tokens used.", "fix": "Adds up: 7 of 13 tokens, 3 guaranteed starters (max 3), 2 no-trade clauses (max 2), 1 team option, 5 players. Backdoor__K3 (deal ended) and Beetle juice (reserve) are off, and both are in the Free Agents role. Tech Holmgren signed for 2 years on Nov 27, so he should have a year left, but he isn't on this sheet or in the Free Agents role. Tone's own post had Blazers at 2 years left; Cut's says 1, which matches the Season 3 sheet.", "rows": [
    ["Blazers", null, "3 yrs · guaranteed starter · NTC (1 left)", "1 yr", "ok", "Season 3 deal (2 left) with the finished year off. Gamertag needed, probably vNard0_."],
