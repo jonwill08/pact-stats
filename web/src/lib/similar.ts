@@ -1,4 +1,4 @@
-import { POS, type PlayerAvg, type SeasonData, type SeasonKey } from '../types';
+import { POS, SEASONS, type PlayerAvg, type SeasonData, type SeasonKey } from '../types.ts';
 import { qualifyMin } from './standings';
 
 const SIMW: Record<string, number> = {
@@ -28,7 +28,7 @@ function splitTot(s: string) {
 
 export function simPool(seasons: Record<SeasonKey, SeasonData>): SimRow[] {
   const rows: SimRow[] = [];
-  for (const sk of ['s1', 's2', 's3'] as SeasonKey[]) {
+  for (const sk of SEASONS) {
     const d = seasons[sk];
     const q = qualifyMin(d);
     const pos: Record<string, number[]> = {};

@@ -1,3 +1,4 @@
+import { seasonNum } from '../types.ts';
 /**
  * All-time Legacy score. Weights live here so the page and the math stay together.
  * Milestone rungs are the marks from milestones.ts; each rung adds its own points.
@@ -312,8 +313,7 @@ export function scoreLegacy(input: LegacyInput): LegacyRow[] {
     });
   });
 
-  const seasonOrder = ['s1', 's2', 's3'];
-  const seasons = [...seasonGs.keys()].sort((a, b) => seasonOrder.indexOf(a) - seasonOrder.indexOf(b) || a.localeCompare(b));
+  const seasons = [...seasonGs.keys()].sort((a, b) => seasonNum(a) - seasonNum(b) || a.localeCompare(b));
   for (const season of seasons) {
     const min = input.qualifyMin[season] ?? 1;
     const ranked = [...(seasonGs.get(season)?.entries() ?? [])]

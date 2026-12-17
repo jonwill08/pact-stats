@@ -11,6 +11,7 @@ const map = {
   'data2.json': 's1.json',
   'data_s2.json': 's2.json',
   'data_s3.json': 's3.json',
+  'data_s4.json': 's4.json',
   'tplconsts.json': 'consts.json',
 };
 

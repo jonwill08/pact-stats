@@ -1,0 +1,48 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { CURRENT, SEASONS, setCurrentSeason, seasonsThroughKey, prevSeason } from '../types.ts';
+import { parseRoute, viewHash } from './hash.ts';
+import { hofFloor } from './eras.ts';
+import { normalizeSeason } from '../data/load.ts';
+import { buildBracket } from './bracket.ts';
+
+test('season list includes Season 4', () => {
+  assert.deepEqual(SEASONS, ['s1', 's2', 's3', 's4']);
+  assert.deepEqual(seasonsThroughKey('s4'), ['s1', 's2', 's3', 's4']);
+  assert.equal(prevSeason('s4'), 's3');
+  assert.equal(prevSeason('s1'), null);
+});
+
+test('s4 hashes route to Season 4, unknown seasons fall back to the current one', () => {
+  setCurrentSeason('s3');
+  assert.equal(parseRoute('#s4-home').season, 's4');
+  assert.equal(parseRoute('#s4-games-bracket').season, 's4');
+  const p = parseRoute('#s4-p/VenmoNote');
+  assert.equal(p.kind, 'player');
+  assert.equal(p.season, 's4');
+  assert.equal(parseRoute('#s2-home').season, 's2');
+  assert.equal(parseRoute('#home').season, 's3');
+  assert.equal(parseRoute('#s9-home').season, 's3');
+  assert.equal(viewHash('s4', 'home'), '#s4-home');
+  assert.equal(viewHash('s3', 'home'), '#home');
+  // Once Season 4 is current, unprefixed hashes mean Season 4 and Season 3 gets its prefix.
+  setCurrentSeason('s4');
+  assert.equal(CURRENT, 's4');
+  assert.equal(parseRoute('#home').season, 's4');
+  assert.equal(viewHash('s3', 'home'), '#s3-home');
+  assert.equal(viewHash('s4', 'home'), '#home');
+  setCurrentSeason('s3');
+});
+
+test('an empty or missing Season 4 file normalizes to empty lists', () => {
+  for (const d of [undefined, null, {}, { games: [] }]) {
+    const s = normalizeSeason(d as never);
+    for (const k of ['players', 'po_players', 'games', 'standings', 'series', 'playoff_runs'] as const) assert.ok(Array.isArray(s[k]), k);
+    assert.equal(buildBracket(s), null);
+  }
+});
+
+test('Hall of Fame floor: 21 through Season 3, 31 in Season 4', () => {
+  assert.equal(hofFloor(3), 21);
+  assert.equal(hofFloor(4), 31);
+});

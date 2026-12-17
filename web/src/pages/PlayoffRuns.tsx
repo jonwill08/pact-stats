@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { SEASON_NAME, SEASONS, type PlayoffRun, type SeasonData, type SeasonKey } from '../types';
+import { CURRENT, SEASON_NAME, SEASONS, type PlayoffRun, type SeasonData, type SeasonKey } from '../types';
 import { useLeague } from '../data/LeagueContext';
 import { cx, fmt } from '../lib/format';
 import { viewHash } from '../lib/hash';
@@ -155,7 +155,7 @@ export function BestRunCard({ name }: { name: string }) {
         <Stat label="FG%" value={run.fg == null ? '–' : `${fmt(run.fg)}`} />
         <Stat label="3P%" value={run.tp == null ? '–' : `${fmt(run.tp)}`} />
       </div>
-      <a href={viewHash('s3', 'records-runs')} className="mt-3 inline-block text-xs font-semibold uppercase tracking-wider text-accent">All playoff runs</a>
+      <a href={viewHash(CURRENT, 'records-runs')} className="mt-3 inline-block text-xs font-semibold uppercase tracking-wider text-accent">All playoff runs</a>
     </Card>
   );
 }

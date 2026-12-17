@@ -1,16 +1,75 @@
 import { useMemo, useState } from 'react';
-import { SEASON_NAME, type SeasonKey, type TaggedGame } from '../types';
+import { CURRENT, SEASONS, SEASON_NAME, prevSeason, seasonsThroughKey, type SeasonKey, type TaggedGame } from '../types';
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
+import { viewHash } from '../lib/hash';
 import { awardRace, CHAMPION, gamesBeforeWeek, snapshotSeason, withMovement, type RankMove } from '../lib/awards';
 import { career, tagGames } from '../lib/career';
 import { fmt, shortTeam } from '../lib/format';
 import { qualifyMin } from '../lib/standings';
 import { Card, Empty, PageHead, PlayerLink, Rich, Seg, TeamLink } from '../components/ui';
 
+/** Award race for Season 4 and later: the same stat projections as Season 3, against the previous season. */
+function SeasonAwardRace({ season }: { season: SeasonKey }) {
+  const { seasons } = useLeague();
+  const data = seasons[season];
+  const prev = prevSeason(season) ?? 's1';
+  const before = seasonsThroughKey(prev);
+  if (!data.games.some((g) => !g.playoff)) {
+    return (
+      <div>
+        <PageHead kicker="League" title={SEASON_NAME[season] + ' awards'} />
+        <Empty>No {SEASON_NAME[season]} games yet. The award race starts once regular-season games are logged.</Empty>
+      </div>
+    );
+  }
+  const qa = qualifyMin(data);
+  const qp = qualifyMin(seasons[prev]);
+  const prior = new Set<string>();
+  for (const k of before) for (const g of seasons[k].games) for (const sd of g.sides) for (const p of sd.players) prior.add(p.p);
+  const now = awardRace(data, seasons[prev], prior, qa, qp);
+  const early = gamesBeforeWeek(data.games);
+  const snap = snapshotSeason(early);
+  const cards = withMovement(now, awardRace(snap, seasons[prev], prior, qualifyMin(snap), qp));
+  const ng = data.games.filter((g) => !g.playoff).length;
+  return (
+    <div className="min-w-0">
+      <PageHead
+        kicker="League"
+        title={data.final ? SEASON_NAME[season] + ' final award projections' : SEASON_NAME[season] + ' award race'}
+        sub={'Stat projections from ' + ng + ' regular-season games. Only qualified players (' + qa + '+ games). These are not the league vote.'}
+      />
+      <div className="grid gap-3 md:grid-cols-2">
+        {cards.map((c) => (
+          <Card key={c.title}>
+            <h2 className="min-w-0 font-display text-lg font-bold uppercase">{c.title}</h2>
+            <p className="mt-1 text-xs text-muted">{c.how}</p>
+            <ol className="mt-2 space-y-2">
+              {c.rows.map((r, i) => (
+                <li key={r.name + i} className="flex min-w-0 items-baseline justify-between gap-2 text-sm">
+                  <span className="min-w-0">
+                    <PlayerLink name={r.name} className="min-w-0 truncate" />
+                    <span className="block truncate text-xs text-muted">{r.sub}</span>
+                  </span>
+                  <span className="nums shrink-0 font-mono font-semibold">{r.value}</span>
+                </li>
+              ))}
+              {!c.rows.length && <li className="text-sm text-muted">Nobody qualifies yet.</li>}
+            </ol>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function Awards() {
   const { seasons, consts } = useLeague();
   const { season } = useRoute();
+  if (season !== 's1' && season !== 's2' && season !== 's3') {
+    // Season 4 and later: stat projections while the season runs. Official results get added when the league votes.
+    return <SeasonAwardRace season={season} />;
+  }
   if (season === 's3') {
     const qa = qualifyMin(seasons.s3);
     const qp = qualifyMin(seasons.s2);
@@ -136,7 +195,7 @@ export function Leaders() {
   const { seasons } = useLeague();
   const [phase, setPhase] = useState<'reg' | 'po' | 'all'>('reg');
   const games = useMemo(() => {
-    const all = tagGames(seasons, ['s1', 's2', 's3']);
+    const all = tagGames(seasons, SEASONS);
     return all.filter((g) => phase === 'all' || (phase === 'po' ? g.playoff : !g.playoff));
   }, [seasons, phase]);
   const rows = useMemo(() => career(games as TaggedGame[]), [games]);
@@ -177,7 +236,7 @@ function board<T extends { n: string; team: string; gp: number; seasons: SeasonK
           <li key={a.n} className="grid grid-cols-[1.25rem_1fr_auto] items-baseline gap-2 text-sm">
             <span className="nums text-xs text-muted">{i + 1}</span>
             <span>
-              <PlayerLink name={a.n} season={a.seasons[a.seasons.length - 1] || 's3'} />
+              <PlayerLink name={a.n} season={a.seasons[a.seasons.length - 1] || CURRENT} />
               <span className="block text-[11px] text-muted">{shortTeam(a.team)} · {a.gp} GP · {a.seasons.map((s) => 'S' + s.slice(1)).join('+')}</span>
             </span>
             <span className="nums font-mono font-semibold">{val(a)}</span>
@@ -193,6 +252,9 @@ export function Rosters() {
   const { seasons, consts } = useLeague();
   const { season } = useRoute();
   const data = seasons[season];
+  if (season !== 's1' && season !== 's2' && season !== 's3' && !data.games.length) {
+    return <div><PageHead kicker="League" title="Rosters" /><Empty>No {SEASON_NAME[season]} games yet. Rosters fill in from the box scores once games are logged. <a className="text-accent" href={viewHash('s3', 'league-contracts')}>Season 3 contracts</a></Empty></div>;
+  }
   if (season === 's3') {
     return (
       <div>
@@ -252,6 +314,15 @@ export function Contracts() {
   const { season } = useRoute();
   const book = season === 's2' ? consts.CONTRACTS : consts.CONTRACTS3;
   if (season === 's1') return <div><PageHead kicker="League" title="Contracts" /><Empty>Contract posts start with the Season 2 offseason. Switch to S2 or S3.</Empty></div>;
+  if (season !== 's2' && season !== 's3') {
+    // No Season 4 contract book exists yet. The Season 3 book (the latest offseason) is shown, labelled as such.
+    return (
+      <div>
+        <PageHead kicker="League" title={SEASON_NAME[season] + ' contracts'} sub="No separate Season 4 contract book is on the site yet. The latest book is the Season 3 contracts, which include the offseason moves so far." />
+        <p className="text-sm"><a className="font-semibold text-accent" href={viewHash('s3', 'league-contracts')}>Open the Season 3 contracts →</a></p>
+      </div>
+    );
+  }
   return (
     <div>
       <PageHead kicker="League" title={season === 's3' ? 'Season 3 contracts' : 'Season 2 contracts'} sub={season === 's3' ? 'Offseason posts, checked against the written rules. Years left are what count, because the year just played comes back.' : 'Every deal posted in the contract channels, checked against the token rules.'} />

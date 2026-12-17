@@ -71,7 +71,7 @@ export function Bracket() {
   );
 
   if (!bracket) {
-    if (season !== CURRENT) {
+    if (season !== CURRENT && data.games.length > 0) {
       return (
         <div>
           <PageHead kicker="Games" title="Bracket">{picker}</PageHead>
@@ -83,7 +83,7 @@ export function Bracket() {
     return (
       <div>
         <PageHead kicker="Games" title="Bracket">{picker}</PageHead>
-        <Empty>The playoffs haven’t started.</Empty>
+        <Empty>{data.games.length ? 'The playoffs haven’t started.' : 'No games yet this season. The bracket shows up once the ' + SEASON_NAME[season] + ' playoffs start.'}</Empty>
         {rows.length > 0 && (
           <Card className="mt-4">
             <h2 className="font-display text-xl font-bold uppercase">Seeding right now</h2>

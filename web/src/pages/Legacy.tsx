@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { SEASONS } from '../types';
+import { SEASONS, seasonNum } from '../types';
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
 import { cx } from '../lib/format';
@@ -68,10 +68,13 @@ export function useEraViews() {
       tabRecords: true,
       teamGames: Object.fromEntries(SEASONS.map((season) => [season, avgTeamGames(seasons[season])])),
     };
-    const floor = hofFloor(SEASONS.length);
+    // The floor follows how many seasons the league has started: a listed season with no games yet (an empty
+    // Season 4) does not raise it. It goes up when that season's first game lands.
+    const started = Math.max(SEASONS.length - 1, ...SEASONS.filter((k) => seasons[k].games.length > 0).map(seasonNum));
+    const floor = hofFloor(started);
     return ERAS.map((era) => {
       const rows = scoreLegacy(scopeLegacy(full, era.seasons));
-      return { era, rows, race: eraRace(rows, era, floor), floor, nextFloor: nextHofFloor(SEASONS.length) };
+      return { era, rows, race: eraRace(rows, era, floor), floor, nextFloor: nextHofFloor(started) };
     });
   }, [seasons, consts]);
 }

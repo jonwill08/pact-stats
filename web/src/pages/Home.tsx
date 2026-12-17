@@ -162,7 +162,9 @@ export function Home() {
             ? 'Sorted by win percentage. Every team plays every other team twice.'
             : data.final && data.seeds?.length
               ? `Final regular season, in the commissioner’s playoff seeding.${unplayedText(data) ? ` Never played: ${unplayedText(data)}.` : ''}`
-              : 'Final order, by wins.'}
+              : !games.length
+                ? 'No games yet this season.'
+                : 'Final order, by wins.'}
           {champ ? ` ${champ} won the title.` : ''}
         </p>
         <div className="scroll-table rounded-lg border border-line bg-panel">

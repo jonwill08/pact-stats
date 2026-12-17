@@ -8,7 +8,7 @@ import { cx, shortTeam } from '../lib/format';
 import { sortedStandings } from '../lib/standings';
 import { CHAMPION } from '../lib/awards';
 import { Card, Empty, GameLink, PageHead, PlayerLink, TeamLink } from '../components/ui';
-import type { Game, SeasonKey } from '../types';
+import { CURRENT, SEASONS, prevSeason, type Game, type SeasonKey } from '../types';
 
 export function Games() {
   const { seasons } = useLeague();
@@ -60,12 +60,14 @@ export function Playoffs() {
   const games = data.games;
   const byKey = Object.fromEntries(games.map((g) => [g.key, g]));
   const champ = CHAMPION[season];
+  const prev = prevSeason(season);
+  const prevChamp = prev ? CHAMPION[prev] : undefined;
   if (!data.series.length && !games.some((g) => g.playoff)) {
     return (
       <div>
         <PageHead kicker="Games" title="Playoffs" sub="Best of 3." />
         <Empty>
-          The playoffs haven’t started.{season === 's3' ? ' Defending champs: Team EJ.' : champ ? ` ${champ} won this season.` : ''}
+          The playoffs haven’t started.{season === CURRENT ? (prevChamp ? ' Defending champs: ' + prevChamp + '.' : '') : champ ? ` ${champ} won this season.` : ''}
         </Empty>
       </div>
     );
@@ -102,7 +104,7 @@ export function Matchups() {
   const { season } = useRoute();
   const data = seasons[season];
   const standings = sortedStandings(data, season);
-  const loggedGames = useMemo(() => tagGames(seasons, season === 's1' ? ['s1'] : ['s1', 's2', 's3']), [seasons, season]);
+  const loggedGames = useMemo(() => tagGames(seasons, season === 's1' ? ['s1'] : SEASONS), [seasons, season]);
   const elo = useMemo(() => computeElo(tagGames(seasons, seasonsThrough(season))), [seasons, season]);
   const teams = standings.map((s) => s.team).sort((a, b) => rateOf(elo, b) - rateOf(elo, a));
   const [a, setA] = useState(teams[0] || '');
@@ -116,7 +118,7 @@ export function Matchups() {
 
   return (
     <div>
-      <PageHead kicker="Games" title="Matchups" sub={season === 's3' ? 'Win chance is the two current Elo ratings and nothing else. The grid is every logged game, regular season and playoffs.' : 'Win chance uses the Elo at the end of this season. Later seasons are not in that number. The grid still counts every logged game between the teams.'} />
+      <PageHead kicker="Games" title="Matchups" sub={season === CURRENT ? 'Win chance is the two current Elo ratings and nothing else. The grid is every logged game, regular season and playoffs.' : 'Win chance uses the Elo at the end of this season. Later seasons are not in that number. The grid still counts every logged game between the teams.'} />
       <Card>
         <div className="flex flex-wrap items-center gap-2">
           <select className="hit rounded-md border border-line bg-elev px-2 py-1.5" aria-label="First team" value={pa} onChange={(e) => setA(e.target.value)}>
@@ -189,7 +191,7 @@ export function GamePage({ gameKey }: { gameKey: string }) {
   const [a, b] = g.sides;
   return (
     <div>
-      <a href={`#${season === 's3' ? '' : season + '-'}games-scores`} className="text-xs font-semibold uppercase tracking-wider text-muted hover:text-accent">Box scores</a>
+      <a href={viewHash(season, 'games-scores')} className="text-xs font-semibold uppercase tracking-wider text-muted hover:text-accent">Box scores</a>
       <div className="kicker mt-3">{g.playoff ? 'Playoffs' : 'Final'} · {g.label}{g.date ? ` · ${g.date}` : ''}</div>
       <div className="mt-2 grid gap-4 sm:grid-cols-2">
         {g.sides.map((s) => {

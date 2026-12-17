@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
-import type { SeasonKey } from '../types';
+import { SEASONS } from '../types';
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
 import { tagGames } from '../lib/career';
@@ -14,7 +14,7 @@ function usePool() {
   const { seasons } = useLeague();
   const { season } = useRoute();
   const [all, setAll] = useState(false);
-  const games = useMemo(() => tagGames(seasons, all ? (['s1', 's2', 's3'] as SeasonKey[]) : [season]), [seasons, all, season]);
+  const games = useMemo(() => tagGames(seasons, all ? SEASONS : [season]), [seasons, all, season]);
   const players = useMemo(() => labPlayers(gameLines(games, all)), [games, all]);
   const def = useMemo(() => defaultMinGames(players), [players]);
   const [min, setMin] = useState(def.value);

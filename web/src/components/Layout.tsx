@@ -70,6 +70,13 @@ function goSeason(next: SeasonKey) {
   else location.hash = viewHash(next, r.view || 'home');
 }
 
+/** Footer wording: the current season is in progress, a season with no games hasn't started, older ones are final. */
+function seasonStatus(season: SeasonKey, data: { games: unknown[] }) {
+  if (season === CURRENT) return ' is in progress.';
+  if (!data.games.length) return ' hasn’t started.';
+  return ' is final.';
+}
+
 export function Layout({ children }: { children: ReactNode }) {
   const route = useRoute();
   const { seasons, consts } = useLeague();
@@ -91,7 +98,7 @@ export function Layout({ children }: { children: ReactNode }) {
     const query = q.trim().toLowerCase();
     if (!query) return [];
     const players = new Map<string, { team: string; season: SeasonKey }>();
-    for (const k of ['s3', 's2', 's1'] as SeasonKey[]) {
+    for (const k of SEASONS.slice().reverse()) {
       for (const p of [...seasons[k].players, ...seasons[k].po_players]) {
         if (!consts.HIDDEN[p.player] && !players.has(p.player)) players.set(p.player, { team: p.team, season: k });
       }
@@ -277,7 +284,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <main className="page mx-auto max-w-site px-4 py-6">{children}</main>
       <footer className="mx-auto max-w-site px-4 pb-10 text-xs text-muted">
         Stats are computed from the league’s box scores. {SEASON_NAME[season]}
-        {season === CURRENT ? ' is in progress.' : ' is final.'} PactBot reads <span className="font-mono">league.json</span> from this site.
+        {seasonStatus(season, data)} PactBot reads <span className="font-mono">league.json</span> from this site.
       </footer>
     </div>
   );
