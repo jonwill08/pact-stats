@@ -214,7 +214,14 @@
    ["(C) Bru", "bruisercarter", "3 yrs · guaranteed starter", "3 yrs", "ok", "His Season 3 re-signing (4 yrs, guaranteed starter) with the finished year off. The Season 3 sheet also had a player option; this post doesn't mention it."],
    ["LAAM 1-5", "Mohskee420", "3 yrs · guaranteed starter · player option (1 left)", "1 yr", "ok", "Season 3 deal with the finished year off. Award winner, so the option is allowed."],
    ["steez!", "Steezonaut", "4 yrs + player option (3 left)", "3 yrs", "ok", "His Season 3 re-signing, terms now posted. Award winner (Season 2 DPOY), so the option is allowed."]
-  ], "fix": "9 of 12 tokens used, 3 left. Two guaranteed starters (Bru, LAAM), under the max of 3. Mr_Henry504 and EXGKILLA aren't listed: both were on 1-year deals that ended, so they're free agents. Cut says 2 roster spots are left with four players, within the 6-player limit."}
+  ], "fix": "9 of 12 tokens used, 3 left. Two guaranteed starters (Bru, LAAM), under the max of 3. Mr_Henry504 and EXGKILLA aren't listed: both were on 1-year deals that ended, so they're free agents. Cut says 2 roster spots are left with four players, within the 6-player limit."},
+  {"team": "Team Algorithm", "used": 8, "cap": 13, "note": "Pre-Season 4 sheet, posted by SLIMEMAL80 as Team Mal, Dec 17 · 12:05 PM. Says 8 tokens used, 5 left, 1 roster spot.", "fix": "Adds up: 8 of 13 tokens (Season 3 champion, so 13), 1 guaranteed starter, 1 team option, 1 re-signing. 5 players with 1 spot open. Freak's 1-year deal ended, but nobody named Freak is in the Free Agents role, so he may be there under another name. TOP1ALLTIME (5 games for Algorithm in Season 3) isn't on this sheet or in the Free Agents role either.", "rows": [
+   ["rk", "rkwilli35_", "3 yrs (2 left)", "2 yrs", "ok", "Season 3 deal with the finished year off."],
+   ["Whitty", "VenmoNote", "2 yrs · guaranteed starter (1 left)", "1 yr", "ok", "Whitty is VenmoNote (Cut's Dec 10 ruling). Season 3 deal with the finished year off."],
+   ["Casper", "B Evans 4", "2 yrs (re-signed)", "2 yrs", "ok", "Algorithm's one re-signing. The length of his Dec 14 extension was never posted; this sheet makes it 2 years."],
+   ["deathreaux", "JohnnyNoHands", "3 yrs (2 left)", "2 yrs", "warn", "Assuming deathreaux is JohnnyNoHands: he's the only other 3-year deal on the Season 3 sheet, and 3 years with 2 left matches. Season 3 MVP and Finals MVP."],
+   ["Bljr4", null, "1 yr + team option (exercised)", "1 yr", "ok", "Team option picked up. Gamertag needed."]
+  ]}
  ],
  "FREE_AGENTS_NOTE": "The Free Agents role in Discord, Dec 17 · 11:22 AM (30 players).",
  "FREE_AGENTS": [
