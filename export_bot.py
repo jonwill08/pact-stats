@@ -1,6 +1,6 @@
 """Export league.json for pact-bot from the site's data files and template constants.
 Run after compute2.py/build.py:  node extract.js && python3 export_bot.py OUTFILE"""
-import json, sys
+import json, os, subprocess, sys
 C = json.load(open('tplconsts.json'))
 HIDDEN = C.get('HIDDEN') or {}
 def season(fn):
@@ -13,8 +13,7 @@ def season(fn):
                 playoff_run_min=d.get('playoff_run_min'),
                 final=d.get('final', False), seeds=d.get('seeds') or [], unplayed=d.get('unplayed') or [],
                 playoff_note=d.get('playoff_note', ''))
-# Seasons: '1'..'3' always; a later season is added once its compute2.py output exists (data_s4.json, ...).
-import os
+# Seasons: '1'..'3' always; a later season is added once its games file exists (games_s4.json, ...).
 FILES = {'1': 'data2.json', '2': 'data_s2.json', '3': 'data_s3.json'}
 _n = 4
 while os.path.exists('data_s%d.json' % _n):
@@ -25,6 +24,12 @@ S = {k: season(fn) for k, fn in FILES.items()}
 # season_meta.json "recording_season" is the one switch an admin flips when a new season starts.
 # It never goes backwards: once a later season has games, that season is current.
 META = json.load(open('season_meta.json'))
+_n = 4
+while str(_n) not in S and os.path.exists('games_s%d.json' % _n):
+    subprocess.run([sys.executable, 'compute2.py', 's%d' % _n], check=True, stdout=subprocess.DEVNULL)
+    if os.path.exists('data_s%d.json' % _n):
+        S[str(_n)] = season('data_s%d.json' % _n)
+    _n += 1
 CUR = str(META.get('recording_season') or '3')
 for k in S:
     if int(k) > int(CUR) and S[k]['games']:

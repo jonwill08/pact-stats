@@ -27,7 +27,6 @@ jobs:
           python compute2.py s1
           python compute2.py s2
           python compute2.py s3
-          python compute2.py s4
           node extract.js
           python export_bot.py league.json
       - name: Build React app

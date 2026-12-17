@@ -7,6 +7,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'web/public/data');
 mkdirSync(out, { recursive: true });
 
+// Season 4 and later are computed here, so the deploy workflow needs no change (and no workflow-scope token).
+import { execFileSync } from 'child_process';
+for (const s of ['s4']) execFileSync('python3', ['compute2.py', s], { cwd: root, stdio: 'inherit' });
+
 const map = {
   'data2.json': 's1.json',
   'data_s2.json': 's2.json',

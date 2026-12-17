@@ -98,7 +98,7 @@ When Season 4 starts, an admin adds `"recording_season": "4"` at the top level o
 
 **Hall of Fame floor.** The floor counts seasons that have started (seasons with games). It stays 21 while Season 4 is empty and becomes 31 with the first Season 4 game.
 
-**Season 5.** Add `'s5'` to `SeasonKey` and `SEASONS` in `web/src/types.ts`, add `s5` to the `SRC`/`OUT` maps in `compute2.py`, map `data_s5.json` in `scripts/stage-data.mjs`, run `compute2.py s5` in the deploy workflow, commit `games_s5.json` as `[]`, and add `data_s5.json` to `.gitignore`. `export_bot.py` picks up later seasons on its own.
+**Season 5.** Add `'s5'` to `SeasonKey` and `SEASONS` in `web/src/types.ts`, add `s5` to the `SRC`/`OUT` maps in `compute2.py`, add `s5` to the list of seasons `scripts/stage-data.mjs` computes and map `data_s5.json` there, commit `games_s5.json` as `[]`, and add `data_s5.json` to `.gitignore`. `export_bot.py` picks up later seasons on its own.
 
 ## Deploy
 
