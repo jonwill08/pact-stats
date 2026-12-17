@@ -140,8 +140,11 @@ Season 4 is wired in but empty until games are recorded.
 **Qualification and season labels in `league.json`.** `qualify_games.regular` and each season's
 `status` follow the newest season that has games, the same rule as the site's default view. During the
 offseason, with `recording_season` set to 4 and no Season 4 games yet, that is Season 3.
-`current_season` stays the recording season, because PactBot writes new games to
-`games_s<current_season>.json`. The export also publishes `recording_season` as its own key.
+`current_season` is that same season (the newest with games), and `recording_season` is published
+as its own key: the season new games are written to. PactBot from bot PR #16 writes to
+`games_s<recording_season>.json` (falling back to `current_season` if the key is missing) and shows
+`current_season`. Older PactBot writes to `games_s<current_season>.json`, so deploy bot PR #16 before
+merging this.
 
 **Where new games get recorded (PactBot).** PactBot writes new games to `games_s<current_season>.json`, and `current_season` in `league.json` comes from `export_bot.py`. It is `season_meta.json`'s top-level `recording_season` if set, otherwise `"3"`. It never goes backwards: if a later season already has games, that season is current.
 

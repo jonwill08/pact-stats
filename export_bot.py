@@ -38,9 +38,10 @@ for k in S:
 # Qualification and season labels follow this, not recording_season, so the offseason before a new
 # season's first game still reads as the season that just ended.
 SHOWN = max([k for k in S if S[k]['games']] or ['1'], key=int)
-# current_season is also where PactBot writes new games (games_s<current_season>.json), so it stays on
-# the recording season. Once the recording season has games the two are the same.
-CUR = REC
+# current_season is the season being shown: the newest season with games. PactBot (PR #16 onward) writes
+# new games to games_s<recording_season>.json and falls back to current_season when that key is absent.
+# Older PactBot writes to games_s<current_season>.json, so bot PR #16 must be deployed before this ships.
+CUR = SHOWN
 if CUR not in S:
     raise SystemExit('recording_season %s has no data_s%s.json; run python3 compute2.py s%s' % (CUR, CUR, CUR))
 S['1'].update(status='final', champion='Team Tone',
