@@ -86,7 +86,9 @@
   {"d": "Dec 17 · 12:13 PM", "team": "Team Tone", "type": "Signed", "who": ["Backdoor__K3"], "note": "Tone signs Backdoor__K3 back for 2 years."},
   {"d": "Dec 17 · 12:17 PM", "team": "Team EJ", "type": "Signed", "who": ["StayPaidTwan"], "note": "EJ signs StayPaidTwan (Twan) to 2 years."},
   {"d": "Dec 17 · 12:17 PM", "team": "Team Tre", "type": "Signed", "who": ["Boeskii2x"], "note": "Tre signs Boeskii2x to 1 year + a 1-year team option."},
-  {"d": "Dec 17 · 12:34 PM", "team": "Team Mace", "type": "Signed", "who": ["GGucci187"], "note": "Mace signs GGucci187 (Baron Davis) to 2 years again."}
+  {"d": "Dec 17 · 12:34 PM", "team": "Team Mace", "type": "Signed", "who": ["GGucci187"], "note": "Mace signs GGucci187 (Baron Davis) to 2 years again."},
+  {"d": "Dec 17", "team": "Team EJ", "type": "Signed", "who": ["DeRay"], "note": "EJ signs DeRay to 2 years. New to the league. Shown on EJ's 12:46 PM update."},
+  {"d": "Dec 17", "team": "Team EJ", "type": "Re-signed", "who": ["MellyDinero"], "note": "EJ re-signs MellyDinero (M50) for 2 years. Shown on EJ's 12:46 PM update."}
  ],
  "CONTRACTS3": [
   {"team": "Team EJ", "used": 13, "cap": 13, "note": "posted Nov 27 · 🏆 champions get a 13th token", "rows": [
@@ -176,14 +178,16 @@
   "Team Algorithm": "SLIMEMAL80"
  },
  "CONTRACTS4": [
-  {"team": "Team EJ", "used": 6, "cap": 13, "note": "Pre-Season 4 update, posted Dec 17 · 11:49 AM as Wrist, after the Flight trade. Says 13 tokens.", "rows": [
+  {"team": "Team EJ", "used": 10, "cap": 13, "note": "Pre-Season 4 update, posted as Wrist, Dec 17 · 12:46 PM (edited). Says 10 of 13 tokens used.", "rows": [
    ["omgiturneditover AKA Mr.playinit", "omgimsobricked", "2 yrs + player option", "2 yrs", "ok", "Ahmad re-signed him for 2 yrs + player option after the Season 3 regular season, then traded him to EJ. Award winner, so the option is allowed."],
    ["Flight (All)", "IvFlight", "4 yrs max (2 left)", "2 yrs", "ok", "From Vee for Joker, Black00wo and Snacks on Dec 17. His Season 3 max deal with the finished year off. Back-to-back MVP."],
    ["Gone", "IICertifiedII", "Traded to Vee", null, "ok", "Joker, traded to Vee in the Flight deal on Dec 17."],
    ["Gone", "Black00woTTV", "Traded to Vee", null, "ok", "Traded to Vee in the Flight deal on Dec 17."],
    ["Gone", "HimSnacksTTV", "Traded to Vee", null, "ok", "Snacks, traded to Vee in the Flight deal on Dec 17. He was benched on EJ for refusing to play."],
-   ["Twan", "StayPaidTwan", "2 yrs · signed Dec 17", "2 yrs", "ok", "Signed out of free agency after Vee let him go."]
-  ], "fix": "4 of 13 tokens (1 per year left), so 9 are left. 2 players, two short of the 4-player minimum. The 10:44 AM sheet's token question (5 posted, 6 added up) no longer matters after the trade. M50 (MellyDinero) and J007_XL are free agents. Dec 17 free agency: signed StayPaidTwan (2 yrs). Now 6 of 13 tokens and 3 players."},
+   ["Twan", "StayPaidTwan", "2 yrs · signed Dec 17", "2 yrs", "ok", "Signed out of free agency after Vee let him go."],
+   ["DeRay", null, "2 yrs · signed Dec 17", "2 yrs", "warn", "New to the league: no box scores under this name. The rules say a new player signed right away has to be on a reserve contract, and this is a 2-year deal. Gamertag needed."],
+   ["M50", "MellyDinero", "2 yrs (re-signed)", "2 yrs", "ok", "EJ's one re-signing, after his team-option year ended. M50 is MellyDinero."]
+  ], "fix": "Adds up: 10 of 13 tokens, 1 player option, 5 players, so EJ meets the 4-player minimum with 1 spot open. MellyDinero's 2 years is EJ's one re-signing. DeRay is the open question: he's new to the league, and a new player signed right away is supposed to be on a reserve contract. Flight came from Vee for Joker, Black00wo and Snacks. The 10:44 AM sheet's token question (5 posted, 6 added up) no longer matters."},
   {"team": "Team Vee", "used": 6, "cap": 12, "note": "Pre-Season 4 update, posted Dec 17 · 11:53 AM (edited), after the Flight trade. Says 12 tokens.", "fix": "6 of 12 tokens (1 per year left), so 6 are left. 3 players, one short of the 4-player minimum, or two short if Snacks still won't play. Sam_iwnl1 and CashoutAC's deals ended. StayPaidTwan had a year left but is in the Free Agents role, so Vee let him go. That isn't in #transactions yet.", "rows": [
    ["Joker 🧪🍀🏆 (SG)", "IICertifiedII", "2 yrs · guaranteed starter · player option", "2 yrs", "ok", "From EJ in the Flight trade, Dec 17. Award winner, so the option is allowed."],
    ["Black00wo", "Black00woTTV", "2 yrs", "2 yrs", "ok", "From EJ in the Flight trade, Dec 17."],
@@ -242,7 +246,6 @@
   ["BIG MICHAEL MICHAEL “C/PF”", null, ""],
   ["Cowboy__Nation", null, ""],
   ["DBlack 3-4", "dblack9", "Waived by Tre on Nov 16."],
-  ["DeRay", null, ""],
   ["DonJ", null, ""],
   ["Guapo SF", "GuapoGotGameTTV", "Tre's reserve deal ended."],
   ["Jay20gill", "jay20gill", "Ahmad's reserve deal ended."],
@@ -251,7 +254,6 @@
   ["Kdawg", null, ""],
   ["Killa", "EXGKILLA", "Cut's reserve deal ended."],
   ["Leek 2wavey", "X-iEatBots-X", "Cut by Vee on Dec 14."],
-  ["M50", "MellyDinero", "EJ's team-option year ended. M50 is MellyDinero, per the Season 2 contract sheet."],
   ["Martino", null, "On Tre's Season 2 sheet with no gamertag; no box scores under that name."],
   ["NLS PG/SG", null, "Dropped by Vee on Dec 14. No box scores under that name."],
   ["NSFW", null, "Signed by Tone in Season 2. No box scores under that name."],
