@@ -52,7 +52,7 @@
   {"d": "Nov 28 · 12:24 AM", "team": "Team Ahmad", "type": "Signed", "who": ["The1Uno_"], "note": "Uno signs back for 1 year out of free agency."},
   {"d": "Nov 28 · 12:27 AM", "team": "Team Ahmad", "type": "Extension", "who": ["omgimsobricked"], "note": "omgimsobricked re-signs for 1 year. Ahmad's one re-signing."},
   {"d": "Nov 28 · 11:19 AM", "team": "Team Tre", "type": "Signed", "who": ["WhySoSmooove"], "note": "1-year deal."},
-  {"d": "Nov 28 · 12:54 PM", "team": "Team Tre", "type": "Signed", "who": ["hbarnes213"], "note": "1-year deal."},
+  {"d": "Nov 28 · 12:54 PM", "team": "Team Tre", "type": "Signed", "who": ["IHoop4Kobe_hb"], "note": "1-year deal for hbarnes213, who plays as IHoop4Kobe_hb."},
   {"d": "Nov 28 · 1:16 PM", "team": "Team Tre", "type": "Extension", "who": ["hunchochan"], "note": "Re-signs for 2 years."},
   {"d": "Nov 28 · 1:16 PM", "team": "Team Tre", "type": "Signed", "who": ["EmanDaGawd2140"], "note": "1 year + team option."},
   {"d": "Nov 28 · 1:27 PM", "team": "Team Tre", "type": "Waived", "who": ["BlackSavage318"], "note": "Cut. Tre already used a free waive on dblack9, so whether this costs a token is disputed."},
@@ -117,7 +117,7 @@
    ["hunchochan PF/C", "hunchochan", "2 yrs (re-signed)", "2 yrs", "ok", "Tre's one re-signing."],
    ["Mr. 2ndHalf", "EmanDaGawd2140", "1 yr + team option (exercised)", "1 yr", "ok", "A team option, which Tre exercised for Season 4. Tre's Dec 16 pre-season post confirms it, so the earlier player-option reading was wrong."],
    ["Smooove PG/SG/SF", "WhySoSmooove", "1 yr", "1 yr", "ok", "Free agent after Mace declined his option."],
-   ["hbarnes213", "hbarnes213", "1 yr", "1 yr", "ok", "New signing."],
+   ["hbarnes213", "IHoop4Kobe_hb", "1 yr", "1 yr", "ok", "New signing. Plays as IHoop4Kobe_hb."],
    ["Released", "GGucci187", "Waived", null, "ok", "Baron Davis is GGucci187. Tre waived him around Dec 10–11 and Mace picked him up on a reserve deal."],
    ["Guapo", "GuapoGotGameTTV", "1 yr · reserve", "1 yr", "ok", "Signed Dec 11 to a reserve deal. Released by Mace on Nov 23."],
    ["Cut", "BlackSavage318", "Released", null, "warn", "Tre already used a free waive on dblack9 on Nov 16. If that counts for this season, cutting BlackSavage costs 1 token."]
@@ -225,7 +225,7 @@
  ],
  "FREE_AGENTS_NOTE": "The Free Agents role in Discord, Dec 17 · 11:22 AM (30 players).",
  "FREE_AGENTS": [
-  ["hbarnes213", "hbarnes213", "Tre's 1-year deal ended."],
+  ["hbarnes213", "IHoop4Kobe_hb", "Tre's 1-year deal ended. Plays as IHoop4Kobe_hb."],
   ["san1052", null, ""],
   ["kaveman_98", null, ""],
   ["AC", "CashoutAC", "Vee's deal ended after Season 3."],
