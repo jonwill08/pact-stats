@@ -100,6 +100,7 @@ function LongestCard({ type, rows, withSeason }: { type: StreakType; rows: Strea
 }
 
 export function Streaks() {
+  const { seasons } = useLeague();
   const { season } = useRoute();
   const [all, setAll] = useState(false);
   const scope = all ? 'all' : 'season';
@@ -136,7 +137,7 @@ export function Streaks() {
           </div>
         </>
       ) : (
-        <p className="mb-4 text-sm text-muted">{SEASON_NAME[season]} is over, so nothing is active. These are its longest streaks.</p>
+        <p className="mb-4 text-sm text-muted">{seasons[season].games.length ? SEASON_NAME[season] + ' is over, so nothing is active. These are its longest streaks.' : 'No games yet in ' + SEASON_NAME[season] + '.'}</p>
       )}
 
       <h2 className={cx('mb-1 font-display text-2xl font-bold uppercase', showActive && 'mt-8')}>Longest streaks</h2>

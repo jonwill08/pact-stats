@@ -299,5 +299,12 @@
    ]
   ],
   "playoff_note": "Round 1 is best of 3. Finish by end of day Tuesday, Dec 15."
+ },
+ "s4": {
+  "playoff_ids": [],
+  "playoff_labels": {},
+  "series": [],
+  "crews": {},
+  "matchup_rules": {}
  }
 }

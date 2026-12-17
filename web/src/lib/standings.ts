@@ -1,5 +1,5 @@
 import type { Game, SeasonData, SeasonKey, Standing } from '../types';
-import { CURRENT } from '../types';
+import { CURRENT, SEASONS } from '../types';
 
 export function regGames(d: SeasonData) {
   return d.games.filter((g) => !g.playoff).slice().sort((a, b) => a.id - b.id);
@@ -44,7 +44,7 @@ export function qualifyMin(d: SeasonData) {
 }
 
 export function qualifyAll(seasons: Record<SeasonKey, SeasonData>) {
-  const sum = (['s1', 's2', 's3'] as SeasonKey[]).reduce((a, k) => a + avgTeamGames(seasons[k]), 0);
+  const sum = SEASONS.reduce((a, k) => a + avgTeamGames(seasons[k]), 0);
   return Math.max(1, Math.ceil(sum / 2 - 1e-9));
 }
 

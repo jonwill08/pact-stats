@@ -1,4 +1,8 @@
-import { CURRENT, type SeasonKey } from '../types';
+import { CURRENT, SEASONS, type SeasonKey } from '../types.ts';
+
+function isSeasonKey(s: string): s is SeasonKey {
+  return (SEASONS as string[]).includes(s);
+}
 
 export type Route =
   | { kind: 'view'; season: SeasonKey; view: string; raw: string }
@@ -32,9 +36,10 @@ function decode(s: string) {
 export function parseRoute(hash: string): Route {
   const raw = hash || '#home';
   let h = raw.replace(/^#/, '');
-  const m = /^(s[123])(?:-|$)/.exec(h);
-  const season = (m ? m[1] : CURRENT) as SeasonKey;
-  h = h.replace(/^s[123]-?/, '');
+  const m = /^(s\d+)(?:-|$)/.exec(h);
+  // An unknown season (e.g. #s9-home) falls back to the current season.
+  const season = (m && isSeasonKey(m[1]) ? m[1] : CURRENT) as SeasonKey;
+  h = h.replace(/^s\d+-?/, '');
   if (h.startsWith('p/')) return { kind: 'player', season, name: decode(h.slice(2)), raw };
   if (h.startsWith('t/')) return { kind: 'team', season, team: decode(h.slice(2)), raw };
   if (h.startsWith('game-')) return { kind: 'game', season, key: h.slice('game-'.length), raw };

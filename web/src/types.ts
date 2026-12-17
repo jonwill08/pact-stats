@@ -1,11 +1,30 @@
-export type SeasonKey = 's1' | 's2' | 's3';
-export const SEASONS: SeasonKey[] = ['s1', 's2', 's3'];
-export const CURRENT: SeasonKey = 's3';
-export const SEASON_NAME: Record<SeasonKey, string> = {
-  s1: 'Season 1',
-  s2: 'Season 2',
-  s3: 'Season 3',
-};
+export type SeasonKey = 's1' | 's2' | 's3' | 's4';
+/** Every season the site knows, oldest first. Add 's5' here (and the pipeline files) for Season 5. */
+export const SEASONS: SeasonKey[] = ['s1', 's2', 's3', 's4'];
+/**
+ * The season shown by default (unprefixed hashes like #home). Starts at 's3' and is set once by
+ * setCurrentSeason() in data/load.ts before the app renders: the newest season that has games.
+ * So an empty Season 4 leaves Season 3 as the default, and the first Season 4 game switches it.
+ */
+export let CURRENT: SeasonKey = 's3';
+export function setCurrentSeason(s: SeasonKey) {
+  CURRENT = s;
+}
+/** 1 for 's1', 4 for 's4'. */
+export function seasonNum(s: SeasonKey | string) {
+  return Number(String(s).replace(/\D/g, '')) || 0;
+}
+/** Seasons from the first through s, oldest first. */
+export function seasonsThroughKey(s: SeasonKey): SeasonKey[] {
+  const i = SEASONS.indexOf(s);
+  return i < 0 ? SEASONS.slice() : SEASONS.slice(0, i + 1);
+}
+/** The season before s, or null for the first season. */
+export function prevSeason(s: SeasonKey): SeasonKey | null {
+  const i = SEASONS.indexOf(s);
+  return i > 0 ? SEASONS[i - 1] : null;
+}
+export const SEASON_NAME = Object.fromEntries(SEASONS.map((s) => [s, 'Season ' + seasonNum(s)])) as Record<SeasonKey, string>;
 
 export interface BoxPlayer {
   p: string;

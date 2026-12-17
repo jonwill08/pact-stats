@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """Rebuild season data JSON from raw game files.
-Usage: python3 compute2.py s1|s2|s3
-Reads games.json / games_s2.json / games_s3.json, writes data2.json / data_s2.json / data_s3.json.
+Usage: python3 compute2.py s1|s2|s3|s4
+Reads games.json / games_s2.json / games_s3.json / games_s4.json, writes data2.json / data_s2.json / data_s3.json / data_s4.json.
+A season whose games file does not exist yet (or is []) is computed as an empty season.
 Also attaches NBA comps from knowledge/nba_seasons.csv (see nba_comps.py).
 """
-import json, sys
+import json, os, sys
 from collections import defaultdict, Counter
 
 SEASON = sys.argv[1] if len(sys.argv) > 1 else "s3"
-SRC = {"s1": "games.json", "s2": "games_s2.json", "s3": "games_s3.json"}
-OUT = {"s1": "data2.json", "s2": "data_s2.json", "s3": "data_s3.json"}
-GM = json.load(open(SRC[SEASON]))
-META = json.load(open("season_meta.json"))[SEASON]   # crews, series, playoff labels
+SRC = {"s1": "games.json", "s2": "games_s2.json", "s3": "games_s3.json", "s4": "games_s4.json"}
+OUT = {"s1": "data2.json", "s2": "data_s2.json", "s3": "data_s3.json", "s4": "data_s4.json"}
+GM = json.load(open(SRC[SEASON])) if os.path.exists(SRC[SEASON]) else []
+META = json.load(open("season_meta.json")).get(SEASON, {})   # crews, series, playoff labels (none yet for a new season)
 POS = ["PG", "SG", "SF", "PF", "C"]
 GR = {"A+": 4.3, "A": 4.0, "A-": 3.7, "B+": 3.3, "B": 3.0, "B-": 2.7, "C+": 2.3, "C": 2.0,
       "C-": 1.7, "D+": 1.3, "D": 1.0, "D-": 0.7, "F": 0.0}
@@ -62,6 +63,11 @@ po = [g for g in GM if g["playoff"]]
 _bg = list(reg)
 if SEASON == "s3":
     _bg += [g for g in json.load(open("games_s2.json")) if g["id"] < 238]
+elif SEASON not in ("s1", "s2"):
+    # A new season borrows the slot averages of every earlier season until it has a real sample,
+    # so PIE+ / DRtg+ are not measured against a flat default in the first weeks.
+    _n = int(SEASON[1:])
+    _bg += [g for k in sorted(SRC, key=lambda k: int(k[1:])) if int(k[1:]) < _n and os.path.exists(SRC[k]) for g in json.load(open(SRC[k]))]
 
 def _slot_base(games):
     B = [[0.0, 0] for _ in range(5)]
@@ -219,7 +225,7 @@ for _g in GM:
         _g["recap"] = _recap(_g)
 
 LG = league(reg)
-LGR = {k: round(v, 1) for k, v in LG.items()}
+LGR = {k: round(v, 1) if v is not None else None for k, v in LG.items()}
 data = dict(slotd=[round(500*x, 1) for x in SLOTD], slotb=[round(x, 1) for x in SLOTB],
             players=averages(reg, lgx=LG), po_players=averages(po) if po else [],
             by_pos={POS[i]: averages(reg, pos=i, lgx=LGR) for i in range(5)},

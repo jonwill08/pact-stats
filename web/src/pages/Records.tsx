@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import type { SeasonKey } from '../types';
+import { SEASONS, type SeasonKey } from '../types';
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
 import { tagGames } from '../lib/career';
@@ -14,7 +14,7 @@ function useCut() {
   const [all, setAll] = useState(false);
   const [phase, setPhase] = useState<'reg' | 'po'>('reg');
   const games = useMemo(() => {
-    const keys: SeasonKey[] = all ? ['s1', 's2', 's3'] : [season];
+    const keys: SeasonKey[] = all ? SEASONS : [season];
     return tagGames(seasons, keys).filter((g) => (phase === 'po' ? g.playoff : !g.playoff));
   }, [seasons, season, all, phase]);
   return { seasons, season, all, setAll, phase, setPhase, games };

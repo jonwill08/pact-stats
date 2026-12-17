@@ -1,6 +1,6 @@
 """Export league.json for pact-bot from the site's data files and template constants.
 Run after compute2.py/build.py:  node extract.js && python3 export_bot.py OUTFILE"""
-import json, sys
+import json, os, subprocess, sys
 C = json.load(open('tplconsts.json'))
 HIDDEN = C.get('HIDDEN') or {}
 def season(fn):
@@ -13,7 +13,29 @@ def season(fn):
                 playoff_run_min=d.get('playoff_run_min'),
                 final=d.get('final', False), seeds=d.get('seeds') or [], unplayed=d.get('unplayed') or [],
                 playoff_note=d.get('playoff_note', ''))
-S = {'1': season('data2.json'), '2': season('data_s2.json'), '3': season('data_s3.json')}
+# Seasons: '1'..'3' always; a later season is added once its games file exists (games_s4.json, ...).
+FILES = {'1': 'data2.json', '2': 'data_s2.json', '3': 'data_s3.json'}
+_n = 4
+while os.path.exists('data_s%d.json' % _n):
+    FILES[str(_n)] = 'data_s%d.json' % _n
+    _n += 1
+S = {k: season(fn) for k, fn in FILES.items()}
+# The season new games are recorded into (PactBot writes games_s<current_season>.json).
+# season_meta.json "recording_season" is the one switch an admin flips when a new season starts.
+# It never goes backwards: once a later season has games, that season is current.
+META = json.load(open('season_meta.json'))
+_n = 4
+while str(_n) not in S and os.path.exists('games_s%d.json' % _n):
+    subprocess.run([sys.executable, 'compute2.py', 's%d' % _n], check=True, stdout=subprocess.DEVNULL)
+    if os.path.exists('data_s%d.json' % _n):
+        S[str(_n)] = season('data_s%d.json' % _n)
+    _n += 1
+CUR = str(META.get('recording_season') or '3')
+for k in S:
+    if int(k) > int(CUR) and S[k]['games']:
+        CUR = k
+if CUR not in S:
+    raise SystemExit('recording_season %s has no data_s%s.json; run python3 compute2.py s%s' % (CUR, CUR, CUR))
 S['1'].update(status='final', champion='Team Tone',
               awards=[{'award': a['name'], **({'team': a['team']} if a.get('team') else {}), 'players': [x[0] for x in a.get('players', [])]} for a in C['AW']])
 S['2'].update(status='final', champion='Team EJ',
@@ -23,8 +45,11 @@ for t in C['CONTRACTS3']:
     names = [r[1] for r in t['rows'] if r[1] and not str(r[0]).startswith(('Gone', 'Released', 'Cut'))]
     cap = C['CAPT3'].get(t['team'])
     rost[t['team']] = ([cap] if cap and cap not in names else []) + names
-S['3'].update(status='in progress', captains=C['CAPT3'], rosters=rost,
+S['3'].update(status='final' if int(CUR) > 3 else 'in progress', captains=C['CAPT3'], rosters=rost,
               awards=[{'award': a['name'], 'players': a['w'], 'note': a.get('note', '')} for a in (C['AW3O'] if isinstance(C.get('AW3O'), list) else [])])
+for k in S:
+    if int(k) > 3:
+        S[k].update(status='not started' if not S[k]['games'] else ('in progress' if k == CUR else 'final'), awards=[])
 import math
 def qm(d):
     g = [x for x in d['games'] if not x.get('playoff')]
@@ -39,8 +64,8 @@ def strip(x):
     return x
 EXTRA = {k: strip(C.get(k)) for k in ['CONTRACTS3', 'TX', 'CRULES', 'RV', 'PV3', 'MD', 'CAREER'] if isinstance(C.get(k), (list, dict))}
 old = json.load(open('knowledge/aliases.json'))
-out = dict(league='Pact Elite Basketball', current_season='3', game_minutes=20,
-           qualify_games={'regular': QM['3'], 'playoffs': 2, 'by_season': QM}, aliases=old.get('aliases', {}), draft=old.get('draft', {}),
+out = dict(league='Pact Elite Basketball', current_season=CUR, game_minutes=20,
+           qualify_games={'regular': QM[CUR], 'playoffs': 2, 'by_season': QM}, aliases=old.get('aliases', {}), draft=old.get('draft', {}),
            hidden=HIDDEN, nicknames=C.get('NICK') or {}, seasons=S,
            contracts=EXTRA.get('CONTRACTS3', []), transactions=EXTRA.get('TX', []), contract_rules=EXTRA.get('CRULES', []),
            season2_reviews=EXTRA.get('RV', []), season3_previews=EXTRA.get('PV3', []), media_day=EXTRA.get('MD', []), career_events=EXTRA.get('CAREER', {}))

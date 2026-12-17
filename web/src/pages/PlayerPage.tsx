@@ -3,7 +3,7 @@ import { POS, SEASON_NAME, SEASONS, type NbaComp, type NbaLine, type PlayerAvg }
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
 import { fmt, gameScore, shot, shortTeam, signed } from '../lib/format';
-import { playerHash, viewHash } from '../lib/hash';
+import { gameHash, playerHash, viewHash } from '../lib/hash';
 import { qualifyMin } from '../lib/standings';
 import { playsLike, qualifiedIn, simPool } from '../lib/similar';
 import { CHAMPION } from '../lib/awards';
@@ -133,7 +133,7 @@ export function PlayerPage({ name }: { name: string }) {
         values: { gs, pts: pl.pts, reb: pl.reb, ast: pl.ast },
         detail: (
           <span>
-            <b>{s.pts > (o?.pts ?? 0) ? 'W' : 'L'} {s.pts}–{o?.pts}</b> vs {shortTeam(o?.team || '')} · <a className="hover:text-accent" href={season === 's3' ? `#game-${g.key}` : `#${season}-game-${g.key}`}>{g.label}</a>
+            <b>{s.pts > (o?.pts ?? 0) ? 'W' : 'L'} {s.pts}–{o?.pts}</b> vs {shortTeam(o?.team || '')} · <a className="hover:text-accent" href={gameHash(season, g.key)}>{g.label}</a>
             {g.playoff ? ' · playoffs' : ''}
             <span className="mt-1 block text-muted">{pl.note === 'Graded out' ? 'Graded out · ' : ''}{pl.pts} pts · {pl.reb} reb · {pl.ast} ast · {pl.stl} stl · {pl.blk} blk · {pl.fg} FG · {pl.tp} 3P · grade {pl.g} · GmSc {gs.toFixed(1)}</span>
           </span>

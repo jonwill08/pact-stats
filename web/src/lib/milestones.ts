@@ -1,4 +1,4 @@
-import type { SeasonKey } from '../types';
+import { seasonNum, type SeasonKey } from '../types.ts';
 
 /** Counting stats that get career milestone marks. Graded-out lines are skipped. */
 export type MilestoneStat = 'pts' | 'reb' | 'ast' | 'stl' | 'blk';
@@ -27,7 +27,7 @@ export const MILESTONE_MARKS: MilestoneMark[] = [
 /** Still this fraction (or less) of the next mark away. */
 export const CLOSE_FRACTION = 0.1;
 
-const SEASON_ORDER: Record<SeasonKey, number> = { s1: 0, s2: 1, s3: 2 };
+const seasonOrder = (s: SeasonKey) => seasonNum(s);
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
 export interface MilestoneGame {
@@ -96,7 +96,7 @@ export function orderedGames(groups: { season: SeasonKey; games: MilestoneGame[]
     });
   }
   rows.sort((a, b) => {
-    const season = SEASON_ORDER[a.season] - SEASON_ORDER[b.season];
+    const season = seasonOrder(a.season) - seasonOrder(b.season);
     if (season) return season;
     const da = monthDay(a.date);
     const db = monthDay(b.date);

@@ -21,7 +21,7 @@ are ignored by the exporter. `ALIAS` still fails to extract; that is expected.
 
 ## Source files
 
-- `games.json`, `games_s2.json`, `games_s3.json` — raw box scores
+- `games.json`, `games_s2.json`, `games_s3.json`, `games_s4.json` — raw box scores
 - `season_meta.json` — playoff labels, series, crew names, matchup rules
 - `compute2.py` — `python3 compute2.py s1|s2|s3` writes the season JSON, including playoff runs (average Game Score, 2+ games, graded-out lines left out)
 - `tpl.html` — legacy page, and the source of the constants the bot export reads
@@ -84,11 +84,27 @@ When the league closes the era:
 4. Start the next era by adding another object, for example `{ id: 'pact2', name: 'Pact 2', seasons: ['s4'], closed: false }`. Pact 2’s Legacy score starts at zero and counts only the seasons listed there. Awards, records, milestones, playoff runs, and Game Score ranks from Pact 1 do not carry over. The Pact 1 class stays on the Legacy page and as a badge on those player pages.
 5. A new season key is a code change, not a generated file. Add it to `SeasonKey` and `SEASONS` in `web/src/types.ts`, load `s4.json` in `web/src/data/load.ts`, add `games_s4.json` plus a `compute2.py s4` path, and list that key on the era. Do not put a season in `eras.ts` until the app can load it.
 
+## Season 4
+
+Season 4 is wired in but empty until games are recorded.
+
+**Files.** `games_s4.json` (committed, starts as `[]`) holds Season 4 box scores. `python3 compute2.py s4` writes `data_s4.json` (gitignored), and `scripts/stage-data.mjs` copies it to `web/public/data/s4.json`. `season_meta.json` has an `s4` block (playoff ids, labels, series, crews, matchup rules), empty for now. A missing games file or meta block is treated as an empty season, and an empty season no longer crashes `compute2.py`. Until Season 4 has a real sample, its PIE+ / DRtg+ slot averages borrow every earlier season's games.
+
+**Default season on the site.** The site shows the newest season that has at least one game. While `games_s4.json` is empty, Season 3 stays the default and Season 4 is reachable with the S4 button or `#s4-...` links. The first Season 4 game switches the default to Season 4. Unprefixed links (`#home`) always mean the current season.
+
+**Where new games get recorded (PactBot).** PactBot writes new games to `games_s<current_season>.json`, and `current_season` in `league.json` comes from `export_bot.py`. It is `season_meta.json`'s top-level `recording_season` if set, otherwise `"3"`. It never goes backwards: if a later season already has games, that season is current.
+
+When Season 4 starts, an admin adds `"recording_season": "4"` at the top level of `season_meta.json` (next to `"s1"`, not inside a season). Do this after the Season 3 final is over and before the first Season 4 game. Otherwise PactBot keeps adding games to `games_s3.json`. `games_s4.json` must exist, because the bot reads it before it writes. Earlier seasons numbered ids 1xx / 2xx / 3xx, so Season 4 ids should start at 401.
+
+**Hall of Fame floor.** The floor counts seasons that have started (seasons with games). It stays 21 while Season 4 is empty and becomes 31 with the first Season 4 game.
+
+**Season 5.** Add `'s5'` to `SeasonKey` and `SEASONS` in `web/src/types.ts`, add `s5` to the `SRC`/`OUT` maps in `compute2.py`, add `s5` to the list of seasons `scripts/stage-data.mjs` computes and map `data_s5.json` there, commit `games_s5.json` as `[]`, and add `data_s5.json` to `.gitignore`. `export_bot.py` picks up later seasons on its own.
+
 ## Deploy
 
 `.github/workflows/deploy.yml` runs on every push to `main`:
 
-1. Compute all three seasons.
+1. Compute all four seasons (s1 to s4).
 2. Extract template constants and write `league.json`.
 3. Build the React app.
 4. Publish `web/dist` plus `league.json` and `knowledge/league_notes.md`.

@@ -1,4 +1,5 @@
 import type { Game, SeasonData, SeasonKey, Standing } from '../types.ts';
+import { CURRENT } from '../types.ts';
 
 export const SERIES_WINS = 2;
 
@@ -221,7 +222,7 @@ export function seedingNow(data: SeasonData, season: SeasonKey, sorted?: Standin
   if (!st && data.seeds?.length) st = standingsOrder(data.standings, data.seeds);
   if (!st) {
     st = data.standings.slice();
-    if (season === 's3') {
+    if (season === CURRENT) {
       const pct = (s: Standing) => (s.gp ? s.w / s.gp : 0);
       st.sort((a, b) => pct(b) - pct(a) || b.w - a.w || b.pf - b.pa - (a.pf - a.pa));
     }

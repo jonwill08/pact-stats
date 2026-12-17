@@ -21,7 +21,7 @@ export interface Era {
 }
 
 export const ERAS: Era[] = [
-  { id: 'pact1', name: 'Pact 1', seasons: ['s1', 's2', 's3'], closed: false },
+  { id: 'pact1', name: 'Pact 1', seasons: ['s1', 's2', 's3', 's4'], closed: false },
 ];
 
 /**
