@@ -408,5 +408,35 @@
    "link": ""
   },
   "sources": []
+ },
+ "1583173152077250844": {
+  "kind": "moves",
+  "by": "cassiusclayed",
+  "args": {
+   "moves": [
+    {
+     "kind": "sign",
+     "team": "Team Tre",
+     "player": "Boeskii2x",
+     "note": "Posted Dec 17 as a 1+1 team option. He's new, so this has to be a reserve deal.",
+     "years": 1,
+     "option": "team",
+     "uncertain": "Boeskii2x isn't a gamertag I know"
+    }
+   ],
+   "warnings": [
+    [
+     "Boeskii2x looks new to the league (no box scores): new players signed right away must be on a reserve deal",
+     "Team Tre would have 7 players on the sheet, not counting the captain (max 6)"
+    ]
+   ],
+   "pid": "e15368a57ed242d5a2a3b9652cc01029",
+   "text": "cassiusclayed: new signings and <#1563212510402838750>",
+   "author": "cassiusclayed",
+   "when": "Dec 17 · 12:24 PM",
+   "header": "Transaction",
+   "link": ""
+  },
+  "sources": []
  }
 }
