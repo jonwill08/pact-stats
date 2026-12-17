@@ -55,6 +55,7 @@ export function useEraViews() {
       champs: [
         { season: 's1', players: consts.S1CHAMPS },
         { season: 's2', players: consts.S2CHAMPS },
+        { season: 's3', players: consts.S3CHAMPS },
       ],
       awards: [
         ...consts.AW.filter((a) => !a.team).map((a) => ({ season: 's1', name: a.name, players: a.players.map((p) => p[0]) })),
@@ -247,7 +248,7 @@ export function Legacy() {
       <h2 className="mb-2 mt-8 font-display text-2xl font-bold uppercase">How it scores</h2>
       <Card>
         <ul className="grid gap-2 text-sm">
-          <Score label="Championship" value={String(LEGACY_WEIGHTS.title)} note="Each player on the Season 1 or Season 2 championship roster." />
+          <Score label="Championship" value={String(LEGACY_WEIGHTS.title)} note="Each player on the Season 1, Season 2 or Season 3 championship roster." />
           <Score label="MVP" value={String(LEGACY_WEIGHTS.awards.mvp)} />
           <Score label="Finals MVP" value={String(LEGACY_WEIGHTS.awards.finalsMvp)} />
           <Score label="Defensive Player of the Year" value={String(LEGACY_WEIGHTS.awards.dpoy)} />

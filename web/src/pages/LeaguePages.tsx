@@ -90,6 +90,12 @@ export function Awards() {
               title="Season 3 awards"
               sub="Official results. Voted by a blind panel of five AI models (Claude, ChatGPT, DeepSeek, Grok and Gemini), one ballot each, from an anonymized regular-season stat sheet without matchup-based defensive stats. MVP points 10-7-5-3-1, other awards 5-3-1."
             />
+            {CHAMPION.s3 && (
+              <Card className="mb-3 border-gold">
+                <h2 className="font-display text-lg font-bold uppercase">Champions</h2>
+                <p className="mt-2 font-display text-3xl font-extrabold uppercase text-gold">{CHAMPION.s3}</p>
+              </Card>
+            )}
             <div className="grid gap-3 md:grid-cols-2">
               {official.map((a) => (
                 <Card key={a.name} className={a.name === 'MVP' ? 'border-gold' : ''}>

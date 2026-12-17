@@ -73,6 +73,7 @@ export async function loadLeague(): Promise<LeagueData> {
     TAGS: obj(raw.TAGS),
     S1CHAMPS: arr(raw.S1CHAMPS),
     S2CHAMPS: arr(raw.S2CHAMPS),
+    S3CHAMPS: arr(raw.S3CHAMPS),
     DRAFT: obj(raw.DRAFT),
     CAREER: obj(raw.CAREER),
   };

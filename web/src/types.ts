@@ -247,6 +247,7 @@ export interface Consts {
   TAGS: Record<string, string>;
   S1CHAMPS: string[];
   S2CHAMPS: string[];
+  S3CHAMPS: string[];
   DRAFT: Record<string, [number, string]>;
   CAREER: Record<string, [string, string, string][]>;
 }
