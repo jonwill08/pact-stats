@@ -84,5 +84,11 @@ out = dict(league='Pact Elite Basketball', current_season=CUR, game_minutes=20,
            hidden=HIDDEN, nicknames=C.get('NICK') or {}, seasons=S,
            contracts=EXTRA.get('CONTRACTS3', []), transactions=EXTRA.get('TX', []), contract_rules=EXTRA.get('CRULES', []),
            season2_reviews=EXTRA.get('RV', []), season3_previews=EXTRA.get('PV3', []), media_day=EXTRA.get('MD', []), career_events=EXTRA.get('CAREER', {}))
+# Offseason projection (expiring players, free agents, S4 carry-over). Extra key; existing keys unchanged.
+try:
+    import offseason
+    out['offseason'] = offseason.build()
+except Exception as e:  # never break the bot export over the projection
+    print('offseason projection skipped:', e)
 json.dump(out, open(sys.argv[1], 'w'))
 print('wrote', sys.argv[1], {k: len(v['players']) for k, v in S.items()})

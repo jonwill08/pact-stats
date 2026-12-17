@@ -145,6 +145,45 @@ When Season 4 starts, an admin adds `"recording_season": "4"` at the top level o
 
 **Season 5.** Add `'s5'` to `SeasonKey` and `SEASONS` in `web/src/types.ts`, add `s5` to the `SRC`/`OUT` maps in `compute2.py`, add `s5` to the list of seasons `scripts/stage-data.mjs` computes and map `data_s5.json` there, commit `games_s5.json` as `[]`, and add `data_s5.json` to `.gitignore`. `export_bot.py` picks up later seasons on its own.
 
+## Offseason projection (Season 3 → Season 4)
+
+`offseason.py` reads `league_moves.json` (contracts, captains, transactions) plus the Season 3 box
+scores and writes a **projection** of the offseason. It never edits `league_moves.json`.
+
+- `scripts/stage-data.mjs` runs it and writes `web/public/data/offseason.json`, which the
+  **League → Offseason** page (`#league-offseason`) shows.
+- `export_bot.py` adds the same result to `league.json` as a new top-level `offseason` key
+  (`teams`, `expiring`, `free_agents`, `free_agent_count`), so PactBot can answer who is a free agent.
+  No existing key changes. If the projection fails, the key is left out and the export still builds.
+
+What it works out, using the written contract rules:
+
+- **Expiring after S3**: active contract rows with 1 year left. Reserve deals are marked, since a
+  reserve goes to free agency and can't be re-signed. An open team or player option on a 1-year deal
+  is marked with who holds it.
+- **Carries into S4**: every other active row, with years left minus one. Rows with no years posted
+  (terms pending) carry as unknown, and that team's projected tokens are marked incomplete.
+- **Projected S4 tokens**: the sum of S4 years left for players carried over. Captains don't count,
+  and option years cost nothing.
+- **Free agents**: expiring players (projected), players released/cut/waived who haven't signed
+  anywhere since, and Season 3 box-score players on no contract sheet.
+
+Rows with no gamertag are matched to box-score players through `knowledge/aliases.json`, or through
+the sheet's own "probably"/"assuming" notes (Blazers → vNard0_, Double RR → Rayskii914). Those
+matches are marked unclear.
+
+`web/src/lib/offseason.ts` is a TypeScript port of the same rules, used only by the tests;
+`web/src/lib/offseason.test.ts` checks that the staged JSON matches it. `tests/test_offseason.py`
+tests the Python.
+
+**Doing the real rollover.** Nothing is decremented yet. When an admin says go, the rollover should be
+one reviewed commit (a script such as `python3 offseason.py --rollover`, or a PactBot admin action):
+copy `CONTRACTS3` to a new `CONTRACTS4` key in `league_moves.json` (a new key, so the format stays
+backward compatible), drop the finished year from each row, move expiring and reserve players to free
+agency, apply the re-signings, extensions and option decisions that were posted, and recompute tokens.
+The site and bot would then read `CONTRACTS4` once Season 4 starts. Keep `CONTRACTS3` as the Season 3
+record.
+
 ## Deploy
 
 `.github/workflows/deploy.yml` runs on every push to `main`:

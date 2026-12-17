@@ -1,0 +1,130 @@
+import copy, json, os, pathlib, sys, unittest
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+import offseason as O
+
+ROOT = os.path.join(os.path.dirname(__file__), '..')
+
+
+def team(name, rows, used=0, cap=12):
+    return {'team': name, 'used': used, 'cap': cap, 'note': '', 'rows': rows, 'fix': ''}
+
+
+def moves(teams, caps=None, tx=None):
+    return {'CONTRACTS3': teams, 'CAPT3': caps or {}, 'TX': tx or []}
+
+
+class Rules(unittest.TestCase):
+    def test_years_minus_one_and_expiring(self):
+        m = moves([team('Team A', [
+            ['x', 'three', '3 yrs', '3 yrs', 'ok', ''],
+            ['x', 'two', '2 yrs', '2 yrs', 'ok', ''],
+            ['x', 'one', '1 yr', '1 yr', 'ok', ''],
+        ])], {'Team A': 'capA'})
+        o = O.project(m)
+        t = o['teams'][0]
+        self.assertEqual([e['player'] for e in t['expiring']], ['one'])
+        carry = {c['player']: c['years_s4'] for c in t['carry']}
+        self.assertEqual(carry, {'capA': None, 'three': 2, 'two': 1})
+        self.assertEqual(t['projected_tokens'], 3)
+        self.assertTrue(t['tokens_complete'])
+        self.assertIn('one', [f['player'] for f in o['free_agents']])
+
+    def test_reserve_cannot_be_resigned(self):
+        m = moves([team('Team A', [['x', 'res', '1 yr · reserve', '1 yr', 'ok', '']])])
+        e = O.project(m)['teams'][0]['expiring'][0]
+        self.assertTrue(e['reserve'])
+        self.assertFalse(e['can_resign'])
+
+    def test_open_team_option_due_vs_later_player_option(self):
+        m = moves([team('Team A', [
+            ['x', 'to', '1 yr + team option', '1 yr', 'ok', ''],
+            ['x', 'po', '3 yrs · player option', '3 yrs', 'ok', ''],
+            ['x', 'used', '1 yr · team option exercised', '1 yr', 'ok', ''],
+        ])])
+        t = O.project(m)['teams'][0]
+        opts = {o['player']: o for o in t['options']}
+        self.assertEqual(set(opts), {'to', 'po'})
+        self.assertTrue(opts['to']['due_after_s3'])
+        self.assertFalse(opts['po']['due_after_s3'])
+        exp = {e['player']: e['option'] for e in t['expiring']}
+        self.assertEqual(exp, {'to': 'team', 'used': None})
+        carry = {c['player']: c for c in t['carry']}
+        self.assertEqual(carry['to']['years_s4'], 1)
+        self.assertNotIn('used', carry)
+        self.assertEqual(t['projected_tokens'], 2)
+
+    def test_departed_and_expired_rows_are_not_carried(self):
+        m = moves([team('Team A', [
+            ['Gone', 'traded', 'Traded', None, 'ok', ''],
+            ['Cut', 'cutguy', 'Cut Dec 14', None, 'ok', ''],
+            ['ph', 'expiredguy', '1 yr · reserve (expired)', None, 'ok', ''],
+        ])])
+        o = O.project(m)
+        self.assertEqual(o['teams'][0]['carry'], [])
+        fa = {f['player']: f for f in o['free_agents']}
+        self.assertIn('cutguy', fa)
+        self.assertNotIn('traded', fa)  # traded players went to another team
+
+    def test_released_then_signed_elsewhere_is_not_free(self):
+        m = moves([
+            team('Team A', [['Released', 'mover', 'Released', None, 'ok', '']]),
+            team('Team B', [['m', 'mover', '2 yrs', '2 yrs', 'ok', '']]),
+        ], tx=[{'d': 'Dec 1', 'team': 'Team A', 'type': 'Waived', 'who': ['mover']}])
+        self.assertNotIn('mover', [f['player'] for f in O.project(m)['free_agents']])
+
+    def test_same_player_two_names_deduped(self):
+        m = moves([team('Team V', [['Cut', 'X-iEatBots-X', 'Cut Dec 14', None, 'ok', '']])],
+                  tx=[{'d': 'Dec 14', 'team': 'Team V', 'type': 'Cut', 'who': ['Leek 2wavey']}])
+        fa = [f['player'] for f in O.project(m)['free_agents']]
+        self.assertEqual(fa, ['X-iEatBots-X'])
+
+    def test_box_score_player_on_no_roster(self):
+        m = moves([team('Team A', [['x', 'known', '2 yrs', '2 yrs', 'ok', '']])], {'Team A': 'capA'})
+        box = [('known', 'Team A'), ('capA', 'Team A'), ('ghost', 'Team A'), ('ghost', 'Team A')]
+        fa = {f['player']: f for f in O.project(m, box)['free_agents']}
+        self.assertEqual(set(fa), {'ghost'})
+        self.assertEqual(fa['ghost']['games'], 2)
+
+    def test_unknown_terms_flagged_incomplete(self):
+        m = moves([team('Team A', [['s', 'pending', 'terms pending', None, 'warn', '']])])
+        t = O.project(m)['teams'][0]
+        self.assertFalse(t['tokens_complete'])
+        self.assertEqual([p['player'] for p in t['pending_terms']], ['pending'])
+
+    def test_underscore_spelling_matches(self):
+        self.assertEqual(O.norm('Backdoor_K3'), O.norm('Backdoor__K3'))
+
+
+class RealData(unittest.TestCase):
+    def setUp(self):
+        os.chdir(ROOT)
+        self.o = O.build()
+
+    def test_every_team_present(self):
+        self.assertEqual(len(self.o['teams']), len(json.load(open('league_moves.json', encoding='utf-8'))['CONTRACTS3']))
+
+    def test_expiring_have_one_year_left(self):
+        for t in self.o['teams']:
+            for e in t['expiring']:
+                self.assertEqual(O.years_of(e['years_left']), 1, e)
+
+    def test_carry_is_years_minus_one(self):
+        for t in self.o['teams']:
+            for c in t['carry']:
+                y = O.years_of(c['years_left'])
+                if c['deal'] != 'Captain' and y and y > 1:
+                    self.assertEqual(c['years_s4'], y - 1, c)
+
+    def test_free_agents_unique(self):
+        names = [O.norm(f['player']) for f in self.o['free_agents']]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertEqual(self.o['free_agent_count'], len(names))
+
+    def test_does_not_modify_moves_file(self):
+        before = pathlib.Path('league_moves.json').read_bytes()
+        O.build()
+        self.assertEqual(before, pathlib.Path('league_moves.json').read_bytes())
+
+
+if __name__ == '__main__':
+    unittest.main()
