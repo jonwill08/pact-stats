@@ -60,6 +60,7 @@ const NAV: { id: string; label: string; pages: { id: string; label: string }[] }
       { id: 'league-rosters', label: 'Rosters' },
       { id: 'league-contracts', label: 'Contracts' },
       { id: 'league-moves', label: 'Transactions' },
+      { id: 'league-offseason', label: 'Offseason' },
     ],
   },
 ];
@@ -88,7 +89,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const data = seasons[season];
   const view = route.kind === 'view' ? route.view : route.kind === 'player' ? 'players-stats' : route.kind === 'team' ? 'teams-stats' : 'games-scores';
   const tab = NAV.find((n) => n.pages.some((p) => p.id === view)) ?? NAV[0];
-  const sub = tab.pages.filter((p) => season !== 's1' || (p.id !== 'league-contracts' && p.id !== 'league-moves'));
+  const sub = tab.pages.filter((p) => season !== 's1' || (p.id !== 'league-contracts' && p.id !== 'league-moves' && p.id !== 'league-offseason'));
   const games = data.games.slice(-12).reverse();
 
   const [q, setQ] = useState('');
@@ -240,7 +241,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <nav className="h-scroll" aria-label="Sections">
           <div className="mx-auto flex w-max min-w-full max-w-site gap-1 px-3">
           {NAV.map((n) => {
-            const first = n.pages.find((p) => season !== 's1' || (p.id !== 'league-contracts' && p.id !== 'league-moves')) ?? n.pages[0];
+            const first = n.pages.find((p) => season !== 's1' || (p.id !== 'league-contracts' && p.id !== 'league-moves' && p.id !== 'league-offseason')) ?? n.pages[0];
             const on = n.id === tab.id;
             return (
               <a key={n.id} href={viewHash(season, first.id)} aria-current={on ? 'page' : undefined} className={cx('hit shrink-0 border-b-2 px-3 py-2 text-sm font-semibold', on ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg')}>
