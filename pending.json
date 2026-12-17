@@ -379,5 +379,34 @@
    "link": ""
   },
   "sources": []
+ },
+ "1583173138823389227": {
+  "kind": "moves",
+  "by": "cassiusclayed",
+  "args": {
+   "moves": [
+    {
+     "kind": "sign",
+     "team": "Team EJ",
+     "player": "StayPaidTwan",
+     "note": "Posted Dec 17. FA pickup after Vee let him walk.",
+     "years": 2
+    }
+   ],
+   "warnings": [
+    [
+     "StayPaidTwan is still under contract with Team Vee on the site",
+     "Team EJ would be at 15 tokens (years left on the sheet), over its cap of 13",
+     "Team EJ would have 7 players on the sheet, not counting the captain (max 6)"
+    ]
+   ],
+   "pid": "5dd3733fd95e434a9617a689bf012d00",
+   "text": "cassiusclayed: new signings and <#1563212510402838750>",
+   "author": "cassiusclayed",
+   "when": "Dec 17 · 12:24 PM",
+   "header": "Transaction",
+   "link": ""
+  },
+  "sources": []
  }
 }
