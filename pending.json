@@ -351,5 +351,33 @@
    "link": ""
   },
   "sources": []
+ },
+ "1583173126848647331": {
+  "kind": "moves",
+  "by": "cassiusclayed",
+  "args": {
+   "moves": [
+    {
+     "kind": "sign",
+     "team": "Team Tone",
+     "player": "Backdoor__K3",
+     "note": "Posted Dec 17 as Backdoor_K3. Tone already used their one re-sign on ImBugzBunnyy.",
+     "years": 2
+    }
+   ],
+   "warnings": [
+    [
+     "Possible duplicate: Backdoor__K3 is already on Team Tone's sheet",
+     "Team Tone would be at 15 tokens (years left on the sheet), over its cap of 13"
+    ]
+   ],
+   "pid": "4c4f2ee17e7c41c3bf6b5fabdd6aced6",
+   "text": "cassiusclayed: new signings and <#1563212510402838750>",
+   "author": "cassiusclayed",
+   "when": "Dec 17 · 12:24 PM",
+   "header": "Transaction",
+   "link": ""
+  },
+  "sources": []
  }
 }
