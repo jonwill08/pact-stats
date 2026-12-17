@@ -39,7 +39,7 @@ function TeamCard({ t, rolled }: { t: OffTeam; rolled: boolean }) {
         </ul>
       ) : <p className="text-sm text-muted">Nobody.</p>}
       {t.expiring.some((e) => e.can_resign) && (
-        <p className="mt-1 text-xs text-muted">Can re-sign 1 of: {t.resign_candidates.join(', ')}. Can also extend 1 player who isn't expiring. Both happen before S4 free agency.</p>
+        <p className="mt-1 text-xs text-muted">Can re-sign any of: {t.resign_candidates.join(', ')} (no limit on offseason re-signs). Can also extend 1 player who isn't expiring. Both happen before S4 free agency.{t.offseason_resigns?.length ? ` Offseason re-signs so far: ${t.offseason_resigns.join(', ')}.` : ''}</p>
       )}
 
       {t.options.length > 0 && (
@@ -91,7 +91,7 @@ function TeamCard({ t, rolled }: { t: OffTeam; rolled: boolean }) {
 const GROUPS: { key: FreeAgent['status']; title: string; sub: string }[] = [
   { key: 'available', title: 'Available now', sub: 'Released or cut and not signed since.' },
   { key: 'unclear', title: 'Unclear', sub: 'Played in Season 3 but on no contract sheet (admins haven\'t said whether they are free agents), or probably already on a sheet under a display name with no gamertag.' },
-  { key: 'projected', title: 'Projected after Season 3', sub: 'Under contract now; the deal ends when Season 3 comes off. Each team can re-sign one of its own expiring, non-reserve players first.' },
+  { key: 'projected', title: 'Projected after Season 3', sub: 'Under contract now; the deal ends when Season 3 comes off. Each team can re-sign any of its own expiring, non-reserve players first.' },
 ];
 
 export function Offseason() {
@@ -106,7 +106,7 @@ export function Offseason() {
         kicker="League · Season 3 → Season 4"
         title="Offseason"
         sub={data.rolled_over
-          ? 'The Season 4 rollover is applied: one year off every contract, except playoff re-signs and extensions, which are fresh. The Season 3 book stays as the Season 3 record. Players at 0 yrs are expiring and can be re-signed (1 per team) before S4 free agency.'
+          ? 'The Season 4 rollover is applied: one year off every contract, except playoff re-signs and extensions, which are fresh. The Season 3 book stays as the Season 3 record. Players at 0 yrs are expiring and can be re-signed before S4 free agency, with no limit on offseason re-signs.'
           : 'A projection computed from the Season 3 contracts and transactions. Nothing here has been applied: the Season 3 book stays as posted until an admin approves the rollover.'}
       />
       <div className="mb-3 grid gap-3 sm:grid-cols-3">

@@ -193,3 +193,18 @@ class JonRules(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class OffseasonResigns(unittest.TestCase):
+    def test_offseason_resigns_counted_from_dec_17_and_unlimited(self):
+        tx = [
+            {'d': 'Nov 7', 'team': 'Team A', 'type': 'Re-signed', 'who': ['early']},
+            {'d': 'Dec 17', 'team': 'Team A', 'type': 'Re-signed', 'who': ['one']},
+            {'d': 'Dec 18 · 3:00 PM', 'team': 'Team A', 'type': 'Re-signed', 'who': ['two']},
+            {'d': 'Dec 17', 'team': 'Team B', 'type': 'Re-signed', 'who': ['other']},
+        ]
+        self.assertEqual(O.offseason_resigns(tx, 'Team A'), ['one', 'two'])
+        m = moves([team('Team A', [['x', 'p', '1 yr', '1 yr', 'ok', '']])], tx=tx)
+        t = O.project(m)['teams'][0]
+        self.assertIsNone(t['resign_slots'])
+        self.assertEqual(t['offseason_resigns'], ['one', 'two'])

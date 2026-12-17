@@ -171,6 +171,10 @@ What it works out, using the written contract rules:
 - **Expiring after S3**: active contract rows with 1 year left. Reserve deals are marked, since a
   reserve goes to free agency and can't be re-signed. An open team or player option on a 1-year deal
   is marked with who holds it. A player with an open team option can also be re-signed.
+- **Re-sign limit (Jon, Dec 17)**: in the offseason a team can re-sign any number of its expiring
+  players. The one re-sign limit applies only during the regular season and the playoffs. The
+  extension limit is unchanged at 1. `resign_slots` is `null` (no limit), and `offseason_resigns`
+  lists the team's re-signs dated Dec 17 (end of the S3 Finals) or later.
   A 1-year deal whose option is marked exercised or opted in (M50, Mr_Henry504, EmanDaGawd2140)
   is treated as expiring but marked "needs admin confirmation".
 - **Carries into S4**: every other active row, with years left minus one. Rows with no years posted

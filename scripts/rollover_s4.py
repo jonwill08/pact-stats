@@ -103,7 +103,7 @@ def rollover(moves):
                 note = 'S4: 0 yrs left, expiring. The %s option is marked exercised/opted in; needs admin confirmation.' % kind
                 r[4] = 'warn'
             else:
-                note = 'S4: 0 yrs left, expiring. The team can re-sign him (1 re-sign per team) before S4 free agency; otherwise he becomes a free agent.'
+                note = 'S4: 0 yrs left, expiring. The team can re-sign him before S4 free agency (no limit on offseason re-signs); otherwise he becomes a free agent.'
             r[5] = (note + (' ' + r[5] if r[5] else '')).strip()
             rows.append(r)
         c['rows'] = rows

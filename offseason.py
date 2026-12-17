@@ -7,8 +7,10 @@ for the site's Offseason page. web/src/lib/offseason.test.ts checks the same rul
 
 Written contract rules used (tpl.html "Contract rules"):
 - Offseason: the season that just ended comes off every contract, and those tokens come back.
-- Each team can re-sign 1 expiring player and extend 1 other player. Everyone else with an
-  expiring deal becomes a free agent.
+- In the offseason a team can re-sign any number of its expiring players (Jon, Dec 17: the one
+  re-sign limit is only for the regular season and playoffs) and extend 1 other player. An
+  expiring player who isn't re-signed becomes a free agent.
+- Re-signs dated from the end of the S3 Finals (Dec 17) on are offseason re-signs and aren't limited.
 - A reserve contract sends that player to free agency when it ends; reserves can't be re-signed.
 - 1 token = 1 year on one player's contract. Option years and no-trade clauses cost nothing.
   Captains don't count.
@@ -196,7 +198,8 @@ def project(moves, box_players=(), aliases=None, s3_champions=None):
         t['tokens_complete'] = unknown_carry == 0
         t['unknown_carry'] = unknown_carry
         open_exp = [e for e in t['expiring'] if e['can_resign']]
-        t['resign_slots'] = 1
+        t['resign_slots'] = None  # offseason: no limit on re-signs (None = unlimited)
+        t['offseason_resigns'] = offseason_resigns(tx, team)
         t['extend_slots'] = 1
         t['resign_candidates'] = [e['player'] for e in open_exp]
         if t['reserve_count'] > 2:
@@ -294,12 +297,37 @@ def project(moves, box_players=(), aliases=None, s3_champions=None):
         from_season='3', to_season='4',
         rolled_over=rolled,
         note=(ROLLED_NOTE if rolled else 'Projection only, computed from league_moves.json. The Season 3 contract book is not changed. ')
-             + 'Each team can re-sign 1 expiring (non-reserve) player and extend 1 other player before free agency.',
+             + 'In the offseason a team can re-sign any number of its expiring (non-reserve) players and extend 1 other player, before free agency. '
+             'The one re-sign limit applies only during the regular season and the playoffs.',
         teams=teams,
         expiring=[dict(player=e['player'], team=e['team'], reserve=e['reserve'], option=e['option']) for e in expiring_all],
         free_agents=fa,
         free_agent_count=len(fa),
     )
+
+
+OFFSEASON_START = (12, 17)  # S3 Finals ended Dec 17, 2026; re-signs from then on are offseason re-signs.
+
+
+def tx_month_day(d):
+    m = re.match(r'\s*([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2})', str(d or ''))
+    if not m:
+        return None
+    months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+    k = m.group(1).lower()
+    return (months.index(k) + 1, int(m.group(2))) if k in months else None
+
+
+def offseason_resigns(tx, team):
+    """Re-signs by this team dated Dec 17 or later (after the S3 Finals). These are offseason re-signs, unlimited."""
+    out = []
+    for x in tx or []:
+        if x.get('type') != 'Re-signed' or x.get('team') != team:
+            continue
+        md = tx_month_day(x.get('d'))
+        if md and md >= OFFSEASON_START:
+            out += list(x.get('who') or [])
+    return out
 
 
 def champions_from(meta_path='season_meta.json', games_path='games_s3.json'):

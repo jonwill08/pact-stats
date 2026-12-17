@@ -5,7 +5,7 @@
  *  (offseason.test.ts checks the staged file against them). Keep the two in step.
  *
  *  Rules used (tpl.html "Contract rules"): the season that just ended comes off every contract; each team can
- *  re-sign 1 expiring player and extend 1 other; reserves go to free agency when they end and can't be
+ *  in the offseason re-sign any number of expiring players and extend 1 other; reserves go to free agency when they end and can't be
  *  re-signed; 1 token = 1 year; option years cost nothing; captains don't count.
  */
 
@@ -42,7 +42,8 @@ export interface OffTeam {
   projected_tokens: number;
   tokens_complete: boolean;
   unknown_carry: number;
-  resign_slots: number;
+  resign_slots: number | null;  // null = unlimited (offseason)
+  offseason_resigns?: string[];
   extend_slots: number;
   resign_candidates: string[];
 }
@@ -90,6 +91,27 @@ export function optionOf(deal: string | null | undefined): ['player' | 'team' | 
 const isLeft = (r: ContractRow) => LEFT.some((x) => String(r[0]).startsWith(x));
 const isExpired = (r: ContractRow) => String(r[2] ?? '').toLowerCase().includes('expired');
 const label = (r: ContractRow) => r[1] || r[0];
+
+const OFFSEASON_START: [number, number] = [12, 17]; // S3 Finals ended Dec 17, 2026.
+
+function txMonthDay(d: string | undefined): [number, number] | null {
+  const m = /^\s*([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2})/.exec(String(d ?? ''));
+  if (!m) return null;
+  const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  const i = months.indexOf(m[1].toLowerCase());
+  return i < 0 ? null : [i + 1, Number(m[2])];
+}
+
+/** Re-signs by this team dated Dec 17 or later (after the S3 Finals): offseason re-signs, unlimited. */
+export function offseasonResigns(tx: MovesTx[], team: string): string[] {
+  const out: string[] = [];
+  for (const x of tx ?? []) {
+    if (x.type !== 'Re-signed' || x.team !== team) continue;
+    const md = txMonthDay(x.d);
+    if (md && (md[0] > OFFSEASON_START[0] || (md[0] === OFFSEASON_START[0] && md[1] >= OFFSEASON_START[1]))) out.push(...(x.who ?? []));
+  }
+  return out;
+}
 
 export function project(moves: Moves, boxPlayers: [string, string][] = [], aliases: Record<string, string> = {}, s3Champions: string[] = []): Offseason {
   const contracts = moves.CONTRACTS3 ?? [];
@@ -141,7 +163,7 @@ export function project(moves: Moves, boxPlayers: [string, string][] = [], alias
       roster_now: 0, roster_now_with_captain: 0,
       posted_used: c.used ?? null,
       expiring: [], options: [], pending_terms: [], carry: [], departed: [], reserve_count: 0, flags: [],
-      projected_tokens: 0, tokens_complete: true, unknown_carry: 0, resign_slots: 1, extend_slots: 1, resign_candidates: [],
+      projected_tokens: 0, tokens_complete: true, unknown_carry: 0, resign_slots: null, offseason_resigns: offseasonResigns(tx, team), extend_slots: 1, resign_candidates: [],
     };
     let knownCarry = 0;
     let unknownCarry = 0;
@@ -281,7 +303,8 @@ export function project(moves: Moves, boxPlayers: [string, string][] = [], alias
     rolled_over: rolled,
     note: (rolled
       ? 'The Season 4 rollover is applied in league_moves.json CONTRACTS4: one year off every contract, except playoff re-signs and extensions, which are fresh and keep their full length. CONTRACTS3 stays the Season 3 record. Players at 0 yrs are expiring. '
-      : 'Projection only, computed from league_moves.json. The Season 3 contract book is not changed. ') + 'Each team can re-sign 1 expiring (non-reserve) player and extend 1 other player before free agency.',
+      : 'Projection only, computed from league_moves.json. The Season 3 contract book is not changed. ') + 'In the offseason a team can re-sign any number of its expiring (non-reserve) players and extend 1 other player, before free agency. '
+      + 'The one re-sign limit applies only during the regular season and the playoffs.',
     teams,
     expiring: expiringAll.map((e) => ({ player: e.player, team: e.team, reserve: e.reserve, option: e.option })),
     free_agents: fa,
