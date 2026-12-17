@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { project, yearsOf, optionOf, norm, type Moves } from './offseason.ts';
+import { s3Champions, project, yearsOf, optionOf, norm, type Moves } from './offseason.ts';
 
 const root = new URL('../../../', import.meta.url);
 const moves = JSON.parse(readFileSync(new URL('league_moves.json', root), 'utf8')) as Moves;
@@ -58,7 +58,10 @@ test('helpers', () => {
 
 test('staged offseason.json matches the TypeScript port of the rules', { skip: !existsSync(new URL('web/public/data/offseason.json', root)) }, () => {
   const staged = JSON.parse(readFileSync(new URL('web/public/data/offseason.json', root), 'utf8'));
-  assert.deepEqual(staged, JSON.parse(JSON.stringify(project(moves, box, aliases))));
+  const meta = JSON.parse(readFileSync(new URL('season_meta.json', root), 'utf8'));
+  const champs = s3Champions(meta, games as never);
+  assert.deepEqual(champs, ['Team Algorithm']);
+  assert.deepEqual(staged, JSON.parse(JSON.stringify(project(moves, box, aliases, champs))));
 });
 
 test('real data: expiring players all have 1 year left and free agents are unique', () => {
@@ -66,4 +69,22 @@ test('real data: expiring players all have 1 year left and free agents are uniqu
   for (const t of o.teams) for (const e of t.expiring) assert.equal(yearsOf(e.years_left), 1);
   const names = o.free_agents.map((f) => norm(f.player));
   assert.equal(new Set(names).size, names.length);
+});
+
+test('Jon rules: Algorithm S4 cap 13, exercised 1-yr options need confirmation, roster max 8 without captain', () => {
+  const meta = JSON.parse(readFileSync(new URL('season_meta.json', root), 'utf8'));
+  const o = project(moves, box, aliases, s3Champions(meta, games as never));
+  const by = Object.fromEntries(o.teams.map((t) => [t.team, t]));
+  assert.equal(by['Team Algorithm'].s4_cap, 13);
+  assert.equal(by['Team EJ'].s4_cap, 13);
+  assert.equal(by['Team Tone'].s4_cap, 13);
+  assert.equal(by['Team Tone'].roster_now, 8);
+  assert.equal(by['Team Tone'].roster_now_with_captain, 9);
+  const flagged = o.teams.flatMap((t) => t.expiring).filter((e) => e.needs_confirmation).map((e) => e.player).sort();
+  assert.deepEqual(flagged, ['EmanDaGawd2140', 'M50', 'Mr_Henry504']);
+  const rayskii = by['Team Tone'].expiring.find((e) => e.player === 'Rayskii914')!;
+  assert.equal(rayskii.option, 'team');
+  assert.equal(rayskii.can_resign, true);
+  assert.ok(!o.teams.some((t) => t.flags.some((f) => /max(imum roster)? (is )?6|at least 1/.test(f))));
+  for (const f of o.free_agents) if (/played in S3 but on no contract sheet/.test(f.reason)) assert.equal(f.status, 'unclear');
 });

@@ -126,5 +126,47 @@ class RealData(unittest.TestCase):
         self.assertEqual(before, pathlib.Path('league_moves.json').read_bytes())
 
 
+class JonRules(unittest.TestCase):
+    def setUp(self):
+        os.chdir(ROOT)
+        self.o = O.build()
+        self.by = {t['team']: t for t in self.o['teams']}
+
+    def test_algorithm_gets_13th_token(self):
+        self.assertEqual(O.champions_from(), ['Team Algorithm'])
+        self.assertEqual(self.by['Team Algorithm']['s4_cap'], 13)
+        self.assertEqual(self.by['Team EJ']['s4_cap'], 13)
+        self.assertEqual(self.by['Team Tone']['s4_cap'], 13)
+
+    def test_exercised_options_need_confirmation(self):
+        flagged = sorted(e['player'] for t in self.o['teams'] for e in t['expiring'] if e['needs_confirmation'])
+        self.assertEqual(flagged, ['EmanDaGawd2140', 'M50', 'Mr_Henry504'])
+
+    def test_open_team_option_can_be_resigned(self):
+        r = next(e for e in self.by['Team Tone']['expiring'] if e['player'] == 'Rayskii914')
+        self.assertEqual(r['option'], 'team')
+        self.assertTrue(r['can_resign'])
+        self.assertIn('Rayskii914', self.by['Team Tone']['resign_candidates'])
+
+    def test_roster_max_8_without_captain(self):
+        tone = self.by['Team Tone']
+        self.assertEqual(tone['roster_now'], 8)
+        self.assertEqual(tone['roster_now_with_captain'], 9)
+        for t in self.o['teams']:
+            for f in t['flags']:
+                self.assertNotIn('maximum roster is 6', f)
+
+    def test_released_tokens_not_counted(self):
+        # Projected tokens are only the carried years; departed rows never add.
+        for t in self.o['teams']:
+            carried = sum(c['years_s4'] or 0 for c in t['carry'] if c['deal'] != 'Captain' and not str(c['note']).startswith(('player option', 'team option')))
+            self.assertEqual(t['projected_tokens'], carried)
+
+    def test_unrostered_box_players_are_unclear(self):
+        for f in self.o['free_agents']:
+            if f['reason'].startswith('played in S3 but on no contract sheet'):
+                self.assertEqual(f['status'], 'unclear')
+
+
 if __name__ == '__main__':
     unittest.main()

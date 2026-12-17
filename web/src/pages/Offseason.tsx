@@ -18,10 +18,11 @@ function TeamCard({ t }: { t: OffTeam }) {
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-display text-xl font-bold uppercase"><TeamLink team={t.team} season="s3" /></h2>
         <span className="nums text-sm font-semibold">
-          S4 tokens: {t.projected_tokens}{t.tokens_complete ? '' : ' + ?'} of {t.cap ?? '?'}
+          S4 tokens: {t.projected_tokens}{t.tokens_complete ? '' : ' + ?'} of {t.s4_cap ?? t.cap ?? '?'}
         </span>
       </div>
-      <p className="text-xs text-muted">S3 sheet: {t.posted_used ?? 'not posted'} of {t.cap ?? '?'} tokens used.</p>
+      <p className="text-xs text-muted">S3 sheet: {t.posted_used ?? 'not posted'} of {t.cap ?? '?'} tokens used.{t.s4_cap !== t.cap ? ` S3 champion, so the S4 cap is ${t.s4_cap}.` : ''} Tokens on released or waived players come back for S4 and aren't counted here.</p>
+      <p className="text-xs text-muted">S3 roster: {t.roster_now} players + captain = {t.roster_now_with_captain} (max 8, not counting the captain).</p>
 
       <h3 className="mt-3 text-[11px] font-semibold uppercase tracking-wider text-muted">Expiring after Season 3</h3>
       {t.expiring.length ? (
@@ -31,13 +32,14 @@ function TeamCard({ t }: { t: OffTeam }) {
               <Name p={e.player} known={e.gamertag_known} />
               <span className="ml-2 text-xs text-muted">{e.deal}</span>
               {e.reserve && <span className="ml-2 rounded bg-panel px-1.5 py-0.5 text-[10px] font-bold uppercase text-muted">reserve · can't be re-signed</span>}
-              {e.option && <span className="ml-2 rounded border border-accent px-1.5 py-0.5 text-[10px] font-bold uppercase text-accent">{e.option} option · {e.option} decides</span>}
+              {e.option && <span className="ml-2 rounded border border-accent px-1.5 py-0.5 text-[10px] font-bold uppercase text-accent">{e.option} option · {e.option} decides{e.option === 'team' ? ' · can also be re-signed' : ''}</span>}
+              {e.needs_confirmation && <span className="ml-2 rounded border border-accent px-1.5 py-0.5 text-[10px] font-bold uppercase text-accent">{e.option_used} option marked exercised · needs admin confirmation</span>}
             </li>
           ))}
         </ul>
       ) : <p className="text-sm text-muted">Nobody.</p>}
       {t.expiring.some((e) => e.can_resign) && (
-        <p className="mt-1 text-xs text-muted">Can re-sign 1 of: {t.resign_candidates.join(', ')}. Can also extend 1 player who isn't expiring.</p>
+        <p className="mt-1 text-xs text-muted">Can re-sign 1 of: {t.resign_candidates.join(', ')}. Can also extend 1 player who isn't expiring. Both happen before S4 free agency.</p>
       )}
 
       {t.options.length > 0 && (
@@ -87,8 +89,8 @@ function TeamCard({ t }: { t: OffTeam }) {
 }
 
 const GROUPS: { key: FreeAgent['status']; title: string; sub: string }[] = [
-  { key: 'available', title: 'Available now', sub: 'Released or cut and not signed since, or played in Season 3 with no contract on any sheet.' },
-  { key: 'unclear', title: 'Unclear', sub: 'Probably already on a sheet under a display name with no gamertag.' },
+  { key: 'available', title: 'Available now', sub: 'Released or cut and not signed since.' },
+  { key: 'unclear', title: 'Unclear', sub: 'Played in Season 3 but on no contract sheet (admins haven\'t said whether they are free agents), or probably already on a sheet under a display name with no gamertag.' },
   { key: 'projected', title: 'Projected after Season 3', sub: 'Under contract now; the deal ends when Season 3 comes off. Each team can re-sign one of its own expiring, non-reserve players first.' },
 ];
 

@@ -30,10 +30,17 @@ while str(_n) not in S and os.path.exists('games_s%d.json' % _n):
     if os.path.exists('data_s%d.json' % _n):
         S[str(_n)] = season('data_s%d.json' % _n)
     _n += 1
-CUR = str(META.get('recording_season') or '3')
+REC = str(META.get('recording_season') or '3')
 for k in S:
-    if int(k) > int(CUR) and S[k]['games']:
-        CUR = k
+    if int(k) > int(REC) and S[k]['games']:
+        REC = k
+# The season being played/shown: the newest season with at least one game (the site's default view).
+# Qualification and season labels follow this, not recording_season, so the offseason before a new
+# season's first game still reads as the season that just ended.
+SHOWN = max([k for k in S if S[k]['games']] or ['1'], key=int)
+# current_season is also where PactBot writes new games (games_s<current_season>.json), so it stays on
+# the recording season. Once the recording season has games the two are the same.
+CUR = REC
 if CUR not in S:
     raise SystemExit('recording_season %s has no data_s%s.json; run python3 compute2.py s%s' % (CUR, CUR, CUR))
 S['1'].update(status='final', champion='Team Tone',
@@ -55,14 +62,14 @@ def _final_winner(season):
                 return x.get('b')
     return None
 S3_CHAMP = _final_winner(S['3'])
-S['3'].update(status='final' if S3_CHAMP or int(CUR) > 3 else 'in progress', captains=C['CAPT3'], rosters=rost,
+S['3'].update(status='final' if S3_CHAMP or int(SHOWN) > 3 else 'in progress', captains=C['CAPT3'], rosters=rost,
               awards=[{'award': a['name'], 'players': a['w'], 'note': a.get('note', '')} for a in (C['AW3O'] if isinstance(C.get('AW3O'), list) else [])])
 if S3_CHAMP:
     S['3']['champion'] = S3_CHAMP
 for k in S:
     if int(k) > 3:
         champ = _final_winner(S[k])
-        S[k].update(status='not started' if not S[k]['games'] else ('final' if champ or k != CUR else 'in progress'), awards=[])
+        S[k].update(status='not started' if not S[k]['games'] else ('final' if champ or k != SHOWN else 'in progress'), awards=[])
         if champ:
             S[k]['champion'] = champ
 import math
@@ -80,7 +87,7 @@ def strip(x):
 EXTRA = {k: strip(C.get(k)) for k in ['CONTRACTS3', 'TX', 'CRULES', 'RV', 'PV3', 'MD', 'CAREER'] if isinstance(C.get(k), (list, dict))}
 old = json.load(open('knowledge/aliases.json'))
 out = dict(league='Pact Elite Basketball', current_season=CUR, game_minutes=20,
-           qualify_games={'regular': QM[CUR], 'playoffs': 2, 'by_season': QM}, aliases=old.get('aliases', {}), draft=old.get('draft', {}),
+           qualify_games={'regular': QM[SHOWN], 'playoffs': 2, 'by_season': QM}, recording_season=REC, aliases=old.get('aliases', {}), draft=old.get('draft', {}),
            hidden=HIDDEN, nicknames=C.get('NICK') or {}, seasons=S,
            contracts=EXTRA.get('CONTRACTS3', []), transactions=EXTRA.get('TX', []), contract_rules=EXTRA.get('CRULES', []),
            season2_reviews=EXTRA.get('RV', []), season3_previews=EXTRA.get('PV3', []), media_day=EXTRA.get('MD', []), career_events=EXTRA.get('CAREER', {}))

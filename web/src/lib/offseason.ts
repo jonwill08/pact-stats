@@ -21,13 +21,16 @@ export interface OffPlayer {
   deal: string;
   years_left: string | null;
 }
-export interface Expiring extends OffPlayer { team: string; reserve: boolean; option: 'player' | 'team' | null; can_resign: boolean }
+export interface Expiring extends OffPlayer { team: string; reserve: boolean; option: 'player' | 'team' | null; can_resign: boolean; option_used: 'player' | 'team' | null; needs_confirmation: boolean }
 export interface Carry extends OffPlayer { years_s4: number | null; note: string }
 export interface OptionRow extends OffPlayer { option: 'player' | 'team'; holder: 'player' | 'team'; due_after_s3: boolean; years: number | null }
 export interface OffTeam {
   team: string;
   captain: string | null;
   cap: number | null;
+  s4_cap: number | null;
+  roster_now: number;
+  roster_now_with_captain: number;
   posted_used: number | null;
   expiring: Expiring[];
   options: OptionRow[];
@@ -87,7 +90,7 @@ const isLeft = (r: ContractRow) => LEFT.some((x) => String(r[0]).startsWith(x));
 const isExpired = (r: ContractRow) => String(r[2] ?? '').toLowerCase().includes('expired');
 const label = (r: ContractRow) => r[1] || r[0];
 
-export function project(moves: Moves, boxPlayers: [string, string][] = [], aliases: Record<string, string> = {}): Offseason {
+export function project(moves: Moves, boxPlayers: [string, string][] = [], aliases: Record<string, string> = {}, s3Champions: string[] = []): Offseason {
   const contracts = moves.CONTRACTS3 ?? [];
   const captains = moves.CAPT3 ?? {};
   const tx = moves.TX ?? [];
@@ -128,12 +131,19 @@ export function project(moves: Moves, boxPlayers: [string, string][] = [], alias
     const team = c.team;
     const cap = captains[team] ?? null;
     const t: OffTeam = {
-      team, captain: cap, cap: c.cap ?? null, posted_used: c.used ?? null,
+      team, captain: cap, cap: c.cap ?? null,
+      s4_cap: s3Champions.includes(team) && (c.cap == null || c.cap < 13) ? 13 : (c.cap ?? null),
+      roster_now: 0, roster_now_with_captain: 0,
+      posted_used: c.used ?? null,
       expiring: [], options: [], pending_terms: [], carry: [], departed: [], reserve_count: 0, flags: [],
       projected_tokens: 0, tokens_complete: true, unknown_carry: 0, resign_slots: 1, extend_slots: 1, resign_candidates: [],
     };
     let knownCarry = 0;
     let unknownCarry = 0;
+    const activeNow = (c.rows ?? []).filter((r) => !isLeft(r) && !isExpired(r));
+    t.roster_now = activeNow.filter((r) => norm(r[1] || r[0]) !== norm(cap)).length;
+    t.roster_now_with_captain = t.roster_now + (cap ? 1 : 0);
+    if (t.roster_now > 8) t.flags.push(`${t.roster_now} players on the S3 sheet, not counting the captain; the maximum roster is 8, not counting the captain.`);
     for (const r of c.rows ?? []) {
       const [name, known] = resolve(team, r);
       const pk = String(r[0] ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -160,7 +170,7 @@ export function project(moves: Moves, boxPlayers: [string, string][] = [], alias
       }
       if (yrs <= 1) {
         const opt = kind && ostate === 'open' && yrs === 1 ? kind : null;
-        const e: Expiring = { ...base, team, reserve, option: opt, can_resign: !reserve };
+        const e: Expiring = { ...base, team, reserve, option: opt, can_resign: !reserve, option_used: kind && ostate === 'used' ? kind : null, needs_confirmation: !!(kind && ostate === 'used') };
         t.expiring.push(e);
         expiringAll.push(e);
         if (opt) t.carry.push({ ...base, years_s4: 1, note: `${opt} option, if exercised (option year, 0 tokens)` });
@@ -179,7 +189,7 @@ export function project(moves: Moves, boxPlayers: [string, string][] = [], alias
     if (po > 2) t.flags.push(`${po} player options listed; the max is 2.`);
     const playersLeft = t.carry.filter((x) => x.deal !== 'Captain' && !/^(player|team) option/.test(x.note || '')).length;
     if (playersLeft < 4) t.flags.push(`${playersLeft} players under contract for S4 before the captain, re-signings and free agency; the minimum roster is 4.`);
-    if (playersLeft > 6) t.flags.push(`${playersLeft} players under contract for S4 before the captain; the maximum roster is 6.`);
+    if (playersLeft > 8) t.flags.push(`${playersLeft} players under contract for S4 before the captain; the maximum roster is 8, not counting the captain.`);
     teams.push(t);
   }
 
@@ -234,7 +244,7 @@ export function project(moves: Moves, boxPlayers: [string, string][] = [], alias
       fa.push({ player: p, reason: `played in S3; probably "${pr[1]}" on the ${pr[0]} sheet, which has no gamertag`, last_team: last, status: 'unclear', games });
       continue;
     }
-    fa.push({ player: p, reason: 'played in S3 but on no contract sheet', last_team: last, status: 'available', games });
+    fa.push({ player: p, reason: 'played in S3 but on no contract sheet (admins have not said whether he is a free agent)', last_team: last, status: 'unclear', games });
   }
 
   return {
@@ -256,4 +266,26 @@ export async function loadOffseason(): Promise<Offseason | null> {
   } catch {
     return null;
   }
+}
+
+/** S3 champion: the team that won 2 games of the Final series (season_meta.json s3.series + games_s3.json). */
+export function s3Champions(
+  meta: { s3?: { series?: { round?: string; ids?: number[]; a?: string; b?: string }[] } },
+  games: { id: number; sides: { team: string; pts: number }[] }[],
+): string[] {
+  const byId = new Map(games.map((g) => [g.id, g]));
+  for (const x of meta.s3?.series ?? []) {
+    if (String(x.round ?? '').toLowerCase().startsWith('final')) {
+      const wins = new Map<string, number>([[x.a ?? '', 0], [x.b ?? '', 0]]);
+      for (const i of x.ids ?? []) {
+        const g = byId.get(i);
+        if (!g) continue;
+        const [a, b] = g.sides;
+        const w = a.pts > b.pts ? a.team : b.team;
+        if (wins.has(w)) wins.set(w, (wins.get(w) ?? 0) + 1);
+      }
+      return [...wins].filter(([, n]) => n >= 2).map(([t]) => t);
+    }
+  }
+  return [];
 }

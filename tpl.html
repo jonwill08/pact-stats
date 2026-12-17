@@ -1621,7 +1621,7 @@ const CONTRACTS=[
   ["Smooove","WhySoSmooove","1 yr + team option","1+1","ok","Team option on a 1-year deal is allowed (Mace's 1 team option). Re-signed after the Nov 10 release, same as Guapo."],
   ["BWillz22","B_W1llz22","1 yr","1 yr","ok","Standard deal."],
   ["Mr. 2ndHalf","EmanDaGawd2140","1 yr","1 yr","ok","Came over in the rk trade."]],
-  fix:"Legal. 12 of 12 tokens, 6 players (the max), 2 NTCs, 1 team option. No room to add anyone without a waive or a trade. Rayskii isn't on the list, so the Slummy-deal announcement is dead."},
+  fix:"Legal. 12 of 12 tokens, 6 players (max 8, not counting the captain), 2 NTCs, 1 team option. No room to add anyone without a waive or a trade. Rayskii isn't on the list, so the Slummy-deal announcement is dead."},
  {team:"Team EJ",used:11,cap:12,note:"resubmitted Nov 10",rows:[
   ["Certified","IICertifiedII","4 yrs · guaranteed starter · NTC · player option","4 yrs","ok","Max eligible, so 4 years and a player option are allowed. The roster and lineup input are gone."],
   ["Symmph","Symmph","3 yrs · guaranteed starter · NTC","3 yrs","ok","Max eligible. Signed for 3."],
@@ -1639,7 +1639,7 @@ const CONTRACTS=[
   ["SLIMEMAL80","SLIMEMAL80","1 yr (signed Nov 16)","1 yr","warn","Signed after he had already played 5 games for Tre. The deal is legal; the games before it weren't."],
   ["rk","rkwilli35_","1 yr (signed Nov 16)","1 yr","ok","Signed with a token the morning he played for Tre."],
   ["DBlack 3-4","dblack9","Waived Nov 16",null,"ok","Free waive."]],
-  fix:"12 of 12 tokens after the two signings. But that's 7 players (Julian, BlackSavage, Martino, Twan, hunchochan, SLIMEMAL80, rk), one over the max of 6, unless someone on the Nov 10 list is gone."},
+  fix:"12 of 12 tokens after the two signings. But that's 7 players (Julian, BlackSavage, Martino, Twan, hunchochan, SLIMEMAL80, rk), within the max of 8 (not counting the captain), unless someone on the Nov 10 list is gone."},
  {team:"Team Tone",used:12,cap:13,note:"resubmitted Nov 10",rows:[
   ["Blazers (Nard)","vNard0_","3 yrs · guaranteed starter · NTC","3 yrs","ok","First-round pick, so up to 4 years is allowed."],
   ["Dre","DreLimitz-","4 yrs · guaranteed starter · NTC","4 yrs","ok","Max eligible (award winner)."],
@@ -1663,7 +1663,7 @@ const S3R=CONTRACTS3.map(c=>({team:c.team,champ:c.team==="Team EJ",players:[[CAP
 const CRULES=[
  ["Offseason","<ul><li>The season that just ended comes off every contract, and those tokens come back.</li><li>Each team can <b>re-sign 1</b> expiring player <b>and extend 1</b> other player in the offseason. These are separate. Everyone else with an expiring deal becomes a free agent.</li><li>A <b>reserve contract</b> (at least 1, at most 2) sends that player to free agency when it ends.</li><li>A player who is <b>new to the league</b> and signed right away must be signed to a reserve contract.</li><li>A player who never played a regular-season game can be cut for free.</li></ul>",1],
  ["Tokens","Every team has <b>12 tokens</b>. Each championship adds 1, so Tone and EJ have 13. <b>1 token = 1 year on one player's contract</b>, so a 3-year deal costs 3. Option years and no-trade clauses cost nothing. Captains don't count. Each season, the year everyone just played comes back.",1],
- ["Roster size","<b>4 to 6 players</b>, not counting the captain or retired players."],
+ ["Roster size","<b>4 to 8 players</b>, not counting the captain or retired players."],
  ["Contract length","Anyone can get <b>1 to 3 years</b>. <b>4 years</b> (a max deal) only goes to award winners and first-round picks."],
  ["Max-eligible players","<b>Award winners</b> (4 years and a player option): Flight, Cam, Jonny Boy, Slummy, Dre, Certified, Sam, Moh, Jolo, AC, Sym.<br><b>First-round picks without awards</b> (4 years, no player option): Nard, Julian.",1],
  ["Player options","<b>Award winners only.</b> Max 2 per team."],

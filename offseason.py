@@ -57,7 +57,7 @@ def label(row):
     return row[1] or row[0]
 
 
-def project(moves, box_players=(), aliases=None):
+def project(moves, box_players=(), aliases=None, s3_champions=None):
     """moves: parsed league_moves.json. box_players: [(gamertag, team)] from Season 3 box scores.
     aliases: nickname -> gamertag (knowledge/aliases.json)."""
     contracts = moves.get('CONTRACTS3') or []
@@ -95,16 +95,27 @@ def project(moves, box_players=(), aliases=None):
 
     teams = []
     expiring_all = []
+    s3_champions = set(s3_champions or [])
     matched_box = set()
     probable_notes = []
     for c in contracts:
         team = c['team']
         cap = captains.get(team)
-        t = dict(team=team, captain=cap, cap=c.get('cap'), posted_used=c.get('used'),
+        # S3 champion (Team Algorithm) gets a 13th token for S4; earlier champions keep theirs.
+        s4_cap = c.get('cap')
+        if team in s3_champions and (s4_cap is None or s4_cap < 13):
+            s4_cap = 13
+        t = dict(team=team, captain=cap, cap=c.get('cap'), s4_cap=s4_cap, posted_used=c.get('used'),
                  expiring=[], options=[], pending_terms=[], carry=[], departed=[],
                  reserve_count=0, flags=[])
         known_carry_tokens = 0
         unknown_carry = 0
+        # Current S3 roster, captain excluded (the written rule: roster size does not count the captain).
+        active_now = [r for r in c.get('rows') or [] if not is_left(r) and not is_expired(r)]
+        t['roster_now'] = len([r for r in active_now if norm(r[1] or r[0]) != norm(cap)])
+        t['roster_now_with_captain'] = t['roster_now'] + (1 if cap else 0)
+        if t['roster_now'] > 8:
+            t['flags'].append('%d players on the S3 sheet, not counting the captain; the maximum roster is 8, not counting the captain.' % t['roster_now'])
         for r in c.get('rows') or []:
             name, known = resolve(team, r)
             if known:
@@ -134,7 +145,9 @@ def project(moves, box_players=(), aliases=None):
                 if kind and ostate == 'open' and yrs == 1:
                     opt = kind
                 e = dict(base, team=team, reserve=reserve, option=opt,
-                         can_resign=not reserve)
+                         can_resign=not reserve,
+                         option_used=(kind if kind and ostate == 'used' else None),
+                         needs_confirmation=bool(kind and ostate == 'used'))
                 t['expiring'].append(e)
                 expiring_all.append(e)
                 if opt:
@@ -161,8 +174,8 @@ def project(moves, box_players=(), aliases=None):
         players_left = len([x for x in t['carry'] if x['deal'] != 'Captain' and not str(x.get('note', '')).startswith(('player option', 'team option'))])
         if players_left < 4:
             t['flags'].append('%d players under contract for S4 before the captain, re-signings and free agency; the minimum roster is 4.' % players_left)
-        if players_left > 6:
-            t['flags'].append('%d players under contract for S4 before the captain; the maximum roster is 6.' % players_left)
+        if players_left > 8:
+            t['flags'].append('%d players under contract for S4 before the captain; the maximum roster is 8, not counting the captain.' % players_left)
         teams.append(t)
 
     # Free agents.
@@ -241,8 +254,8 @@ def project(moves, box_players=(), aliases=None):
             fa.append(dict(player=p, reason='played in S3; probably "%s" on the %s sheet, which has no gamertag' % (disp, team_),
                            last_team=last, status='unclear', games=sum(ts.values())))
             continue
-        fa.append(dict(player=p, reason='played in S3 but on no contract sheet', last_team=last,
-                       status='available', games=sum(ts.values())))
+        fa.append(dict(player=p, reason='played in S3 but on no contract sheet (admins have not said whether he is a free agent)', last_team=last,
+                       status='unclear', games=sum(ts.values())))
 
     return dict(
         from_season='3', to_season='4',
@@ -253,6 +266,30 @@ def project(moves, box_players=(), aliases=None):
         free_agents=fa,
         free_agent_count=len(fa),
     )
+
+
+def champions_from(meta_path='season_meta.json', games_path='games_s3.json'):
+    """S3 champion: the team that won 2 games of the Final series. Empty if the Final is not decided."""
+    try:
+        with open(meta_path) as fh:
+            meta = json.load(fh).get('s3') or {}
+        with open(games_path) as fh:
+            games = {g['id']: g for g in json.load(fh)}
+    except (FileNotFoundError, ValueError):
+        return []
+    for x in meta.get('series') or []:
+        if str(x.get('round', '')).lower().startswith('final'):
+            wins = {x.get('a'): 0, x.get('b'): 0}
+            for i in x.get('ids') or []:
+                g = games.get(i)
+                if not g:
+                    continue
+                a, b = g['sides'][0], g['sides'][1]
+                w = a['team'] if a['pts'] > b['pts'] else b['team']
+                if w in wins:
+                    wins[w] += 1
+            return [t for t, n in wins.items() if n >= 2]
+    return []
 
 
 def box_players_from(paths):
@@ -277,7 +314,7 @@ def build(moves_path='league_moves.json', season_files=('games_s3.json',), alias
         aliases = json.load(open(aliases_path)).get('aliases', {})
     except FileNotFoundError:
         aliases = {}
-    return project(moves, box_players_from(season_files), aliases)
+    return project(moves, box_players_from(season_files), aliases, champions_from())
 
 
 if __name__ == '__main__':
