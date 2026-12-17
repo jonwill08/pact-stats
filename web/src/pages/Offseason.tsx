@@ -11,7 +11,7 @@ function Name({ p, known }: { p: string; known: boolean }) {
   return known ? <PlayerLink name={p} season="s3" /> : <span className="font-semibold">{p}<span className="ml-1 text-[11px] font-normal text-muted">(no gamertag)</span></span>;
 }
 
-function TeamCard({ t }: { t: OffTeam }) {
+function TeamCard({ t, rolled }: { t: OffTeam; rolled: boolean }) {
   const carryStay = t.carry;
   return (
     <Card>
@@ -67,7 +67,7 @@ function TeamCard({ t }: { t: OffTeam }) {
         </>
       )}
 
-      <h3 className="mt-3 text-[11px] font-semibold uppercase tracking-wider text-muted">Projected for Season 4 (years left minus one)</h3>
+      <h3 className="mt-3 text-[11px] font-semibold uppercase tracking-wider text-muted">{rolled ? 'Season 4 contracts (rollover applied, fresh playoff re-signs marked)' : 'Projected for Season 4 (years left minus one)'}</h3>
       <div className="scroll-table mt-1">
         <table>
           <thead><tr><th>Player</th><th>S3 left</th><th>S4 left</th><th>Note</th></tr></thead>
@@ -105,7 +105,9 @@ export function Offseason() {
       <PageHead
         kicker="League · Season 3 → Season 4"
         title="Offseason"
-        sub="A projection computed from the Season 3 contracts and transactions. Nothing here has been applied: the Season 3 book stays as posted until an admin approves the rollover."
+        sub={data.rolled_over
+          ? 'The Season 4 rollover is applied: one year off every contract, except playoff re-signs and extensions, which are fresh. The Season 3 book stays as the Season 3 record. Players at 0 yrs are expiring and can be re-signed (1 per team) before S4 free agency.'
+          : 'A projection computed from the Season 3 contracts and transactions. Nothing here has been applied: the Season 3 book stays as posted until an admin approves the rollover.'}
       />
       <div className="mb-3 grid gap-3 sm:grid-cols-3">
         <Card><p className="text-xs text-muted">Expiring after S3</p><p className="nums font-display text-3xl font-extrabold">{expCount}</p></Card>
@@ -115,7 +117,7 @@ export function Offseason() {
       <p className="mb-4 text-sm text-muted">{data.note}</p>
 
       <div className="grid gap-3 lg:grid-cols-2">
-        {data.teams.map((t) => <TeamCard key={t.team} t={t} />)}
+        {data.teams.map((t) => <TeamCard key={t.team} t={t} rolled={!!data.rolled_over} />)}
       </div>
 
       <h2 className="mb-2 mt-8 font-display text-2xl font-bold uppercase">Free agents</h2>

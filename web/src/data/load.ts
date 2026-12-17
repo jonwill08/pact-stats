@@ -68,6 +68,7 @@ export async function loadLeague(): Promise<LeagueData> {
     HIDDEN: obj(raw.HIDDEN),
     CONTRACTS: arr(raw.CONTRACTS),
     CONTRACTS3: arr(raw.CONTRACTS3),
+    CONTRACTS4: arr(raw.CONTRACTS4),
     TX: arr(raw.TX),
     CRULES: arr(raw.CRULES),
     TAGS: obj(raw.TAGS),

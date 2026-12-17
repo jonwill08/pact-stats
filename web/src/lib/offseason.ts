@@ -12,7 +12,7 @@
 export type ContractRow = [string, string | null, string, string | null, string, string];
 export interface MovesTeam { team: string; used: number | null; cap: number | null; note?: string; rows: ContractRow[]; fix?: string }
 export interface MovesTx { d: string; team: string; type: string; who: string[]; note?: string }
-export interface Moves { CONTRACTS3: MovesTeam[]; CAPT3: Record<string, string>; TX: MovesTx[] }
+export interface Moves { CONTRACTS3: MovesTeam[]; CONTRACTS4?: MovesTeam[]; CAPT3: Record<string, string>; TX: MovesTx[] }
 
 export interface OffPlayer {
   player: string;
@@ -61,6 +61,7 @@ export interface Offseason {
   from_season: string;
   to_season: string;
   note: string;
+  rolled_over?: boolean;
   teams: OffTeam[];
   expiring: { player: string; team: string; reserve: boolean; option: 'player' | 'team' | null }[];
   free_agents: FreeAgent[];
@@ -126,6 +127,10 @@ export function project(moves: Moves, boxPlayers: [string, string][] = [], alias
 
   const teams: OffTeam[] = [];
   const expiringAll: Expiring[] = [];
+  // Once the Season 4 rollover is written (CONTRACTS4), S4 years come from that book. Rows line up with CONTRACTS3 by position.
+  const rolledBook = moves.CONTRACTS4 ?? null;
+  const rolled = !!rolledBook && rolledBook.length === contracts.length;
+  const c4ByTeam = new Map((rolledBook ?? []).map((c) => [c.team, c] as const));
   const probableNotes: [string, string, string][] = [];
   for (const c of contracts) {
     const team = c.team;
@@ -144,13 +149,16 @@ export function project(moves: Moves, boxPlayers: [string, string][] = [], alias
     t.roster_now = activeNow.filter((r) => norm(r[1] || r[0]) !== norm(cap)).length;
     t.roster_now_with_captain = t.roster_now + (cap ? 1 : 0);
     if (t.roster_now > 8) t.flags.push(`${t.roster_now} players on the S3 sheet, not counting the captain; the maximum roster is 8, not counting the captain.`);
-    for (const r of c.rows ?? []) {
+    const c4rows = c4ByTeam.get(team)?.rows ?? [];
+    for (const [i, r] of (c.rows ?? []).entries()) {
       const [name, known] = resolve(team, r);
       const pk = String(r[0] ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
       if (!r[1] && PROBABLE[pk]) probableNotes.push([team, r[0], PROBABLE[pk]]);
       const deal = r[2] || '';
       const term = r[3];
       const yrs = yearsOf(term);
+      const r4 = rolled && i < c4rows.length ? c4rows[i] : null;
+      const fresh = !!r4 && String(r4[5] ?? '').startsWith('Fresh for S4');
       const reserve = deal.toLowerCase().includes('reserve');
       const [kind, ostate] = optionOf(deal);
       const base: OffPlayer = { player: name, display: r[0], gamertag_known: known, deal, years_left: term };
@@ -163,9 +171,29 @@ export function project(moves: Moves, boxPlayers: [string, string][] = [], alias
         t.options.push({ ...base, option: kind, holder: kind, due_after_s3: yrs === 1, years: yrs });
       }
       if (yrs === null) {
-        t.pending_terms.push({ ...base, why: r[5] || '' });
+        t.pending_terms.push({ ...base, why: (r4 ? r4[5] : r[5]) || '' });
         unknownCarry += 1;
-        t.carry.push({ ...base, years_s4: null, note: 'terms not posted' });
+        t.carry.push({ ...base, years_s4: null, note: fresh ? 'fresh (playoff extension), length not posted' : 'terms not posted' });
+        continue;
+      }
+      if (r4) {
+        const y4 = yearsOf(r4[3]);
+        const optYear = String(r4[2] ?? '').toLowerCase().includes('option year');
+        if (optYear) {
+          const e: Expiring = { ...base, team, reserve, option: kind, can_resign: !reserve, option_used: null, needs_confirmation: false };
+          t.expiring.push(e);
+          expiringAll.push(e);
+          t.carry.push({ ...base, years_s4: 1, note: `${kind} option year now, if exercised (option year, 0 tokens)` });
+          continue;
+        }
+        if (!y4) {
+          const e: Expiring = { ...base, team, reserve, option: null, can_resign: !reserve, option_used: kind && ostate === 'used' ? kind : null, needs_confirmation: !!(kind && ostate === 'used') };
+          t.expiring.push(e);
+          expiringAll.push(e);
+          continue;
+        }
+        knownCarry += y4;
+        t.carry.push({ ...base, years_s4: y4, note: fresh ? 'fresh: playoff re-sign/extension, full length kept' : '' });
         continue;
       }
       if (yrs <= 1) {
@@ -250,7 +278,10 @@ export function project(moves: Moves, boxPlayers: [string, string][] = [], alias
   return {
     from_season: '3',
     to_season: '4',
-    note: 'Projection only, computed from league_moves.json. The Season 3 contract book is not changed. Each team can re-sign 1 expiring (non-reserve) player and extend 1 other player before free agency.',
+    rolled_over: rolled,
+    note: (rolled
+      ? 'The Season 4 rollover is applied in league_moves.json CONTRACTS4: one year off every contract, except playoff re-signs and extensions, which are fresh and keep their full length. CONTRACTS3 stays the Season 3 record. Players at 0 yrs are expiring. '
+      : 'Projection only, computed from league_moves.json. The Season 3 contract book is not changed. ') + 'Each team can re-sign 1 expiring (non-reserve) player and extend 1 other player before free agency.',
     teams,
     expiring: expiringAll.map((e) => ({ player: e.player, team: e.team, reserve: e.reserve, option: e.option })),
     free_agents: fa,

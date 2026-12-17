@@ -159,6 +159,83 @@
    ["Freak", null, "1 yr", "1 yr", "ok", "Gamertag needed."]
   ], "fix": "From Mal's roster post, via PactBot's summary of #transactions. Known years: 3 + 2 + 3 + 1 + 1 = 10 of 12, plus B Evans 4's deal, whose length isn't posted. Bljr4 and Freak have no gamertags yet; AmetuerGoonah and TOP1ALLTIME played for Algorithm but aren't on this post."}
  ],
+ "CONTRACTS4": [
+  {"team": "Team EJ", "used": 8, "cap": 13, "note": "Season 4 rollover of the S3 sheet (posted Nov 27 · 🏆 champions get a 13th token)", "rows": [
+   ["Joker", "IICertifiedII", "3 yrs · guaranteed starter · player option", "2 yrs", "ok", "Award winner (All-Pact 1st Team), so the player option is allowed."],
+   ["Gone", "Symmph", "Traded", null, "warn", "Sent to Team Ahmad for omgimsobricked (since Dec 10, exact date not given). His deal had a no-trade clause."],
+   ["Jonny Boy", "omgimsobricked", "2 yrs + player option (re-signed) · from Ahmad", "2 yrs", "ok", "Fresh for S4, not decremented: Ahmad re-signed him for 2 yrs + player option, then traded him to EJ for Symmph. Logged as \"Since Dec 10\", exact date not given; treated as a playoff re-sign, confirm. Ahmad re-signed him for 2 yrs + player option, then traded him to EJ for Symmph. Award winner (All-Pact 1st Team), so the player option is allowed."],
+   ["M50", null, "1 yr · team option exercised", "0 yrs", "warn", "S4: 0 yrs left, expiring. The team option is marked exercised/opted in; needs admin confirmation. Who is M50? If it's MellyDinero, this is his option year."],
+   ["Black00wo", "Black00woTTV", "3 yrs (re-signed)", "2 yrs", "ok", "EJ's one re-signing. The playoff MVP stays."],
+   ["Snacks PF/SF", "HimSnacksTTV", "3 yrs", "2 yrs", "ok", "New signing."],
+   ["John | Center", "J007_XL", "1 yr · reserve", "0 yrs", "ok", "S4: reserve contract ended after S3. Goes to free agency; reserves can't be re-signed. Reserve contract, so he goes to free agency after next season."]
+  ], "fix": "Season 4 contract rollover: one year off every contract. Fresh (playoff re-sign/extension, full length kept): omgimsobricked. Expiring, 0 yrs left: M50, J007_XL. Tokens are the S4 count: guaranteed years left, captains excluded, option years free."},
+  {"team": "Team Vee", "used": 3, "cap": 12, "note": "Season 4 rollover of the S3 sheet (posted Nov 27, updated Nov 28)", "rows": [
+   ["Flight", "IvFlight", "4 yrs max (2 left)", "2 yrs", "ok", "Back-to-back MVP on a max deal."],
+   ["Sam THE SPECIALIST", "Sam_iwnl1", "2 yrs (1 left)", "0 yrs", "ok", "S4: 0 yrs left, expiring. The team can re-sign him (1 re-sign per team) before S4 free agency; otherwise he becomes a free agent. Final year."],
+   ["AC", "CashoutAC", "2 yrs (1 left)", "0 yrs", "ok", "S4: 0 yrs left, expiring. The team can re-sign him (1 re-sign per team) before S4 free agency; otherwise he becomes a free agent. Final year."],
+   ["Cut", "X-iEatBots-X", "Cut Dec 14", null, "ok", "Leek 2wavey, cut by Vee on Dec 14."],
+   ["Released", "NLS PG/SG", "Dropped Dec 14", null, "ok", "Vee dropped NLS on Dec 14."],
+   ["Twan", "StayPaidTwan", "2 yrs (free agent)", "1 yr", "ok", "Signed out of free agency from Tre."]
+  ], "fix": "Season 4 contract rollover: one year off every contract. Expiring, 0 yrs left: Sam_iwnl1, CashoutAC. Tokens are the S4 count: guaranteed years left, captains excluded, option years free."},
+  {"team": "Team Tone", "used": 7, "cap": 13, "note": "Season 4 rollover of the S3 sheet (posted Nov 27)", "rows": [
+   ["Blazers", null, "3 yrs · guaranteed starter · NTC (1 left)", "1 yr", "ok", "Gamertag needed. Probably vNard0_, the only other Tone player from Season 2."],
+   ["DreLimitz", "DreLimitz-", "Guaranteed starter · NTC (2 left)", "2 yrs", "ok", ""],
+   ["Backdoor_K3", "Backdoor__K3", "1 yr left", "0 yrs", "ok", "S4: 0 yrs left, expiring. The team can re-sign him (1 re-sign per team) before S4 free agency; otherwise he becomes a free agent. Newcomer of the Year, in his final year."],
+   ["ImBugzBunny", "ImBugzBunnyy", "2 yrs (re-signed) · guaranteed starter", "2 yrs", "ok", "Fresh for S4, not decremented: Tone re-signed him for 2 yrs. Logged as \"Since Dec 10\", exact date not given; treated as a playoff re-sign, confirm. Tone re-signed him for 2 years (since Dec 10, exact date not given)."],
+   ["Double RR", "Rayskii914", "1 yr + team option · option year", "1 yr", "ok", "S4: the guaranteed year is done; the team option year is now the current year if the team picks it up (option years cost no tokens). If it is declined he is a free agent; a player with an open team option can also be re-signed. Assuming Double RR is Rayskii."],
+   ["Philly(SF/SG)", "Philly(SF)", "2 yrs (free agent)", "1 yr", "ok", "Was Cut's reserve, so he hit free agency."],
+   ["Beetle juice", null, "1 yr · reserve", "0 yrs", "ok", "S4: reserve contract ended after S3. Goes to free agency; reserves can't be re-signed. Signed Dec 2. Gamertag needed."],
+   ["Tech Holmgren", null, "2 yrs", "1 yr", "warn", "Signed Nov 27. Gamertag needed. He hasn't appeared in a Season 3 box score under this name."],
+   ["Released", "Slummyy20", "1 yr left", null, "warn", "Tone counts his last year (11 used). Under the written rules, a team's first waive each season is free, so it's 10 of 13. He signed with Mace."]
+  ], "fix": "Season 4 contract rollover: one year off every contract. Fresh (playoff re-sign/extension, full length kept): ImBugzBunnyy. Expiring, 0 yrs left: Backdoor__K3, Beetle juice. Option year now: Rayskii914. Tokens are the S4 count: guaranteed years left, captains excluded, option years free."},
+  {"team": "Team Tre", "used": 2, "cap": 12, "note": "Season 4 rollover of the S3 sheet (posted Nov 28 · disputed)", "rows": [
+   ["Julian Stephens Jr", "Julian Stephens Jr", "3 yrs · guaranteed starter · NTC (1 left)", "1 yr", "ok", "First-round pick."],
+   ["hunchochan PF/C", "hunchochan", "2 yrs (re-signed)", "1 yr", "ok", "Tre's one re-signing."],
+   ["Mr. 2ndHalf", "EmanDaGawd2140", "1 yr + player option (opted in)", "0 yrs", "warn", "S4: 0 yrs left, expiring. The player option is marked exercised/opted in; needs admin confirmation. Eman opted into his player option. The Nov 28 post listed a team option; changed to a player option per PactBot's summary. Player options are for award winners only."],
+   ["Smooove PG/SG/SF", "WhySoSmooove", "1 yr", "0 yrs", "ok", "S4: 0 yrs left, expiring. The team can re-sign him (1 re-sign per team) before S4 free agency; otherwise he becomes a free agent. Free agent after Mace declined his option."],
+   ["hbarnes213", "hbarnes213", "1 yr", "0 yrs", "ok", "S4: 0 yrs left, expiring. The team can re-sign him (1 re-sign per team) before S4 free agency; otherwise he becomes a free agent. New signing."],
+   ["Baron Davis", null, "1 yr", "0 yrs", "ok", "S4: 0 yrs left, expiring. The team can re-sign him (1 re-sign per team) before S4 free agency; otherwise he becomes a free agent. New signing. Tre asked the commissioners to fix his Discord tag."],
+   ["Guapo", "GuapoGotGameTTV", "1 yr · reserve", "0 yrs", "ok", "S4: reserve contract ended after S3. Goes to free agency; reserves can't be re-signed. Signed Dec 11 to a reserve deal. Released by Mace on Nov 23."],
+   ["Cut", "BlackSavage318", "Released", null, "warn", "Tre already used a free waive on dblack9 on Nov 16. If that counts for this season, cutting BlackSavage costs 1 token."]
+  ], "fix": "Season 4 contract rollover: one year off every contract. Expiring, 0 yrs left: EmanDaGawd2140, WhySoSmooove, hbarnes213, Baron Davis, GuapoGotGameTTV. Tokens are the S4 count: guaranteed years left, captains excluded, option years free."},
+  {"team": "Team Mace", "used": 8, "cap": 12, "note": "Season 4 rollover of the S3 sheet (posted Nov 27)", "rows": [
+   ["Cam", "BLACKMIGO141", "4 yrs · guaranteed starter · player option (2 left)", "2 yrs", "ok", "Traded from Cut for jolo117 on Dec 2."],
+   ["Slummy20", "Slummyy20", "3 yrs + player option", "2 yrs", "ok", "Award winner (Season 1 Finals MVP), so the player option is allowed. Released by Tone."],
+   ["BWillz22", "B_W1llz22", "2 yrs (re-signed)", "1 yr", "ok", "Mace's one re-signing."],
+   ["Evan", "E_vO94", "2 yrs", "1 yr", "ok", "New to the league. Played all three of Mace's games on Nov 29."],
+   ["IIHARRYII", "IIHARRYII", "1 yr · reserve", "0 yrs", "ok", "S4: reserve contract ended after S3. Goes to free agency; reserves can't be re-signed. Signed Dec 1 after Mace waived Neost-_-pthrough."],
+   ["Ju1ce", null, "1 yr · reserve", "0 yrs", "ok", "S4: reserve contract ended after S3. Goes to free agency; reserves can't be re-signed. Signed Dec 2 after Mace waived Justincider___. Gamertag needed."],
+   ["GGucci187", "GGucci187", "2 yrs (extended Dec 16)", "2 yrs", "warn", "Fresh for S4, not decremented: Extended 2 yrs on Dec 16, during the Finals. Extension treated as fresh, confirm. Waived by Tre, picked up by Mace on a reserve contract, then extended 2 years on Dec 16."],
+   ["Gone", "jolo117", "Traded", null, "ok", "Sent to Cut for Cam on Dec 2."]
+  ], "fix": "Season 4 contract rollover: one year off every contract. Fresh (playoff re-sign/extension, full length kept): GGucci187. Expiring, 0 yrs left: IIHARRYII, Ju1ce. Tokens are the S4 count: guaranteed years left, captains excluded, option years free."},
+  {"team": "Team Ahmad", "used": 4, "cap": 12, "note": "Season 4 rollover of the S3 sheet (posted Nov 28)", "rows": [
+   ["Pacers", "Yvng_co1725", "3 yrs (1 left)", "1 yr", "ok", ""],
+   ["shuHEEM", "shuHEEM", "3 yrs (1 left)", "1 yr", "ok", ""],
+   ["Ziggy", "ZiggyAlk", "3 yrs (1 left)", "1 yr", "ok", ""],
+   ["Gone", "omgimsobricked", "Traded", null, "ok", "Re-signed by Ahmad for 2 yrs + player option, then traded to EJ for Symmph (since Dec 10, exact date not given)."],
+   ["Symmph", "Symmph", "2 yrs · guaranteed starter · NTC · from EJ", "1 yr", "warn", "Came from EJ for omgimsobricked. His EJ deal had a no-trade clause."],
+   ["Uno (Kawhi/AD)", "The1Uno_", "1 yr (free agent)", "0 yrs", "ok", "S4: 0 yrs left, expiring. The team can re-sign him (1 re-sign per team) before S4 free agency; otherwise he becomes a free agent. Signed back out of free agency on Nov 28."],
+   ["jay20gill", "jay20gill", "1 yr · reserve", "0 yrs", "ok", "S4: reserve contract ended after S3. Goes to free agency; reserves can't be re-signed. Signed Dec 1. Point guard, new to the league, so it has to be a reserve deal. Plays with the crew regularly and is its president."]
+  ], "fix": "Season 4 contract rollover: one year off every contract. Expiring, 0 yrs left: The1Uno_, jay20gill. Tokens are the S4 count: guaranteed years left, captains excluded, option years free."},
+  {"team": "Team Cut", "used": null, "cap": 12, "note": "Season 4 rollover of the S3 sheet (posted Nov 23)", "rows": [
+   ["Jolo", "jolo117", "4 yrs (2 left)", "2 yrs", "ok", "Traded from Mace for Cam on Dec 2."],
+   ["LAAM", "Mohskee420", "3 yrs · guaranteed starter · player option (1 left)", "1 yr", "ok", "Award winner (All-Defense)."],
+   ["Bru", "bruisercarter", "4 yrs + player option (re-signed) · guaranteed starter", "4 yrs", "warn", "Fresh for S4, not decremented: Cut re-signed him for 4 yrs + player option. Logged as \"Since Dec 10\", exact date not given; treated as a playoff re-sign, confirm. Cut re-signed Bru for 4 yrs + player option (since Dec 10, exact date not given). Award winner (Season 2 co-Most Improved). Cut's posted re-signing was Steez, whose terms are still pending."],
+   ["Steez", "Steezonaut", "Re-signing, terms pending awards", null, "warn", "S4: terms still not posted, so the year off cannot be applied. Cut's one re-signing. The deal waits on the Season 2 awards, which could make him max eligible."],
+   ["beannie", "Mr_Henry504", "1 yr + team option (exercised)", "0 yrs", "warn", "S4: 0 yrs left, expiring. The team option is marked exercised/opted in; needs admin confirmation. Team option picked up. Season 2: 4.6 points and 5.6 rebounds in 5 games, plus one grade-out."],
+   ["Killa", "EXGKILLA", "1 yr · reserve", "0 yrs", "ok", "S4: reserve contract ended after S3. Goes to free agency; reserves can't be re-signed. Signed Dec 2."],
+   ["Philly", "Philly(SF)", "1 yr · reserve (expired)", null, "ok", "Went to free agency and signed with Tone on Nov 27."],
+   ["Gone", "BLACKMIGO141", "Traded", null, "ok", "Sent to Mace for jolo117 on Dec 2."]
+  ], "fix": "Season 4 contract rollover: one year off every contract. Fresh (playoff re-sign/extension, full length kept): bruisercarter. Expiring, 0 yrs left: Mr_Henry504, EXGKILLA. Tokens are the S4 count: guaranteed years left, captains excluded, option years free. Incomplete until the missing terms are posted."},
+  {"team": "Team Algorithm", "used": null, "cap": 13, "note": "Season 4 rollover of the S3 sheet (new team · roster posted by SLIMEMAL80 (Mal) · updated Dec 16)", "rows": [
+   ["JohnnyNoHands", "JohnnyNoHands", "3 yrs", "2 yrs", "warn", "New to the league. New players signed right away must be on a reserve contract."],
+   ["VenmoNote", "VenmoNote", "2 yrs · guaranteed starter", "1 yr", "ok", "Cut ruled on Dec 10 that VenmoNote isn't a newcomer (he was Whitty on Team EJ last season)."],
+   ["rk", "rkwilli35_", "3 yrs", "2 yrs", "ok", ""],
+   ["Casper", "B Evans 4", "Acquired in the Slummy flip · extended Dec 14, length not posted", null, "warn", "Fresh for S4, not decremented: Extended Dec 14 (Round 1 day), length not posted. Extension treated as fresh, confirm the length. Terms and the other pieces of the Slummy flip aren't known. He had 1 year left with Mace on Nov 23."],
+   ["Bljr4", null, "1 yr + team option · option year", "1 yr", "ok", "S4: the guaranteed year is done; the team option year is now the current year if the team picks it up (option years cost no tokens). If it is declined he is a free agent; a player with an open team option can also be re-signed. Team option on a 1-year deal. Gamertag needed."],
+   ["Freak", null, "1 yr", "0 yrs", "ok", "S4: 0 yrs left, expiring. The team can re-sign him (1 re-sign per team) before S4 free agency; otherwise he becomes a free agent. Gamertag needed."]
+  ], "fix": "Season 4 contract rollover: one year off every contract. Fresh (playoff re-sign/extension, full length kept): B Evans 4. Expiring, 0 yrs left: Freak. Option year now: Bljr4. Tokens are the S4 count: guaranteed years left, captains excluded, option years free. Incomplete until the missing terms are posted."}
+ ],
  "CAPT3": {
   "Team EJ": "wristfroze5379",
   "Team Vee": "LILVEEJR",

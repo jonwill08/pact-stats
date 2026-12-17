@@ -318,9 +318,9 @@ export function Rosters() {
 export function Contracts() {
   const { consts } = useLeague();
   const { season } = useRoute();
-  const book = season === 's2' ? consts.CONTRACTS : consts.CONTRACTS3;
+  const book = season === 's2' ? consts.CONTRACTS : season === 's4' && consts.CONTRACTS4?.length ? consts.CONTRACTS4 : consts.CONTRACTS3;
   if (season === 's1') return <div><PageHead kicker="League" title="Contracts" /><Empty>Contract posts start with the Season 2 offseason. Switch to S2 or S3.</Empty></div>;
-  if (season !== 's2' && season !== 's3') {
+  if (season !== 's2' && season !== 's3' && !(season === 's4' && consts.CONTRACTS4?.length)) {
     // No Season 4 contract book exists yet. The Season 3 book (the latest offseason) is shown, labelled as such.
     return (
       <div>
@@ -331,13 +331,13 @@ export function Contracts() {
   }
   return (
     <div>
-      <PageHead kicker="League" title={season === 's3' ? 'Season 3 contracts' : 'Season 2 contracts'} sub={season === 's3' ? 'Offseason posts, checked against the written rules. Years left are what count, because the year just played comes back.' : 'Every deal posted in the contract channels, checked against the token rules.'} />
+      <PageHead kicker="League" title={season === 's4' ? 'Season 4 contracts' : season === 's3' ? 'Season 3 contracts' : 'Season 2 contracts'} sub={season === 's4' ? 'After the Season 4 rollover: one year off every contract, except playoff re-signs and extensions, which are fresh. 0 yrs means expiring. The Season 3 book is unchanged.' : season === 's3' ? 'Offseason posts, checked against the written rules. Years left are what count, because the year just played comes back.' : 'Every deal posted in the contract channels, checked against the token rules.'} />
       <div className="grid gap-3">
         {book.map((c) => (
           <Card key={c.team}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="font-display text-xl font-bold uppercase"><TeamLink team={c.team} season={season} /></h2>
-              <span className="nums text-sm font-semibold">{c.used}/{c.cap} tokens</span>
+              <span className="nums text-sm font-semibold">{c.used ?? '?'}/{c.cap} tokens</span>
             </div>
             {c.note && <p className="text-xs text-muted">{c.note}</p>}
             <div className="scroll-table mt-2">

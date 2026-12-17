@@ -17,6 +17,9 @@ import json
 import re
 import sys
 
+ROLLED_NOTE = ('The Season 4 rollover is applied in league_moves.json CONTRACTS4: one year off every contract, '
+               'except playoff re-signs and extensions, which are fresh and keep their full length. CONTRACTS3 stays the Season 3 record. '
+               'Players at 0 yrs are expiring. ')
 LEFT = ('Gone', 'Released', 'Cut')
 # Same player under two names, as the transaction notes say: "Leek 2wavey is back..." (X-iEatBots-X),
 # "Mace declines Smooove's team option" (WhySoSmooove).
@@ -97,6 +100,11 @@ def project(moves, box_players=(), aliases=None, s3_champions=None):
     expiring_all = []
     s3_champions = set(s3_champions or [])
     matched_box = set()
+    # Once the Season 4 rollover is written (CONTRACTS4, scripts/rollover_s4.py), S4 years come from that
+    # book instead of being projected as S3 years minus one. Rows line up with CONTRACTS3 by position.
+    rolled_book = moves.get('CONTRACTS4') or None
+    rolled = bool(rolled_book) and len(rolled_book) == len(contracts)
+    c4_by_team = {c['team']: c for c in (rolled_book or [])}
     probable_notes = []
     for c in contracts:
         team = c['team']
@@ -116,7 +124,8 @@ def project(moves, box_players=(), aliases=None, s3_champions=None):
         t['roster_now_with_captain'] = t['roster_now'] + (1 if cap else 0)
         if t['roster_now'] > 8:
             t['flags'].append('%d players on the S3 sheet, not counting the captain; the maximum roster is 8, not counting the captain.' % t['roster_now'])
-        for r in c.get('rows') or []:
+        c4rows = (c4_by_team.get(team) or {}).get('rows') or []
+        for i, r in enumerate(c.get('rows') or []):
             name, known = resolve(team, r)
             if known:
                 matched_box.add(norm(name))
@@ -124,6 +133,8 @@ def project(moves, box_players=(), aliases=None, s3_champions=None):
                 probable_notes.append((team, r[0], PROBABLE[norm(r[0])]))
             deal, term = r[2] or '', r[3]
             yrs = years_of(term)
+            r4 = c4rows[i] if rolled and i < len(c4rows) else None
+            fresh = bool(r4) and str(r4[5] or '').startswith('Fresh for S4')
             reserve = 'reserve' in deal.lower()
             kind, ostate = option_of(deal)
             base = dict(player=name, display=r[0], gamertag_known=known, deal=deal, years_left=term)
@@ -136,9 +147,31 @@ def project(moves, box_players=(), aliases=None, s3_champions=None):
                 t['options'].append(dict(base, option=kind, holder='player' if kind == 'player' else 'team',
                                          due_after_s3=(yrs == 1), years=yrs))
             if yrs is None:
-                t['pending_terms'].append(dict(base, why=r[5] or ''))
+                t['pending_terms'].append(dict(base, why=(r4[5] if r4 else r[5]) or ''))
                 unknown_carry += 1
-                t['carry'].append(dict(base, years_s4=None, note='terms not posted'))
+                t['carry'].append(dict(base, years_s4=None,
+                                       note=('fresh (playoff extension), length not posted' if fresh else 'terms not posted')))
+                continue
+            if r4 is not None:
+                y4 = years_of(r4[3])
+                opt_year = 'option year' in str(r4[2] or '').lower()
+                if opt_year:
+                    opt = kind
+                    e = dict(base, team=team, reserve=reserve, option=opt, can_resign=not reserve,
+                             option_used=None, needs_confirmation=False)
+                    t['expiring'].append(e)
+                    expiring_all.append(e)
+                    t['carry'].append(dict(base, years_s4=1, note='%s option year now, if exercised (option year, 0 tokens)' % opt))
+                    continue
+                if not y4:
+                    e = dict(base, team=team, reserve=reserve, option=None, can_resign=not reserve,
+                             option_used=(kind if kind and ostate == 'used' else None),
+                             needs_confirmation=bool(kind and ostate == 'used'))
+                    t['expiring'].append(e)
+                    expiring_all.append(e)
+                    continue
+                known_carry_tokens += y4
+                t['carry'].append(dict(base, years_s4=y4, note='fresh: playoff re-sign/extension, full length kept' if fresh else ''))
                 continue
             if yrs <= 1:
                 opt = None
@@ -259,8 +292,9 @@ def project(moves, box_players=(), aliases=None, s3_champions=None):
 
     return dict(
         from_season='3', to_season='4',
-        note='Projection only, computed from league_moves.json. The Season 3 contract book is not changed. '
-             'Each team can re-sign 1 expiring (non-reserve) player and extend 1 other player before free agency.',
+        rolled_over=rolled,
+        note=(ROLLED_NOTE if rolled else 'Projection only, computed from league_moves.json. The Season 3 contract book is not changed. ')
+             + 'Each team can re-sign 1 expiring (non-reserve) player and extend 1 other player before free agency.',
         teams=teams,
         expiring=[dict(player=e['player'], team=e['team'], reserve=e['reserve'], option=e['option']) for e in expiring_all],
         free_agents=fa,

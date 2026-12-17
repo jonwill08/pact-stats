@@ -8,7 +8,7 @@ PactBot writes the file with the same layout (pactbot/moves.py), so diffs stay o
 """
 import json, os, sys
 
-KEYS = ('TX', 'CONTRACTS3', 'CAPT3')
+KEYS = ('TX', 'CONTRACTS3', 'CONTRACTS4', 'CAPT3')
 
 
 def j(v):
@@ -23,7 +23,7 @@ def dump_moves(m):
         v = m[k]
         if k == 'TX':
             body = '[\n' + ',\n'.join('  ' + j(e) for e in v) + '\n ]' if v else '[]'
-        elif k == 'CONTRACTS3':
+        elif k in ('CONTRACTS3', 'CONTRACTS4'):
             teams = []
             for t in v:
                 fields = []

@@ -242,6 +242,7 @@ export interface Consts {
   HIDDEN: Record<string, string>;
   CONTRACTS: Contract[];
   CONTRACTS3: Contract[];
+  CONTRACTS4?: Contract[];
   TX: Tx[];
   CRULES: (string | number)[][];
   TAGS: Record<string, string>;
