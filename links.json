@@ -140,7 +140,7 @@
   },
   "wristfroze5379": {
    "id": 724780755355566121,
-   "name": "Wrist"
+   "name": "wrist8_24"
   },
   "CashoutAC": {
    "id": 1436175381886664905,
@@ -225,6 +225,10 @@
   "Backdoor__K3": {
    "id": 1568723109543157942,
    "name": "Backdoor_K3"
+  },
+  "ZiggyAlk": {
+   "id": 410266435571417088,
+   "name": "Ziggy"
   }
  }
 }
