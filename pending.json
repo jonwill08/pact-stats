@@ -320,5 +320,36 @@
     1580431382654619769
    ]
   ]
+ },
+ "1583173115427684522": {
+  "kind": "moves",
+  "by": "cassiusclayed",
+  "args": {
+   "moves": [
+    {
+     "kind": "sign",
+     "team": "Team Ahmad",
+     "player": "san1052",
+     "note": "Posted Dec 17. Team option on a 2-year deal isn't allowed; team options are 1+1 only.",
+     "years": 2,
+     "option": "team",
+     "uncertain": "san1052 isn't a gamertag I know"
+    }
+   ],
+   "warnings": [
+    [
+     "san1052 looks new to the league (no box scores): new players signed right away must be on a reserve deal",
+     "team options only go on a 1-year deal (1+1)",
+     "Team Ahmad would have 7 players on the sheet, not counting the captain (max 6)"
+    ]
+   ],
+   "pid": "cfc07246285441e48e6a54a27ed2a7d7",
+   "text": "cassiusclayed: new signings and <#1563212510402838750>",
+   "author": "cassiusclayed",
+   "when": "Dec 17 · 12:24 PM",
+   "header": "Transaction",
+   "link": ""
+  },
+  "sources": []
  }
 }
