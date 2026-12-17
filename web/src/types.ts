@@ -242,6 +242,8 @@ export interface Consts {
   HIDDEN: Record<string, string>;
   CONTRACTS: Contract[];
   CONTRACTS3: Contract[];
+  /** Season 4 sheets as teams post them (league_moves.json). Teams that haven't posted are absent. */
+  CONTRACTS4: Contract[];
   TX: Tx[];
   CRULES: (string | number)[][];
   TAGS: Record<string, string>;

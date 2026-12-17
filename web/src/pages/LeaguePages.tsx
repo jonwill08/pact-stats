@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
-import { CURRENT, SEASONS, SEASON_NAME, prevSeason, seasonsThroughKey, type SeasonKey, type TaggedGame } from '../types';
+import { CURRENT, SEASONS, SEASON_NAME, prevSeason, seasonsThroughKey, type Contract, type SeasonKey, type TaggedGame } from '../types';
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
 import { viewHash } from '../lib/hash';
 import { awardRace, CHAMPION, gamesBeforeWeek, snapshotSeason, withMovement, type RankMove } from '../lib/awards';
 import { career, tagGames } from '../lib/career';
-import { fmt, shortTeam } from '../lib/format';
+import { cx, fmt, shortTeam } from '../lib/format';
 import { qualifyMin } from '../lib/standings';
 import { Card, Empty, PageHead, PlayerLink, Rich, Seg, TeamLink } from '../components/ui';
 
@@ -315,50 +315,42 @@ export function Rosters() {
   );
 }
 
-export function Contracts() {
-  const { consts } = useLeague();
-  const { season } = useRoute();
-  const book = season === 's2' ? consts.CONTRACTS : consts.CONTRACTS3;
-  if (season === 's1') return <div><PageHead kicker="League" title="Contracts" /><Empty>Contract posts start with the Season 2 offseason. Switch to S2 or S3.</Empty></div>;
-  if (season !== 's2' && season !== 's3') {
-    // No Season 4 contract book exists yet. The Season 3 book (the latest offseason) is shown, labelled as such.
-    return (
-      <div>
-        <PageHead kicker="League" title={SEASON_NAME[season] + ' contracts'} sub="No separate Season 4 contract book is on the site yet. The latest book is the Season 3 contracts, which include the offseason moves so far." />
-        <p className="text-sm"><a className="font-semibold text-accent" href={viewHash('s3', 'league-contracts')}>Open the Season 3 contracts →</a></p>
-      </div>
-    );
-  }
+function ContractBook({ book, season, linkTeams = true }: { book: Contract[]; season: SeasonKey; linkTeams?: boolean }) {
   return (
-    <div>
-      <PageHead kicker="League" title={season === 's3' ? 'Season 3 contracts' : 'Season 2 contracts'} sub={season === 's3' ? 'Offseason posts, checked against the written rules. Years left are what count, because the year just played comes back.' : 'Every deal posted in the contract channels, checked against the token rules.'} />
-      <div className="grid gap-3">
-        {book.map((c) => (
-          <Card key={c.team}>
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="font-display text-xl font-bold uppercase"><TeamLink team={c.team} season={season} /></h2>
-              <span className="nums text-sm font-semibold">{c.used}/{c.cap} tokens</span>
-            </div>
-            {c.note && <p className="text-xs text-muted">{c.note}</p>}
-            <div className="scroll-table mt-2">
-              <table>
-                <thead><tr><th>Name</th><th>Posted</th><th>Years</th><th>Check</th></tr></thead>
-                <tbody>
-                  {c.rows.map((r, i) => (
-                    <tr key={i}>
-                      <td>{r[1] ? <PlayerLink name={r[1]} season={season} /> : r[0]}{r[1] && r[0] !== r[1] ? <span className="ml-1 text-[11px] font-normal text-muted">{r[0]}</span> : null}</td>
-                      <td className="!text-left font-normal">{r[2]}</td>
-                      <td>{r[3] || '–'}</td>
-                      <td className={r[4] === 'ok' ? 'text-good' : r[4] === 'bad' ? 'text-bad' : 'text-accent'}>{r[5] || r[4]}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {c.fix && <p className="mt-2 text-sm text-muted">{c.fix}</p>}
-          </Card>
-        ))}
-      </div>
+    <div className="grid gap-3">
+      {book.map((c) => (
+        <Card key={c.team}>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-display text-xl font-bold uppercase">{linkTeams ? <TeamLink team={c.team} season={season} /> : c.team.replace(/^Team /, '')}</h2>
+            <span className="nums text-sm font-semibold">{c.used}/{c.cap} tokens</span>
+          </div>
+          {c.note && <p className="text-xs text-muted">{c.note}</p>}
+          <div className="scroll-table mt-2">
+            <table>
+              <thead><tr><th>Name</th><th>Posted</th><th>Years</th><th>Check</th></tr></thead>
+              <tbody>
+                {c.rows.map((r, i) => (
+                  <tr key={i}>
+                    <td>{r[1] ? <PlayerLink name={r[1]} season={season} /> : r[0]}{r[1] && r[0] !== r[1] ? <span className="ml-1 text-[11px] font-normal text-muted">{r[0]}</span> : null}</td>
+                    <td className="!text-left font-normal">{r[2]}</td>
+                    <td>{r[3] || '–'}</td>
+                    <td className={cx('!whitespace-normal !text-left font-normal', r[4] === 'ok' ? 'text-good' : r[4] === 'bad' ? 'text-bad' : 'text-accent')}><div className="w-max min-w-[14rem] max-w-[30rem] whitespace-normal leading-snug">{r[5] || r[4]}</div></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {c.fix && <p className="mt-2 text-sm text-muted">{c.fix}</p>}
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+function ContractRules() {
+  const { consts } = useLeague();
+  return (
+    <>
       <h2 className="mb-2 mt-8 font-display text-2xl font-bold uppercase">Contract rules</h2>
       <div className="grid gap-3 md:grid-cols-2">
         {consts.CRULES.map((rule) => (
@@ -368,6 +360,46 @@ export function Contracts() {
           </Card>
         ))}
       </div>
+    </>
+  );
+}
+
+export function Contracts() {
+  const { consts } = useLeague();
+  const { season } = useRoute();
+  if (season === 's1') return <div><PageHead kicker="League" title="Contracts" /><Empty>Contract posts start with the Season 2 offseason. Switch to S2 or S3.</Empty></div>;
+  if (season !== 's2' && season !== 's3') {
+    // Season 4 sheets come in team by team before the season starts. Teams that haven't posted yet are listed
+    // with a link to the offseason projection, which works them out from the Season 3 book.
+    const posted = consts.CONTRACTS4;
+    const waiting = consts.CONTRACTS3.map((c) => c.team).filter((t) => !posted.some((c) => c.team === t));
+    return (
+      <div>
+        <PageHead
+          kicker="League"
+          title={SEASON_NAME[season] + ' contracts'}
+          sub={`Pre-season sheets as each team posts them, checked against the Season 3 book and the written rules. ${posted.length} of ${posted.length + waiting.length} teams have posted.`}
+        />
+        {posted.length > 0 ? <ContractBook book={posted} season={season} linkTeams={false} /> : <Empty>No team has posted a Season 4 sheet yet.</Empty>}
+        {waiting.length > 0 && (
+          <Card className="mt-3">
+            <h2 className="font-display text-lg font-bold uppercase">Not posted yet</h2>
+            <p className="mt-1 text-sm">{waiting.map((t) => t.replace(/^Team /, '')).join(' · ')}</p>
+            <p className="mt-2 text-sm text-muted">
+              Until they post, the <a className="font-semibold text-accent" href={viewHash('s3', 'league-offseason')}>offseason projection</a> works out their Season 4 contracts from the <a className="font-semibold text-accent" href={viewHash('s3', 'league-contracts')}>Season 3 sheets</a>.
+            </p>
+          </Card>
+        )}
+        <ContractRules />
+      </div>
+    );
+  }
+  const book = season === 's2' ? consts.CONTRACTS : consts.CONTRACTS3;
+  return (
+    <div>
+      <PageHead kicker="League" title={season === 's3' ? 'Season 3 contracts' : 'Season 2 contracts'} sub={season === 's3' ? 'Offseason posts, checked against the written rules. Years left are what count, because the year just played comes back.' : 'Every deal posted in the contract channels, checked against the token rules.'} />
+      <ContractBook book={book} season={season} />
+      <ContractRules />
     </div>
   );
 }

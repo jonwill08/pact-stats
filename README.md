@@ -71,6 +71,11 @@ Top-level keys (other keys are allowed and ignored by the site):
     - `status`: `"ok"`, `"warn"` or `"bad"`.
     - `why`: one sentence explaining the status (can be `""`).
 - **`CAPT3`**: `{"Team EJ": "wristfroze5379", ...}`, team → captain gamertag.
+- **`CONTRACTS4`**: Season 4 sheets as teams post them before the season (same shape as `CONTRACTS3`).
+  A team that hasn't posted is simply absent. The site's Season 4 Contracts page (`#s4-league-contracts`)
+  shows the posted sheets and lists the teams still waiting; `league.json` carries them as `contracts_s4`,
+  and PactBot's `team` and `league_info` tools show a team's posted Season 4 sheet. PactBot's move tools
+  still write `CONTRACTS3`.
 
 The Season 3 roster the site and bot use is `CAPT3` plus every `CONTRACTS3` row with a
 gamertag whose display isn't `Gone` / `Cut` / `Released`.
@@ -194,8 +199,8 @@ tests the Python.
 
 **Doing the real rollover.** Nothing is decremented yet. When an admin says go, the rollover should be
 one reviewed commit (a script such as `python3 offseason.py --rollover`, or a PactBot admin action):
-copy `CONTRACTS3` to a new `CONTRACTS4` key in `league_moves.json` (a new key, so the format stays
-backward compatible), drop the finished year from each row, move expiring and reserve players to free
+build the Season 4 book in `CONTRACTS4` (teams have started posting their own Season 4 sheets there since
+Dec 17, so fill in only the teams that haven't posted, and don't overwrite a posted sheet), drop the finished year from each row, move expiring and reserve players to free
 agency, apply the re-signings, extensions and option decisions that were posted, and recompute tokens.
 The site and bot would then read `CONTRACTS4` once Season 4 starts. Keep `CONTRACTS3` as the Season 3
 record.

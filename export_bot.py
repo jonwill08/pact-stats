@@ -85,12 +85,12 @@ def strip(x):
     if isinstance(x, list): return [strip(v) for v in x]
     if isinstance(x, dict): return {k: strip(v) for k, v in x.items()}
     return x
-EXTRA = {k: strip(C.get(k)) for k in ['CONTRACTS3', 'TX', 'CRULES', 'RV', 'PV3', 'MD', 'CAREER'] if isinstance(C.get(k), (list, dict))}
+EXTRA = {k: strip(C.get(k)) for k in ['CONTRACTS3', 'CONTRACTS4', 'TX', 'CRULES', 'RV', 'PV3', 'MD', 'CAREER'] if isinstance(C.get(k), (list, dict))}
 old = json.load(open('knowledge/aliases.json'))
 out = dict(league='Pact Elite Basketball', current_season=CUR, game_minutes=20,
            qualify_games={'regular': QM[SHOWN], 'playoffs': 2, 'by_season': QM}, recording_season=REC, aliases=old.get('aliases', {}), draft=old.get('draft', {}),
            hidden=HIDDEN, nicknames=C.get('NICK') or {}, seasons=S,
-           contracts=EXTRA.get('CONTRACTS3', []), transactions=EXTRA.get('TX', []), contract_rules=EXTRA.get('CRULES', []),
+           contracts=EXTRA.get('CONTRACTS3', []), contracts_s4=EXTRA.get('CONTRACTS4', []), transactions=EXTRA.get('TX', []), contract_rules=EXTRA.get('CRULES', []),
            season2_reviews=EXTRA.get('RV', []), season3_previews=EXTRA.get('PV3', []), media_day=EXTRA.get('MD', []), career_events=EXTRA.get('CAREER', {}))
 # Offseason projection (expiring players, free agents, S4 carry-over). Extra key; existing keys unchanged.
 try:

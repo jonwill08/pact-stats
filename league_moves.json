@@ -168,5 +168,21 @@
   "Team Mace": "SonSonder",
   "Team Tre": "szning",
   "Team Algorithm": "SLIMEMAL80"
- }
+ },
+ "CONTRACTS4": [
+  {"team": "Team Cut", "used": 9, "cap": 12, "note": "Pre-Season 4 update, posted Dec 17 · 10:25 AM as Team Bru/Moh. Says 2 roster spots left.", "rows": [
+   ["jolo117", "jolo117", "4 yrs (2 left)", "2 yrs", "ok", "Season 3 deal (4 yrs, 3 left) with the finished year off. Posted with 🪝🔒."],
+   ["(C) Bru", "bruisercarter", "3 yrs · guaranteed starter", "3 yrs", "ok", "His Season 3 re-signing (4 yrs, guaranteed starter) with the finished year off. The Season 3 sheet also had a player option; this post doesn't mention it."],
+   ["LAAM 1-5", "Mohskee420", "3 yrs · guaranteed starter · player option (1 left)", "1 yr", "ok", "Season 3 deal with the finished year off. Award winner, so the option is allowed."],
+   ["steez!", "Steezonaut", "4 yrs + player option (3 left)", "3 yrs", "ok", "His Season 3 re-signing, terms now posted. Award winner (Season 2 DPOY), so the option is allowed."]
+  ], "fix": "9 of 12 tokens used, 3 left. Two guaranteed starters (Bru, LAAM), under the max of 3. Mr_Henry504 and EXGKILLA aren't listed: both were on 1-year deals that ended, so they're free agents. Cut says 2 roster spots are left with four players, which matches a 6-player limit, not the 8 the site and bot use."},
+  {"team": "Team Mace", "used": 10, "cap": 12, "note": "Pre-Season 4 update, posted Dec 17 · 10:39 AM. Says 0 roster spots left.", "rows": [
+   ["Slummy20", "Slummyy20", "2 yrs + player option", "2 yrs", "ok", "Season 3 deal (3 yrs + player option) with the finished year off. Award winner, so the option is allowed."],
+   ["Cam", "BLACKMIGO141", "2 yrs + player option", "2 yrs", "ok", "Season 3 deal (4 yrs, 3 left) with the finished year off. Award winner, so the option is allowed. The Season 3 sheet also had him as a guaranteed starter; this post doesn't say."],
+   ["Baron Davis", null, "2 yrs", "2 yrs", "warn", "New deal after his 1-year Tre contract ended. Gamertag still needed."],
+   ["IIHARRYII", "IIHARRYII", "2 yrs", "2 yrs", "warn", "His Season 3 deal was a reserve contract, and reserves go to free agency and can't be re-signed. Needs an admin call on whether this counts as a new free-agent signing."],
+   ["Evan", "E_vO94", "1 yr", "1 yr", "ok", "Season 3 deal (2 yrs) with the finished year off."],
+   ["BWillz22", "B_W1llz22", "1 yr", "1 yr", "ok", "Season 3 re-signing (2 yrs) with the finished year off."]
+  ], "fix": "10 of 12 tokens used, 2 left. Ju1ce isn't listed (his 1-year reserve deal ended). GGucci187 isn't listed either, though Mace extended him 2 years on Dec 16, so he should still be under contract unless he was released or traded. Mace says 0 roster spots are left with six players, which matches a 6-player limit, not the 8 the site and bot use."}
+ ]
 }
