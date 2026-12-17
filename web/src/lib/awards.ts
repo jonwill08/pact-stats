@@ -8,6 +8,7 @@ export { rankMove, type RankMove };
 export const CHAMPION: Partial<Record<SeasonKey, string>> = {
   s1: 'Team Tone',
   s2: 'Team EJ',
+  s3: 'Team Algorithm',
 };
 
 export interface RaceRow {

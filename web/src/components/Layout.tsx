@@ -6,6 +6,8 @@ import { cx, shortTeam } from '../lib/format';
 import { gameHash, parseRoute, playerHash, teamHash, viewHash } from '../lib/hash';
 import { useRoute } from '../lib/useRoute';
 import { Logo } from './ui';
+import { buildBracket } from '../lib/bracket';
+import type { SeasonData } from '../types';
 
 const NAV: { id: string; label: string; pages: { id: string; label: string }[] }[] = [
   { id: 'home', label: 'Home', pages: [{ id: 'home', label: 'Home' }] },
@@ -70,10 +72,12 @@ function goSeason(next: SeasonKey) {
   else location.hash = viewHash(next, r.view || 'home');
 }
 
-/** Footer wording: the current season is in progress, a season with no games hasn't started, older ones are final. */
-function seasonStatus(season: SeasonKey, data: { games: unknown[] }) {
-  if (season === CURRENT) return ' is in progress.';
+/** Footer wording: a season with no games hasn't started, one whose Final is decided (or that a later season
+ *  has overtaken) is final, otherwise the current season is in progress. */
+function seasonStatus(season: SeasonKey, data: SeasonData) {
   if (!data.games.length) return ' hasn’t started.';
+  if (buildBracket(data)?.champion) return ' is final.';
+  if (season === CURRENT) return ' is in progress.';
   return ' is final.';
 }
 

@@ -1006,7 +1006,11 @@ const AW3O=[
  {name:"All-Pact 1st Team",w:["JohnnyNoHands","IICertifiedII","Mohskee420","EXGKILLA","omgimsobricked"],note:"Unanimous."},
  {name:"All-Pact 2nd Team",w:["ImBugzBunnyy","LILVEEJR","Sam_iwnl1","rkwilli35_","J007_XL"],note:"J007_XL on 3 of 5 ballots; the other four unanimous."},
  {name:"Most Improved",w:["Mohskee420"],note:"Unanimous. jolo117 12, StayPaidTwan 4, LILVEEJR 3, omgimsobricked 1."},
- {name:"All-Pact 1st Team Defense",w:["Sam_iwnl1","Mohskee420","JohnnyNoHands","LILVEEJR","J007_XL"],note:"Unanimous."}];
+ {name:"All-Pact 1st Team Defense",w:["Sam_iwnl1","Mohskee420","JohnnyNoHands","LILVEEJR","J007_XL"],note:"Unanimous."},
+ // Finals MVP: best total Game Score among the champions (Team Algorithm) across Finals G1–G3 (games 363–365).
+ {name:"Finals MVP",w:["JohnnyNoHands"],note:"Best Game Score on the champions across the Final: 34.4 total, 11.5 per game (11.0 pts, 6.7 reb, 1.7 ast). VenmoNote 33.3."}];
+// Season 3 champions: Team Algorithm players in the Finals box scores, captain SLIMEMAL80 first.
+const S3CHAMPS=["SLIMEMAL80","rkwilli35_","VenmoNote","JohnnyNoHands","TOP1ALLTIME"];
 function officialS2(){
  const tm=n=>{const r=ALLDATA.s2.players.find(p=>p.player===n);return r?r.team.replace(/^Team /,""):""};
  return AW2O.map(a=>a.pending?`<div class="aw"><div class="awh"><h3>${a.name}</h3><span class="pill live">Voting</span></div><p class="awnote">Still being voted on in #award-voting.</p></div>`:
@@ -1041,6 +1045,7 @@ function awardBadges(name){
  const out=[];const B=(cls,t,sm)=>{t=t.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D]+\s*/u,"");if(/Generationally Ass/.test(t))cls="bad";out.push(`<span class="awb ${cls}">${t}<small>${sm}</small></span>`)};
  if(S1CHAMPS.includes(name))B("win","🏆 Champion","Season 1 · Team Tone");
  if(S2CHAMPS.includes(name))B("win","🏆 Champion","Season 2 · Team EJ");
+ if(S3CHAMPS.includes(name))B("win","🏆 Champion","Season 3 · Team Algorithm");
  AW.filter(a=>!a.team&&winners(a).some(x=>x.p===name)).forEach(a=>B("win","🏅 "+a.name,"Season 1"));
  AW2O.filter(a=>!a.pending&&a.w.includes(name)).forEach(a=>B("win","🏅 "+a.name,"Season 2"));
  const L=careerOf("reg"),me=L.find(a=>a.n===name);

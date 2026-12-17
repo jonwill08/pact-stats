@@ -174,7 +174,8 @@
    361,
    362,
    363,
-   364
+   364,
+   365
   ],
   "playoff_labels": {
    "351": "Round 1 G1",
@@ -190,7 +191,8 @@
    "361": "Semifinals G1",
    "362": "Semifinals G2",
    "363": "Final G1",
-   "364": "Final G2"
+   "364": "Final G2",
+   "365": "Final G3"
   },
   "series": [
    {
@@ -251,7 +253,8 @@
     "round": "Final \u00b7 #1 Algorithm vs #2 Vee",
     "ids": [
      363,
-     364
+     364,
+     365
     ],
     "a": "Team Algorithm",
     "b": "Team Vee"

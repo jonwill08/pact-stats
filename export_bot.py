@@ -45,11 +45,26 @@ for t in C['CONTRACTS3']:
     names = [r[1] for r in t['rows'] if r[1] and not str(r[0]).startswith(('Gone', 'Released', 'Cut'))]
     cap = C['CAPT3'].get(t['team'])
     rost[t['team']] = ([cap] if cap and cap not in names else []) + names
-S['3'].update(status='final' if int(CUR) > 3 else 'in progress', captains=C['CAPT3'], rosters=rost,
+def _final_winner(season):
+    # Winner of a decided Final series (best of 3), or None while it's still open.
+    for x in season.get('series') or []:
+        if str(x.get('round', '')).lower().startswith('final'):
+            if (x.get('wa') or 0) >= 2:
+                return x.get('a')
+            if (x.get('wb') or 0) >= 2:
+                return x.get('b')
+    return None
+S3_CHAMP = _final_winner(S['3'])
+S['3'].update(status='final' if S3_CHAMP or int(CUR) > 3 else 'in progress', captains=C['CAPT3'], rosters=rost,
               awards=[{'award': a['name'], 'players': a['w'], 'note': a.get('note', '')} for a in (C['AW3O'] if isinstance(C.get('AW3O'), list) else [])])
+if S3_CHAMP:
+    S['3']['champion'] = S3_CHAMP
 for k in S:
     if int(k) > 3:
-        S[k].update(status='not started' if not S[k]['games'] else ('in progress' if k == CUR else 'final'), awards=[])
+        champ = _final_winner(S[k])
+        S[k].update(status='not started' if not S[k]['games'] else ('final' if champ or k != CUR else 'in progress'), awards=[])
+        if champ:
+            S[k]['champion'] = champ
 import math
 def qm(d):
     g = [x for x in d['games'] if not x.get('playoff')]

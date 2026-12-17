@@ -106,6 +106,7 @@ export function PlayerPage({ name }: { name: string }) {
   const badges: { t: string; s: string; win?: boolean }[] = [];
   if (consts.S1CHAMPS.includes(name)) badges.push({ t: 'Champion', s: 'Season 1 · Team Tone', win: true });
   if (consts.S2CHAMPS.includes(name)) badges.push({ t: 'Champion', s: 'Season 2 · Team EJ', win: true });
+  if (consts.S3CHAMPS.includes(name)) badges.push({ t: 'Champion', s: 'Season 3 · Team Algorithm', win: true });
   for (const a of consts.AW) if (!a.team && a.players.some((x) => x[0] === name)) badges.push({ t: a.name, s: 'Season 1', win: true });
   for (const a of consts.AW2O) if (!a.pending && a.w?.includes(name)) badges.push({ t: a.name, s: 'Season 2', win: true });
   for (const a of consts.AW3O) if (!a.pending && a.w?.includes(name)) badges.push({ t: a.name, s: 'Season 3', win: true });
