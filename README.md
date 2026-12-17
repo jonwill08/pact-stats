@@ -70,6 +70,7 @@ Top-level keys (other keys are allowed and ignored by the site):
     - `yearsLeft`: `"1 yr"`, `"2 yrs"` … or `null` for players who left.
     - `status`: `"ok"`, `"warn"` or `"bad"`.
     - `why`: one sentence explaining the status (can be `""`).
+- **`CONTRACTS4`**: the Season 4 book after the rollover, same shape as `CONTRACTS3`.
 - **`CAPT3`**: `{"Team EJ": "wristfroze5379", ...}`, team → captain gamertag.
 
 The Season 3 roster the site and bot use is `CAPT3` plus every `CONTRACTS3` row with a
@@ -170,6 +171,10 @@ What it works out, using the written contract rules:
 - **Expiring after S3**: active contract rows with 1 year left. Reserve deals are marked, since a
   reserve goes to free agency and can't be re-signed. An open team or player option on a 1-year deal
   is marked with who holds it. A player with an open team option can also be re-signed.
+- **Re-sign limit (Jon, Dec 17)**: in the offseason a team can re-sign any number of its expiring
+  players. The one re-sign limit applies only during the regular season and the playoffs. The
+  extension limit is unchanged at 1. `resign_slots` is `null` (no limit), and `offseason_resigns`
+  lists the team's re-signs dated Dec 17 (end of the S3 Finals) or later.
   A 1-year deal whose option is marked exercised or opted in (M50, Mr_Henry504, EmanDaGawd2140)
   is treated as expiring but marked "needs admin confirmation".
 - **Carries into S4**: every other active row, with years left minus one. Rows with no years posted
@@ -199,6 +204,23 @@ backward compatible), drop the finished year from each row, move expiring and re
 agency, apply the re-signings, extensions and option decisions that were posted, and recompute tokens.
 The site and bot would then read `CONTRACTS4` once Season 4 starts. Keep `CONTRACTS3` as the Season 3
 record.
+
+**Season 4 rollover (done Dec 17, 2026).** Jon said to subtract one year now, except the playoff re-signs,
+which are fresh. `python3 scripts/rollover_s4.py` writes `CONTRACTS4` from `CONTRACTS3` (and
+`--check` verifies it). `CONTRACTS3` is unchanged.
+
+- Every active contract loses one year. A 1-year deal becomes `0 yrs` and stays on the sheet as expiring,
+  so the re-sign / free agency step can still act on it. A reserve at 0 yrs goes to free agency.
+- Fresh, full length kept: omgimsobricked (EJ), bruisercarter (Cut), ImBugzBunnyy (Tone). Jon confirmed on Dec 17 that all three became
+  official on Dec 17. Also the playoff extensions GGucci187 (Dec 16, 2 yrs) and B Evans 4
+  (Dec 14, length not posted). The fresh list is `FRESH` in the script.
+- A 1-year deal with an open team option (Rayskii914, Bljr4) becomes the option year: `1 yr`, marked
+  "option year", 0 tokens. M50, Mr_Henry504 and EmanDaGawd2140 go to 0 yrs and stay "needs admin confirmation".
+- `used` on `CONTRACTS4` is the S4 token count. It is `null` when a carried row has no posted length.
+  Team Algorithm's S4 cap is 13.
+- The S4 contracts page (`#s4-league-contracts`) shows `CONTRACTS4`. `league.json` `contracts` becomes
+  `CONTRACTS4`, and the Season 3 book is published as `contracts_s3`. The offseason page reads `CONTRACTS4`
+  when it exists, so it no longer subtracts a year a second time.
 
 ## Deploy
 

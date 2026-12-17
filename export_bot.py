@@ -92,6 +92,13 @@ out = dict(league='Pact Elite Basketball', current_season=CUR, game_minutes=20,
            hidden=HIDDEN, nicknames=C.get('NICK') or {}, seasons=S,
            contracts=EXTRA.get('CONTRACTS3', []), transactions=EXTRA.get('TX', []), contract_rules=EXTRA.get('CRULES', []),
            season2_reviews=EXTRA.get('RV', []), season3_previews=EXTRA.get('PV3', []), media_day=EXTRA.get('MD', []), career_events=EXTRA.get('CAREER', {}))
+# Season 4 contract rollover: once CONTRACTS4 exists in league_moves.json it is the current contract book, so
+# league.json "contracts" is CONTRACTS4 and the Season 3 book moves to a new "contracts_s3" key.
+_moves = json.load(open('league_moves.json'))
+if isinstance(_moves.get('CONTRACTS4'), list) and _moves['CONTRACTS4']:
+    out['contracts_s3'] = out['contracts']
+    out['contracts'] = strip(_moves['CONTRACTS4'])
+    out['contract_season'] = '4'
 # Offseason projection (expiring players, free agents, S4 carry-over). Extra key; existing keys unchanged.
 try:
     import offseason

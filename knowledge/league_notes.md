@@ -16,7 +16,7 @@ These notes are the bot's background knowledge. Stats, contracts, transactions, 
 
 ## Contract rules (short version)
 - Each team has a token cap (12; champions get a 13th). A contract costs one token per year.
-- Offseason: the finished season comes off every contract. Each team can **re-sign 1** expiring player and **extend 1** player; those are separate.
+- Offseason: the finished season comes off every contract. In the offseason a team can re-sign **any number** of its expiring players, and can **extend 1** player; re-signs and extensions are separate. The one re-sign limit applies only during the regular season and the playoffs (Jon, Dec 17).
 - Reserve contracts: at least 1, at most 2 per team. A player who is new to the league and signed right away must be on a reserve contract.
 - Player options are only allowed for award winners.
 

@@ -11,7 +11,7 @@ function Name({ p, known }: { p: string; known: boolean }) {
   return known ? <PlayerLink name={p} season="s3" /> : <span className="font-semibold">{p}<span className="ml-1 text-[11px] font-normal text-muted">(no gamertag)</span></span>;
 }
 
-function TeamCard({ t }: { t: OffTeam }) {
+function TeamCard({ t, rolled }: { t: OffTeam; rolled: boolean }) {
   const carryStay = t.carry;
   return (
     <Card>
@@ -39,7 +39,7 @@ function TeamCard({ t }: { t: OffTeam }) {
         </ul>
       ) : <p className="text-sm text-muted">Nobody.</p>}
       {t.expiring.some((e) => e.can_resign) && (
-        <p className="mt-1 text-xs text-muted">Can re-sign 1 of: {t.resign_candidates.join(', ')}. Can also extend 1 player who isn't expiring. Both happen before S4 free agency.</p>
+        <p className="mt-1 text-xs text-muted">Can re-sign any of: {t.resign_candidates.join(', ')} (no limit on offseason re-signs). Can also extend 1 player who isn't expiring. Both happen before S4 free agency.{t.offseason_resigns?.length ? ` Offseason re-signs so far: ${t.offseason_resigns.join(', ')}.` : ''}</p>
       )}
 
       {t.options.length > 0 && (
@@ -67,7 +67,7 @@ function TeamCard({ t }: { t: OffTeam }) {
         </>
       )}
 
-      <h3 className="mt-3 text-[11px] font-semibold uppercase tracking-wider text-muted">Projected for Season 4 (years left minus one)</h3>
+      <h3 className="mt-3 text-[11px] font-semibold uppercase tracking-wider text-muted">{rolled ? 'Season 4 contracts (rollover applied, fresh playoff re-signs marked)' : 'Projected for Season 4 (years left minus one)'}</h3>
       <div className="scroll-table mt-1">
         <table>
           <thead><tr><th>Player</th><th>S3 left</th><th>S4 left</th><th>Note</th></tr></thead>
@@ -91,7 +91,7 @@ function TeamCard({ t }: { t: OffTeam }) {
 const GROUPS: { key: FreeAgent['status']; title: string; sub: string }[] = [
   { key: 'available', title: 'Available now', sub: 'Released or cut and not signed since.' },
   { key: 'unclear', title: 'Unclear', sub: 'Played in Season 3 but on no contract sheet (admins haven\'t said whether they are free agents), or probably already on a sheet under a display name with no gamertag.' },
-  { key: 'projected', title: 'Projected after Season 3', sub: 'Under contract now; the deal ends when Season 3 comes off. Each team can re-sign one of its own expiring, non-reserve players first.' },
+  { key: 'projected', title: 'Projected after Season 3', sub: 'Under contract now; the deal ends when Season 3 comes off. Each team can re-sign any of its own expiring, non-reserve players first.' },
 ];
 
 export function Offseason() {
@@ -105,7 +105,9 @@ export function Offseason() {
       <PageHead
         kicker="League · Season 3 → Season 4"
         title="Offseason"
-        sub="A projection computed from the Season 3 contracts and transactions. Nothing here has been applied: the Season 3 book stays as posted until an admin approves the rollover."
+        sub={data.rolled_over
+          ? 'The Season 4 rollover is applied: one year off every contract, except playoff re-signs and extensions, which are fresh. The Season 3 book stays as the Season 3 record. Players at 0 yrs are expiring and can be re-signed before S4 free agency, with no limit on offseason re-signs.'
+          : 'A projection computed from the Season 3 contracts and transactions. Nothing here has been applied: the Season 3 book stays as posted until an admin approves the rollover.'}
       />
       <div className="mb-3 grid gap-3 sm:grid-cols-3">
         <Card><p className="text-xs text-muted">Expiring after S3</p><p className="nums font-display text-3xl font-extrabold">{expCount}</p></Card>
@@ -115,7 +117,7 @@ export function Offseason() {
       <p className="mb-4 text-sm text-muted">{data.note}</p>
 
       <div className="grid gap-3 lg:grid-cols-2">
-        {data.teams.map((t) => <TeamCard key={t.team} t={t} />)}
+        {data.teams.map((t) => <TeamCard key={t.team} t={t} rolled={!!data.rolled_over} />)}
       </div>
 
       <h2 className="mb-2 mt-8 font-display text-2xl font-bold uppercase">Free agents</h2>

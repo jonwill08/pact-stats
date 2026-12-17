@@ -112,8 +112,31 @@ class RealData(unittest.TestCase):
         for t in self.o['teams']:
             for c in t['carry']:
                 y = O.years_of(c['years_left'])
-                if c['deal'] != 'Captain' and y and y > 1:
+                if c['deal'] != 'Captain' and y and y > 1 and not c['note'].startswith('fresh'):
                     self.assertEqual(c['years_s4'], y - 1, c)
+                if c['note'].startswith('fresh') and y:
+                    self.assertEqual(c['years_s4'], y, c)
+
+    def test_rollover_matches_s4_book(self):
+        m = json.load(open('league_moves.json', encoding='utf-8'))
+        if not m.get('CONTRACTS4'):
+            self.skipTest('no rollover yet')
+        self.assertTrue(self.o['rolled_over'])
+        # CONTRACTS3 keeps the S3 years: nothing in it is marked as rolled over to 0 yrs.
+        for c in m['CONTRACTS3']:
+            for r in c['rows']:
+                self.assertNotEqual(O.years_of(r[3]), 0, r)
+                self.assertFalse(str(r[5] or '').startswith(('S4:', 'Fresh for S4')), r)
+        c4 = {c['team']: c for c in m['CONTRACTS4']}
+        for t in self.o['teams']:
+            rows = {(r[1] or r[0]): r for r in c4[t['team']]['rows']}
+            for c in t['carry']:
+                if c['deal'] == 'Captain':
+                    continue
+                r = rows.get(c['player']) or next(r for r in c4[t['team']]['rows'] if r[0] == c['display'])
+                self.assertEqual(c['years_s4'], O.years_of(r[3]), c)
+            if c4[t['team']]['used'] is not None:
+                self.assertEqual(t['projected_tokens'], c4[t['team']]['used'], t['team'])
 
     def test_free_agents_unique(self):
         names = [O.norm(f['player']) for f in self.o['free_agents']]
@@ -170,3 +193,18 @@ class JonRules(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class OffseasonResigns(unittest.TestCase):
+    def test_offseason_resigns_counted_from_dec_17_and_unlimited(self):
+        tx = [
+            {'d': 'Nov 7', 'team': 'Team A', 'type': 'Re-signed', 'who': ['early']},
+            {'d': 'Dec 17', 'team': 'Team A', 'type': 'Re-signed', 'who': ['one']},
+            {'d': 'Dec 18 · 3:00 PM', 'team': 'Team A', 'type': 'Re-signed', 'who': ['two']},
+            {'d': 'Dec 17', 'team': 'Team B', 'type': 'Re-signed', 'who': ['other']},
+        ]
+        self.assertEqual(O.offseason_resigns(tx, 'Team A'), ['one', 'two'])
+        m = moves([team('Team A', [['x', 'p', '1 yr', '1 yr', 'ok', '']])], tx=tx)
+        t = O.project(m)['teams'][0]
+        self.assertIsNone(t['resign_slots'])
+        self.assertEqual(t['offseason_resigns'], ['one', 'two'])
