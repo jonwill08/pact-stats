@@ -24,7 +24,8 @@ are ignored by the exporter. `ALIAS` still fails to extract; that is expected.
 - `games.json`, `games_s2.json`, `games_s3.json`, `games_s4.json` — raw box scores
 - `season_meta.json` — playoff labels, series, crew names, matchup rules
 - `compute2.py` — `python3 compute2.py s1|s2|s3` writes the season JSON, including playoff runs (average Game Score, 2+ games, graded-out lines left out)
-- `tpl.html` — legacy page, and the source of the constants the bot export reads
+- `league_moves.json` — transactions, Season 3 contracts and captains (hand-maintained; PactBot edits it too, see below)
+- `tpl.html` — legacy page, and the source of the other constants the bot export reads
 - `extract.js` — `node extract.js` writes `tplconsts.json`
 - `export_bot.py` — `python3 export_bot.py league.json`
 - `knowledge/league_notes.md` — published next to `league.json`
@@ -32,6 +33,50 @@ are ignored by the exporter. `ALIAS` still fails to extract; that is expected.
 - `web/` — the React app
 
 `compute2.py` adds an optional `nba` object on each regular-season player (closest NBA season and two runner-ups). `export_bot.py` copies player fields through, so `league.json` may include that object. No existing key is renamed or removed.
+
+## Transactions and contracts: `league_moves.json`
+
+`league_moves.json` is the hand-maintained source for the transaction log and the
+current (Season 3) contracts and rosters. It used to be the `TX`, `CONTRACTS3` and
+`CAPT3` constants inside `tpl.html`. PactBot also edits this file: when an admin
+approves a move from #transactions, the bot commits the change here through the
+GitHub API, and the next deploy rebuilds `consts.json` and `league.json` from it.
+
+It is **not** a generated file. Edit it by hand or let the bot edit it.
+`node extract.js` copies these three keys into `tplconsts.json` unchanged, and
+`build.py` inlines the file into the legacy one-page build in place of `__MOVES__`.
+
+Top-level keys (other keys are allowed and ignored by the site):
+
+- **`TX`**: the transaction log, oldest first (the site shows it newest first). Each entry:
+  - `d` (string): when it was posted, free text, e.g. `"Dec 16 · 9:30 PM"` or `"Dec 14"`.
+  - `team` (string): `"Team Mace"`, or `"League"` for rulings.
+  - `type` (string): one of `Signed`, `Released`, `Waived`, `Cut`, `Trade`, `Re-signed`,
+    `Extension`, `Option`, `Retired`, `Un-retired`, `Returned`, `Announced`, `Ruling`, `Ownership`.
+    The CSS class on the site is the lowercased type with non-letters removed.
+  - `who` (array of strings): gamertags (use a display name only if the gamertag is unknown).
+  - `note` (string): one plain sentence. Optional `note2`.
+- **`CONTRACTS3`**: one object per team, in display order:
+  `{"team", "used", "cap", "note", "rows", "fix"}`.
+  - `used` / `cap` (number or `null`): tokens used and the team's cap (12, +1 per title).
+  - `note` (string): where the sheet came from, e.g. `"posted Nov 27"`.
+  - `fix` (string): the plain-language summary shown under the sheet.
+  - `rows`: each row is `[display, gamertag|null, deal, yearsLeft|null, status, why]`:
+    - `display`: the name on the posted sheet. `"Gone"` (traded away), `"Cut"` or
+      `"Released"` marks a player who left; he stays on the old team's sheet but
+      off its roster.
+    - `gamertag`: the player's gamertag, or `null` if unknown.
+    - `deal`: the terms as text, e.g. `"2 yrs · guaranteed starter · player option"`, `"1 yr · reserve"`, `"Traded"`.
+    - `yearsLeft`: `"1 yr"`, `"2 yrs"` … or `null` for players who left.
+    - `status`: `"ok"`, `"warn"` or `"bad"`.
+    - `why`: one sentence explaining the status (can be `""`).
+- **`CAPT3`**: `{"Team EJ": "wristfroze5379", ...}`, team → captain gamertag.
+
+The Season 3 roster the site and bot use is `CAPT3` plus every `CONTRACTS3` row with a
+gamertag whose display isn't `Gone` / `Cut` / `Released`.
+
+Layout: one transaction or contract row per line. `python3 scripts/format_moves.py`
+rewrites the file in that layout (`--check` only verifies it); PactBot writes the same layout.
 
 ## Local dev
 
