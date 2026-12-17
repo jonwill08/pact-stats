@@ -122,7 +122,11 @@ class RealData(unittest.TestCase):
         if not m.get('CONTRACTS4'):
             self.skipTest('no rollover yet')
         self.assertTrue(self.o['rolled_over'])
-        self.assertEqual(m['CONTRACTS3'], json.load(open('/tmp/lm_before.json'))['CONTRACTS3'] if os.path.exists('/tmp/lm_before.json') else m['CONTRACTS3'])
+        # CONTRACTS3 keeps the S3 years: nothing in it is marked as rolled over to 0 yrs.
+        for c in m['CONTRACTS3']:
+            for r in c['rows']:
+                self.assertNotEqual(O.years_of(r[3]), 0, r)
+                self.assertFalse(str(r[5] or '').startswith(('S4:', 'Fresh for S4')), r)
         c4 = {c['team']: c for c in m['CONTRACTS4']}
         for t in self.o['teams']:
             rows = {(r[1] or r[0]): r for r in c4[t['team']]['rows']}

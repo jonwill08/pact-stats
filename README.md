@@ -207,8 +207,8 @@ which are fresh. `python3 scripts/rollover_s4.py` writes `CONTRACTS4` from `CONT
 
 - Every active contract loses one year. A 1-year deal becomes `0 yrs` and stays on the sheet as expiring,
   so the re-sign / free agency step can still act on it. A reserve at 0 yrs goes to free agency.
-- Fresh, full length kept: omgimsobricked (EJ), bruisercarter (Cut), ImBugzBunnyy (Tone). Their dates are
-  only logged as "Since Dec 10". Also the playoff extensions GGucci187 (Dec 16, 2 yrs) and B Evans 4
+- Fresh, full length kept: omgimsobricked (EJ), bruisercarter (Cut), ImBugzBunnyy (Tone). Jon confirmed on Dec 17 that all three became
+  official on Dec 17. Also the playoff extensions GGucci187 (Dec 16, 2 yrs) and B Evans 4
   (Dec 14, length not posted). The fresh list is `FRESH` in the script.
 - A 1-year deal with an open team option (Rayskii914, Bljr4) becomes the option year: `1 yr`, marked
   "option year", 0 tokens. M50, Mr_Henry504 and EmanDaGawd2140 go to 0 yrs and stay "needs admin confirmation".

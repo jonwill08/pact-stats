@@ -29,9 +29,9 @@ import format_moves  # noqa: E402
 
 # (team, gamertag or display, why). Playoff window: Dec 14 (Round 1, games 351-358) to the Final, game 365.
 FRESH = {
-    ('Team EJ', 'omgimsobricked'): 'Ahmad re-signed him for 2 yrs + player option, then traded him to EJ for Symmph. Logged as "Since Dec 10", exact date not given; treated as a playoff re-sign, confirm.',
-    ('Team Cut', 'bruisercarter'): 'Cut re-signed him for 4 yrs + player option. Logged as "Since Dec 10", exact date not given; treated as a playoff re-sign, confirm.',
-    ('Team Tone', 'ImBugzBunnyy'): 'Tone re-signed him for 2 yrs. Logged as "Since Dec 10", exact date not given; treated as a playoff re-sign, confirm.',
+    ('Team EJ', 'omgimsobricked'): 'Ahmad re-signed him for 2 yrs + player option, then traded him to EJ for Symmph. Official Dec 17, after the S3 Finals, so it is fresh.',
+    ('Team Cut', 'bruisercarter'): 'Cut re-signed him for 4 yrs + player option. Official Dec 17, after the S3 Finals, so it is fresh.',
+    ('Team Tone', 'ImBugzBunnyy'): 'Tone re-signed him for 2 yrs. Official Dec 17, after the S3 Finals, so it is fresh.',
     ('Team Mace', 'GGucci187'): 'Extended 2 yrs on Dec 16, during the Finals. Extension treated as fresh, confirm.',
     ('Team Algorithm', 'B Evans 4'): 'Extended Dec 14 (Round 1 day), length not posted. Extension treated as fresh, confirm the length.',
 }
