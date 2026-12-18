@@ -1,25 +1,27 @@
 /** @type {import('tailwindcss').Config} */
+const token = (name) => `color-mix(in srgb, var(${name}) calc(<alpha-value> * 100%), transparent)`;
+
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        bg: 'var(--bg)',
-        elev: 'var(--elev)',
-        panel: 'var(--panel)',
-        fg: 'var(--fg)',
-        muted: 'var(--muted)',
-        line: 'var(--line)',
-        accent: 'var(--accent)',
-        soft: 'var(--soft)',
-        ink: 'var(--ink)',
-        gold: 'var(--gold)',
-        good: 'var(--good)',
-        bad: 'var(--bad)',
-        head: 'var(--head)',
-        ice: 'var(--ice)',
-        baby: 'var(--baby)',
-        navy: 'var(--navy)',
+        bg: token('--bg'),
+        elev: token('--elev'),
+        panel: token('--panel'),
+        fg: token('--fg'),
+        muted: token('--muted'),
+        line: token('--line'),
+        accent: token('--accent'),
+        soft: token('--soft'),
+        ink: token('--ink'),
+        gold: token('--gold'),
+        good: token('--good'),
+        bad: token('--bad'),
+        head: token('--head'),
+        ice: token('--ice'),
+        baby: token('--baby'),
+        navy: token('--navy'),
       },
       fontFamily: {
         display: ['"Barlow Condensed"', 'Arial Narrow', 'sans-serif'],
