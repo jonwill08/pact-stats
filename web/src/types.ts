@@ -215,7 +215,7 @@ export type ContractRow = [string, string | null, string, string | null, string,
 
 export interface Contract {
   team: string;
-  used: number;
+  used: number | null;
   cap: number;
   note?: string;
   rows: ContractRow[];
