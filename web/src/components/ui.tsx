@@ -8,8 +8,19 @@ import { useLeague } from '../data/LeagueContext';
 export function Logo({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 40 40" aria-hidden="true">
-      <circle cx="20" cy="20" r="17.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M20 2.5v35M2.5 20h35M7.6 7.6c5.2 5.2 5.2 19.6 0 24.8M32.4 7.6c-5.2 5.2-5.2 19.6 0 24.8" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <rect x="1.5" y="1.5" width="37" height="37" rx="8" fill="var(--gold)" />
+      <text
+        x="20"
+        y="26.2"
+        textAnchor="middle"
+        fontFamily="Barlow Condensed, Arial Narrow, sans-serif"
+        fontSize="18"
+        fontStyle="italic"
+        fontWeight="800"
+        fill="var(--navy)"
+      >
+        PE
+      </text>
     </svg>
   );
 }
@@ -19,7 +30,7 @@ export function PageHead({ kicker, title, sub, children }: { kicker?: string; ti
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
         {kicker && <div className="kicker">{kicker}</div>}
-        <h1 className="font-display text-[2rem] font-extrabold uppercase leading-none tracking-wide sm:text-4xl">{title}</h1>
+        <h1 className="font-display text-[2.15rem] font-extrabold uppercase italic leading-none tracking-wide sm:text-5xl">{title}</h1>
         {sub && <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{sub}</p>}
       </div>
       {children}
@@ -28,7 +39,7 @@ export function PageHead({ kicker, title, sub, children }: { kicker?: string; ti
 }
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <section className={cx('rounded-lg border border-line bg-panel p-4 shadow-card', className)}>{children}</section>;
+  return <section className={cx('rounded-lg border border-line p-4 shadow-card', className?.includes('bg-') ? className : cx('bg-panel', className))}>{children}</section>;
 }
 
 export function Seg({ label, value, options, onChange }: { label: string; value: string; options: { id: string; label: string }[]; onChange: (id: string) => void }) {
@@ -93,7 +104,7 @@ export function StatCell({ label, value, sub, tone }: { label: string; value: st
   return (
     <div className="rounded-md bg-bg px-2.5 py-2">
       <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">{label}</div>
-      <div className={cx('nums font-mono text-lg font-semibold leading-tight', tone === 'good' && 'text-good', tone === 'bad' && 'text-bad')}>{value}</div>
+      <div className={cx('nums text-lg font-semibold leading-tight', tone === 'good' && 'text-good', tone === 'bad' && 'text-bad')}>{value}</div>
       {sub && <div className="text-[11px] text-muted">{sub}</div>}
     </div>
   );

@@ -7,6 +7,7 @@ import { gameHash, parseRoute, playerHash, teamHash, viewHash } from '../lib/has
 import { useRoute } from '../lib/useRoute';
 import { Logo } from './ui';
 import { buildBracket } from '../lib/bracket';
+import { applyTheme, persistTheme, type ThemeName } from '../lib/theme';
 import type { SeasonData } from '../types';
 
 const NAV: { id: string; label: string; pages: { id: string; label: string }[] }[] = [
@@ -98,7 +99,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const [active, setActive] = useState(0);
   const box = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const [theme, setTheme] = useState(() => document.documentElement.getAttribute('data-theme') || 'dark');
+  const [theme, setTheme] = useState<ThemeName>(() => (document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'));
 
   const hits = useMemo(() => {
     const query = q.trim().toLowerCase();
@@ -161,9 +162,14 @@ export function Layout({ children }: { children: ReactNode }) {
 
   function toggleTheme() {
     const next = theme === 'light' ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('pact-theme', next);
+    applyTheme(next);
+    persistTheme(next);
     setTheme(next);
+  }
+
+  function sectionHref(id: string) {
+    const first = NAV.find((n) => n.id === id)?.pages.find((p) => season !== 's1' || (p.id !== 'league-contracts' && p.id !== 'league-moves' && p.id !== 'league-offseason'));
+    return viewHash(season, first?.id ?? id);
   }
 
   return (
@@ -171,10 +177,10 @@ export function Layout({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
         <div className="mx-auto flex max-w-site flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3">
           <a href={viewHash(season, 'home')} className="hit flex items-center gap-3">
-            <Logo className="h-9 w-9 text-accent" />
+            <Logo className="h-9 w-9" />
             <div>
-              <div className="font-display text-[1.65rem] font-extrabold uppercase leading-none tracking-wide">
-                Pact <span className="text-accent">Elite</span>
+              <div className="font-display text-[1.75rem] font-extrabold uppercase italic leading-none tracking-wide">
+                Pact Elite
               </div>
               <div className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">NBA 2K27 crew league</div>
             </div>
@@ -239,13 +245,12 @@ export function Layout({ children }: { children: ReactNode }) {
             )}
           </div>
         </div>
-        <nav className="h-scroll" aria-label="Sections">
+        <nav className="hidden h-scroll md:block" aria-label="Sections">
           <div className="mx-auto flex w-max min-w-full max-w-site gap-1 px-3">
           {NAV.map((n) => {
-            const first = n.pages.find((p) => season !== 's1' || (p.id !== 'league-contracts' && p.id !== 'league-moves' && p.id !== 'league-offseason')) ?? n.pages[0];
             const on = n.id === tab.id;
             return (
-              <a key={n.id} href={viewHash(season, first.id)} aria-current={on ? 'page' : undefined} className={cx('hit shrink-0 border-b-2 px-3 py-2 text-sm font-semibold', on ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg')}>
+              <a key={n.id} href={sectionHref(n.id)} aria-current={on ? 'page' : undefined} className={cx('hit shrink-0 border-b-2 px-3 py-2 font-display text-base font-bold uppercase tracking-wide', on ? 'border-gold text-fg' : 'border-transparent text-muted hover:text-fg')}>
                 {n.label}
               </a>
             );
@@ -258,7 +263,7 @@ export function Layout({ children }: { children: ReactNode }) {
             {sub.map((p) => {
               const on = route.kind === 'view' && route.view === p.id;
               return (
-                <a key={p.id} href={viewHash(season, p.id)} aria-current={on ? 'page' : undefined} className={cx('hit shrink-0 px-3 py-2 text-xs font-semibold uppercase tracking-wide', on ? 'text-accent' : 'text-muted hover:text-fg')}>
+                <a key={p.id} href={viewHash(season, p.id)} aria-current={on ? 'page' : undefined} className={cx('hit shrink-0 border-b-2 px-3 py-2 text-xs font-semibold uppercase tracking-wide', on ? 'border-gold text-fg' : 'border-transparent text-muted hover:text-fg')}>
                   {p.label}
                 </a>
               );
@@ -287,11 +292,29 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      <main className="page mx-auto max-w-site px-4 py-6">{children}</main>
-      <footer className="mx-auto max-w-site px-4 pb-10 text-xs text-muted">
+      <main className="page mx-auto max-w-site px-4 py-6 pb-24 md:pb-6">{children}</main>
+      <footer className="mx-auto max-w-site px-4 pb-24 text-xs text-muted md:pb-10">
         Stats are computed from the league’s box scores. {SEASON_NAME[season]}
         {seasonStatus(season, data)} PactBot reads <span className="font-mono">league.json</span> from this site.
       </footer>
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-elev/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" aria-label="Mobile sections">
+        <div className="grid grid-cols-6">
+          {NAV.map((n) => {
+            const on = n.id === tab.id;
+            return (
+              <a
+                key={n.id}
+                href={sectionHref(n.id)}
+                aria-current={on ? 'page' : undefined}
+                className={cx('hit flex min-h-12 flex-col items-center justify-center px-0.5 py-1.5 text-center font-display text-[11px] font-bold uppercase leading-tight tracking-wide', on ? 'text-fg' : 'text-muted')}
+              >
+                <span className={cx('mb-1 h-0.5 w-5 rounded-full', on ? 'bg-gold' : 'bg-transparent')} aria-hidden="true" />
+                {n.label}
+              </a>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

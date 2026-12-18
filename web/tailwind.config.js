@@ -17,6 +17,9 @@ export default {
         good: 'var(--good)',
         bad: 'var(--bad)',
         head: 'var(--head)',
+        ice: 'var(--ice)',
+        baby: 'var(--baby)',
+        navy: 'var(--navy)',
       },
       fontFamily: {
         display: ['"Barlow Condensed"', 'Arial Narrow', 'sans-serif'],
@@ -27,7 +30,7 @@ export default {
         site: '72rem',
       },
       boxShadow: {
-        card: '0 1px 0 rgba(255,255,255,.04), 0 16px 40px rgba(0,0,0,.28)',
+        card: '0 1px 0 rgba(8,27,56,.04), 0 12px 28px rgba(8,27,56,.08)',
       },
     },
   },
