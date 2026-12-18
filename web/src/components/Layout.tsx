@@ -10,6 +10,16 @@ import { buildBracket } from '../lib/bracket';
 import { applyTheme, persistTheme, type ThemeName } from '../lib/theme';
 import type { SeasonData } from '../types';
 
+function NavIcon({ id, className }: { id: string; className?: string }) {
+  const common = { className, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
+  if (id === 'home') return <svg {...common}><path d="M4 11.5 12 4l8 7.5" /><path d="M7 10.5V20h10v-9.5" /></svg>;
+  if (id === 'players') return <svg {...common}><circle cx="9" cy="8" r="2.4" /><circle cx="16" cy="9" r="2" /><path d="M4.5 18.5c.6-3 2.6-4.5 4.5-4.5s3.9 1.5 4.5 4.5" /><path d="M13.2 14.4c1.3-.6 2.8-.5 4 .4 1 .8 1.6 2 1.8 3.7" /></svg>;
+  if (id === 'teams') return <svg {...common}><path d="M12 3.5 19 6.2v5.1c0 4.3-2.8 7.4-7 8.7-4.2-1.3-7-4.4-7-8.7V6.2L12 3.5Z" /></svg>;
+  if (id === 'games') return <svg {...common}><circle cx="12" cy="12" r="8" /><path d="M12 4c2.4 2.2 3.6 4.8 3.6 8S14.4 17.8 12 20c-2.4-2.2-3.6-4.8-3.6-8S9.6 6.2 12 4Z" /><path d="M4.4 10.2h15.2M4.4 13.8h15.2" /></svg>;
+  if (id === 'records') return <svg {...common}><path d="M8 20h8M12 16v4" /><path d="M7 4h10v4.2A5 5 0 0 1 12 13a5 5 0 0 1-5-4.8V4Z" /><path d="M7 6H4.8A2.8 2.8 0 0 0 7.6 9.6M17 6h2.2A2.8 2.8 0 0 1 16.4 9.6" /></svg>;
+  return <svg {...common}><path d="M5 19V9.5L12 5l7 4.5V19" /><path d="M9 19v-6h6v6" /></svg>;
+}
+
 const NAV: { id: string; label: string; pages: { id: string; label: string }[] }[] = [
   { id: 'home', label: 'Home', pages: [{ id: 'home', label: 'Home' }] },
   {
@@ -93,6 +103,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const tab = NAV.find((n) => n.pages.some((p) => p.id === view)) ?? NAV[0];
   const sub = tab.pages.filter((p) => season !== 's1' || (p.id !== 'league-contracts' && p.id !== 'league-moves' && p.id !== 'league-offseason'));
   const games = data.games.slice(-12).reverse();
+  const bareHome = route.kind === 'view' && route.view === 'home' && !/^#s\d+-/.test(route.raw || '');
 
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
@@ -174,10 +185,10 @@ export function Layout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-line bg-elev/95 backdrop-blur">
         <div className="mx-auto flex max-w-site flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3">
           <a href={viewHash(season, 'home')} className="hit flex items-center gap-3">
-            <Logo className="h-9 w-9" />
+            <Logo className="h-10 w-10" />
             <div>
               <div className="font-display text-[1.75rem] font-extrabold uppercase italic leading-none tracking-wide">
                 Pact Elite
@@ -186,9 +197,12 @@ export function Layout({ children }: { children: ReactNode }) {
             </div>
           </a>
           <div className="ml-auto flex items-center gap-2">
-            <div className="inline-flex rounded-md border border-line bg-elev p-0.5" role="group" aria-label="Season">
+            <span className="rounded-md border border-dashed border-line px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-muted" title="My Pact dashboard is planned for a later release">
+              My Pact
+            </span>
+            <div className="inline-flex rounded-md border border-line bg-soft p-0.5" role="group" aria-label="Season">
               {SEASONS.slice().reverse().map((s) => (
-                <button key={s} type="button" className={cx('hit rounded px-2.5 py-1 text-sm font-semibold', s === season ? 'bg-accent text-ink' : 'text-muted hover:text-fg')} aria-pressed={s === season} onClick={() => goSeason(s)}>
+                <button key={s} type="button" className={cx('hit rounded px-2.5 py-1 text-sm font-semibold', s === season ? 'bg-navy text-white' : 'text-muted hover:text-fg')} aria-pressed={s === season} onClick={() => goSeason(s)}>
                   S{s.slice(1)}
                 </button>
               ))}
@@ -273,8 +287,8 @@ export function Layout({ children }: { children: ReactNode }) {
         )}
       </header>
 
-      {games.length > 0 && (
-        <div className="h-scroll border-b border-line bg-elev/80">
+      {games.length > 0 && !bareHome && (
+        <div className="h-scroll border-b border-line bg-soft/80">
           <div className="mx-auto flex w-max gap-2 px-4 py-2" aria-label="Latest scores">
             {games.map((g) => {
               const [a, b] = g.sides;
@@ -292,7 +306,7 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      <main className="page mx-auto max-w-site px-4 py-6 pb-24 md:pb-6">{children}</main>
+      <main className={cx('page pb-24 md:pb-6', bareHome && route.season === CURRENT ? '' : 'mx-auto max-w-site px-4 py-6')}>{children}</main>
       <footer className="mx-auto max-w-site px-4 pb-24 text-xs text-muted md:pb-10">
         Stats are computed from the league’s box scores. {SEASON_NAME[season]}
         {seasonStatus(season, data)} PactBot reads <span className="font-mono">league.json</span> from this site.
@@ -308,7 +322,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 aria-current={on ? 'page' : undefined}
                 className={cx('hit flex min-h-12 flex-col items-center justify-center px-0.5 py-1.5 text-center font-display text-[11px] font-bold uppercase leading-tight tracking-wide', on ? 'text-fg' : 'text-muted')}
               >
-                <span className={cx('mb-1 h-0.5 w-5 rounded-full', on ? 'bg-gold' : 'bg-transparent')} aria-hidden="true" />
+                <NavIcon id={n.id} className={cx('mb-0.5 h-5 w-5', on ? 'text-gold' : 'text-muted')} />
                 {n.label}
               </a>
             );

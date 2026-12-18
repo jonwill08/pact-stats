@@ -10,13 +10,13 @@
   --baby: #89cff0;
   --gold: #d4a017;
   --navy: #081b38;
-  --bg: #e0f2ff;
+  --bg: #ffffff;
   --elev: #ffffff;
   --panel: #ffffff;
   --fg: #081b38;
   --muted: #5e6b7e;
-  --line: #b7d7ee;
-  --accent: #081b38;
+  --line: #d5e6f2;
+  --accent: #1a6f96;
   --soft: #e0f2ff;
   --ink: #ffffff;
   --gold-ink: #786426;
@@ -61,9 +61,7 @@ body {
   margin: 0;
   max-width: 100%;
   min-height: 100vh;
-  background:
-    radial-gradient(900px 320px at 100% -40px, color-mix(in oklab, var(--baby) 42%, transparent), transparent 55%),
-    var(--bg);
+  background: var(--bg);
   color: var(--fg);
   font-family: Barlow, system-ui, sans-serif;
 }
@@ -218,6 +216,56 @@ body {
 }
 .scroll-table td.sorted {
   background: color-mix(in oklab, var(--baby) 24%, var(--panel));
+}
+
+.hero-arena {
+  position: relative;
+  overflow: hidden;
+  color: #f7fbff;
+  background:
+    radial-gradient(ellipse 70% 80% at 78% 18%, rgba(212, 160, 23, 0.38), transparent 46%),
+    radial-gradient(ellipse 55% 70% at 12% 0%, rgba(137, 207, 240, 0.28), transparent 50%),
+    linear-gradient(180deg, #04101f 0%, #081b38 48%, #0b2748 100%);
+}
+.hero-arena::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(4, 16, 31, 0.78) 0%, rgba(4, 16, 31, 0.28) 48%, rgba(4, 16, 31, 0.08) 100%),
+    repeating-linear-gradient(90deg, transparent 0 46px, rgba(255, 255, 255, 0.035) 46px 47px);
+  pointer-events: none;
+}
+.hero-court {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -18%;
+  height: 58%;
+  border: 2px solid rgba(137, 207, 240, 0.28);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  pointer-events: none;
+}
+.hero-spot {
+  position: absolute;
+  width: 18rem;
+  height: 18rem;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(255, 236, 170, 0.28), transparent 68%);
+  filter: blur(2px);
+  pointer-events: none;
+}
+.token-bar {
+  height: 0.45rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--soft);
+}
+.token-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--baby), var(--gold));
 }
 
 .box th,

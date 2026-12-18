@@ -21,7 +21,7 @@ test('explicit pact-theme choices are preserved', () => {
 
 test('index.html starts light and only switches to dark for a saved dark choice', () => {
   assert.match(html, /<html lang="en" data-theme="light">/);
-  assert.match(html, /content="#E0F2FF"/);
+  assert.match(html, /content="#FFFFFF"/);
   assert.match(html, /localStorage\.getItem\('pact-theme'\)/);
   assert.match(html, /saved === 'dark' \? 'dark' : 'light'/);
   assert.match(html, /catch \(e\) \{\}/);

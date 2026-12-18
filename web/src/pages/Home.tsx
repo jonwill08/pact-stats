@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { SEASON_NAME } from '../types';
+import { CURRENT, SEASON_NAME, SEASONS, seasonNum, type Contract, type SeasonKey } from '../types';
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
 import { computeElo, gameLines, rateOf, seasonsThrough, type EloResult } from '../lib/analytics';
@@ -8,7 +8,10 @@ import { cx, fmt, shortTeam, signed } from '../lib/format';
 import { gbOf, isLive, lastN, schedLen, sortedStandings, streakOf, teamResults, unplayedText } from '../lib/standings';
 import { CHAMPION } from '../lib/awards';
 import { hall } from '../lib/records';
-import { Card, GameLink, PlayerLink, TeamLink } from '../components/ui';
+import { Card, GameLink, PlayerLink, TeamLink, TeamMark } from '../components/ui';
+import { buildBracket } from '../lib/bracket';
+import { gameHash, viewHash } from '../lib/hash';
+import { freeAgentRows } from '../lib/freeAgents';
 
 function Spark({ hist, lo, hi, maxLen }: { hist: number[]; lo: number; hi: number; maxLen: number }) {
   const W = 112;
@@ -26,9 +29,43 @@ function Spark({ hist, lo, hi, maxLen }: { hist: number[]; lo: number; hi: numbe
   );
 }
 
-export function Home() {
+function TrophyMark() {
+  return (
+    <svg viewBox="0 0 180 220" className="h-40 w-32 sm:h-52 sm:w-40" aria-hidden="true">
+      <ellipse cx="90" cy="204" rx="46" ry="8" fill="rgba(212,160,23,0.28)" />
+      <path d="M58 34h64v28c0 28-14 48-32 54-18-6-32-26-32-54V34Z" fill="#D4A017" />
+      <path d="M58 42H38c0 22 10 36 24 42" fill="none" stroke="#F4D56A" strokeWidth="8" />
+      <path d="M122 42h20c0 22-10 36-24 42" fill="none" stroke="#F4D56A" strokeWidth="8" />
+      <rect x="78" y="116" width="24" height="28" rx="3" fill="#C49212" />
+      <rect x="62" y="144" width="56" height="12" rx="3" fill="#D4A017" />
+      <rect x="54" y="156" width="72" height="18" rx="4" fill="#B8860B" />
+      <path d="M74 52h32" stroke="#FFF4C4" strokeWidth="4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function laterSeasonEmpty(seasons: Record<SeasonKey, { games: unknown[] }>) {
+  return SEASONS.some((k) => seasonNum(k) > seasonNum(CURRENT) && seasons[k].games.length === 0);
+}
+
+function finalsMvp(season: SeasonKey, awards: { name: string; w?: string[]; pending?: boolean; players?: [string, string][] }[]) {
+  if (season === 's1') {
+    const row = awards.find((a) => a.name === 'Finals MVP');
+    return row?.players?.[0]?.[0] ?? null;
+  }
+  const row = awards.find((a) => a.name === 'Finals MVP' && !a.pending);
+  return row?.w?.[0] ?? null;
+}
+
+function tokenBook(season: SeasonKey, consts: { CONTRACTS: Contract[]; CONTRACTS3: Contract[]; CONTRACTS4: Contract[] }, offseason: boolean) {
+  if (offseason && consts.CONTRACTS4.length) return { season: 's4' as SeasonKey, book: consts.CONTRACTS4, label: 'Season 4 sheets posted so far' };
+  if (season === 's2') return { season, book: consts.CONTRACTS, label: 'Season 2 contracts' };
+  if (season === 's3' || offseason) return { season: 's3' as SeasonKey, book: consts.CONTRACTS3, label: 'Season 3 contracts' };
+  return { season, book: [] as Contract[], label: 'Contracts' };
+}
+
+function SeasonBoard({ season }: { season: SeasonKey }) {
   const { seasons } = useLeague();
-  const { season } = useRoute();
   const data = seasons[season];
   const live = isLive(season, data);
   const seeded = !!(data.final && data.seeds?.length);
@@ -70,7 +107,7 @@ export function Home() {
     <div className="grid gap-8">
       <section>
         <div className="kicker">This week</div>
-        <h1 className="mt-1 font-display text-4xl font-extrabold uppercase leading-none tracking-wide">{SEASON_NAME[season]}</h1>
+        <h2 className="mt-1 font-display text-4xl font-extrabold uppercase leading-none tracking-wide">{SEASON_NAME[season]}</h2>
         <p className="mt-2 text-sm text-muted">
           {games.length} games logged{live ? ' · regular season still going' : champ ? ` · champions: ${champ}` : ''}. Ratings, standings and the latest slate.
         </p>
@@ -190,8 +227,11 @@ export function Home() {
                 return (
                   <tr key={s.team}>
                     <td>
-                      <span className="nums mr-2 text-xs font-medium text-muted">{i + 1}</span>
-                      <TeamLink team={s.team} className="font-semibold" />
+                      <span className="inline-flex items-center gap-2">
+                        <span className="nums text-xs font-medium text-muted">{i + 1}</span>
+                        <TeamMark team={s.team} className="h-6 w-6" />
+                        <TeamLink team={s.team} className="font-semibold" />
+                      </span>
                       {s.team === champ && <span className="ml-2 text-[10px] font-bold uppercase tracking-wider text-gold">Champions</span>}
                       {s.crew && <span className="mt-0.5 block text-[11px] font-normal text-muted">{s.crew}</span>}
                     </td>
@@ -223,8 +263,9 @@ export function Home() {
             const h = elo.H[t] || [];
             const d = played ? rateOf(elo, t) - (elo.start[t] ?? 1500) : 0;
             return (
-              <li key={t} className="grid grid-cols-[1.5rem_1fr_auto_auto] items-center gap-3 px-3 py-2.5">
+              <li key={t} className="grid grid-cols-[1.5rem_auto_1fr_auto_auto] items-center gap-3 px-3 py-2.5">
                 <span className="nums text-sm text-muted">{i + 1}</span>
+                <TeamMark team={t} className="h-7 w-7" />
                 <span>
                   <TeamLink team={t} className="font-semibold" />
                   <span className="block text-xs text-muted">{played && st ? `${st.w}–${st.l} this season` : 'No games yet'}</span>
@@ -241,6 +282,242 @@ export function Home() {
           })}
         </ol>
       </section>
+    </div>
+  );
+}
+
+export function Home() {
+  const { seasons, consts } = useLeague();
+  const route = useRoute();
+  const season = route.season;
+  const data = seasons[season];
+  const bareHome = route.kind === 'view' && route.view === 'home' && !/^#s\d+-/.test(route.raw || '');
+  const champSeason = bareHome ? CURRENT : season;
+  const champData = seasons[champSeason];
+  const champ = buildBracket(champData)?.champion || CHAMPION[champSeason] || null;
+  const offseason = bareHome && laterSeasonEmpty(seasons) && !!champ;
+  const nextSeason = SEASONS.find((k) => seasonNum(k) > seasonNum(CURRENT));
+  const awards = champSeason === 's1' ? consts.AW : champSeason === 's2' ? consts.AW2O : consts.AW3O;
+  const mvp = finalsMvp(champSeason, awards as { name: string; w?: string[]; pending?: boolean; players?: [string, string][] }[]);
+  const finalsGame = [...champData.games].reverse().find((g) => g.playoff && /final/i.test(g.label));
+  const faRows = useMemo(() => freeAgentRows(consts.FREE_AGENTS, tagGames(seasons, SEASONS), SEASONS), [consts.FREE_AGENTS, seasons]);
+  const returning = faRows.filter((r) => r.played);
+  const newcomers = faRows.filter((r) => !r.played);
+  const featuredFa = [...returning, ...newcomers].slice(0, 4);
+  const books = tokenBook(champSeason, consts, offseason);
+  const stories = consts.TX.slice().reverse().filter((t) => t.note).slice(0, 3);
+  const moves = consts.TX.slice().reverse().slice(0, 5);
+  const showFeature = !!(bareHome && champ);
+
+  if (!showFeature) {
+    return (
+      <SeasonBoard season={season} />
+    );
+  }
+
+  return (
+    <div>
+      <div className="border-b border-line bg-soft">
+        <div className="mx-auto flex max-w-site flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 text-xs font-semibold uppercase tracking-wide">
+          <span>{nextSeason ? SEASON_NAME[nextSeason] : SEASON_NAME[champSeason]}</span>
+          <span className="text-muted">/</span>
+          <span>{offseason ? 'Offseason' : data.final ? 'Season complete' : 'In season'}</span>
+          {consts.FREE_AGENTS.length > 0 && (
+            <>
+              <span className="text-muted">/</span>
+              <a href={viewHash(CURRENT, 'league-free-agents')} className="hit inline-flex items-center gap-1.5 text-fg">
+                <span className="h-2 w-2 rounded-full bg-gold" aria-hidden="true" />
+                Free agency open
+              </a>
+            </>
+          )}
+          <span className="ml-auto flex flex-wrap gap-3 normal-case tracking-normal">
+            <a className="hit font-semibold text-accent" href={viewHash(CURRENT, 'league-free-agents')}>Free agents</a>
+            <a className="hit font-semibold text-accent" href={viewHash(offseason ? 's4' : champSeason, 'league-contracts')}>Contracts</a>
+            <a className="hit font-semibold text-accent" href={viewHash(CURRENT, 'league-moves')}>Transactions</a>
+          </span>
+        </div>
+      </div>
+
+      <section className="hero-arena">
+        <span className="hero-spot left-[8%] top-[-4rem]" />
+        <span className="hero-spot right-[12%] top-[-2rem]" />
+        <span className="hero-court" />
+        <div className="relative mx-auto grid max-w-site items-center gap-6 px-4 py-10 sm:grid-cols-[1fr_auto] sm:py-14">
+          <div>
+            <div className="inline-flex rounded-full bg-baby px-3 py-1 font-display text-sm font-bold uppercase tracking-wide text-navy">
+              {SEASON_NAME[champSeason]} · Finals
+            </div>
+            <h1 className="mt-4 font-display text-5xl font-extrabold uppercase italic leading-[0.9] tracking-wide sm:text-7xl">
+              {shortTeam(champ!)}
+              <span className="mt-1 block text-gold">Takes the crown</span>
+            </h1>
+            {mvp && (
+              <p className="mt-4 text-sm text-white/80 sm:text-base">
+                Finals MVP · <PlayerLink name={mvp} season={champSeason} className="text-white hover:text-baby" />
+              </p>
+            )}
+            <div className="mt-6 flex flex-wrap gap-3">
+              {finalsGame && (
+                <a href={gameHash(champSeason, finalsGame.key)} className="hit inline-flex items-center rounded-md bg-baby px-4 py-2 text-sm font-bold uppercase tracking-wide text-navy">
+                  View Finals
+                </a>
+              )}
+              <a href={viewHash(champSeason, 'league-awards')} className="hit inline-flex items-center rounded-md border border-white/30 px-4 py-2 text-sm font-bold uppercase tracking-wide text-white">
+                Season awards
+              </a>
+            </div>
+          </div>
+          <div className="justify-self-center sm:justify-self-end">
+            <TrophyMark />
+            <p className="mt-2 text-center font-display text-sm font-bold uppercase tracking-[0.18em] text-gold">{shortTeam(champ!)}</p>
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto grid max-w-site gap-6 px-4 py-6">
+        <div className="grid gap-4 lg:grid-cols-2">
+          <section className="rounded-xl border border-line bg-panel p-4 shadow-card">
+            <div className="flex items-end justify-between gap-3">
+              <h2 className="font-display text-3xl font-extrabold uppercase italic tracking-wide">Free agency</h2>
+              <span className="nums font-display text-4xl font-extrabold leading-none text-gold">{faRows.length}</span>
+            </div>
+            <p className="mt-1 text-sm text-muted">
+              {faRows.length} available
+              {returning.length || newcomers.length ? ` · ${returning.length} returning · ${newcomers.length} new to Pact` : ''}
+            </p>
+            {consts.FREE_AGENTS_NOTE && <p className="mt-1 text-xs text-muted">List source: {consts.FREE_AGENTS_NOTE}</p>}
+            <ul className="mt-3 divide-y divide-line">
+              {featuredFa.map((r) => (
+                <li key={r.name}>
+                  <a href={viewHash(CURRENT, 'league-free-agents')} className="hit flex items-center gap-3 py-2.5">
+                    {r.lastTeam ? <TeamMark team={r.lastTeam} className="h-8 w-8" /> : <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-soft font-display text-xs font-bold">FA</span>}
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold">{r.gamertag || r.name}</span>
+                      <span className="block truncate text-xs text-muted">{r.played ? `Last played for ${shortTeam(r.lastTeam)}` : 'No league games yet'}</span>
+                    </span>
+                    <span className="ml-auto text-muted" aria-hidden="true">→</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <a href={viewHash(CURRENT, 'league-free-agents')} className="hit mt-3 inline-flex text-sm font-semibold text-accent">Explore free agents →</a>
+          </section>
+
+          <section className="rounded-xl border border-line bg-soft p-4 shadow-card">
+            <h2 className="font-display text-3xl font-extrabold uppercase italic tracking-wide">Front office</h2>
+            <div className="mt-3 grid gap-2">
+              <a href={viewHash(offseason ? 's4' : champSeason, 'league-contracts')} className="hit flex items-center justify-between rounded-lg border border-line bg-panel px-3 py-3">
+                <span>
+                  <span className="block font-display text-xl font-extrabold uppercase">Contract books</span>
+                  <span className="text-xs text-muted">Posted token sheets and remaining budget</span>
+                </span>
+                <span aria-hidden="true">→</span>
+              </a>
+              <a href={viewHash(CURRENT, 'league-moves')} className="hit flex items-center justify-between rounded-lg border border-line bg-panel px-3 py-3">
+                <span>
+                  <span className="block font-display text-xl font-extrabold uppercase">Transactions</span>
+                  <span className="text-xs text-muted">Latest league moves</span>
+                </span>
+                <span aria-hidden="true">→</span>
+              </a>
+              <a href={viewHash('s3', 'league-offseason')} className="hit flex items-center justify-between rounded-lg border border-line bg-panel px-3 py-3">
+                <span>
+                  <span className="block font-display text-xl font-extrabold uppercase">Offseason board</span>
+                  <span className="text-xs text-muted">Expiring deals and projected tokens</span>
+                </span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+            <p className="mt-3 text-xs text-muted">Trade Machine stays off this preview. That tool is a later release.</p>
+          </section>
+        </div>
+
+        {books.book.length > 0 && (
+          <section>
+            <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <h2 className="font-display text-2xl font-extrabold uppercase italic tracking-wide">Contract budget</h2>
+                <p className="text-sm text-muted">{books.label}. Caps and remaining tokens are listed separately.</p>
+              </div>
+              <a href={viewHash(books.season, 'league-contracts')} className="hit text-sm font-semibold text-accent">Open contract books →</a>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {books.book.map((c) => {
+                const used = typeof c.used === 'number' ? c.used : null;
+                const cap = typeof c.cap === 'number' ? c.cap : null;
+                const left = used != null && cap != null ? cap - used : null;
+                const pct = used != null && cap ? Math.max(0, Math.min(100, (used / cap) * 100)) : 0;
+                return (
+                  <article key={c.team} className="rounded-xl border border-line bg-panel p-3 shadow-card">
+                    <div className="flex items-center gap-2">
+                      <TeamMark team={c.team} className="h-8 w-8" />
+                      <h3 className="font-display text-lg font-extrabold uppercase">{shortTeam(c.team)}</h3>
+                    </div>
+                    <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
+                      <div>
+                        <dt className="text-[10px] font-semibold uppercase tracking-wider text-muted">Cap</dt>
+                        <dd className="nums font-display text-2xl font-extrabold text-gold">{cap ?? '–'}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-[10px] font-semibold uppercase tracking-wider text-muted">Used</dt>
+                        <dd className="nums font-display text-2xl font-extrabold">{used ?? '–'}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-[10px] font-semibold uppercase tracking-wider text-muted">Left</dt>
+                        <dd className="nums font-display text-2xl font-extrabold">{left ?? '–'}</dd>
+                      </div>
+                    </dl>
+                    <div className="token-bar mt-3" aria-hidden="true"><span style={{ width: `${pct}%` }} /></div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        <div className="grid gap-4 lg:grid-cols-2">
+          <section className="rounded-xl border border-line bg-panel p-4 shadow-card">
+            <h2 className="font-display text-2xl font-extrabold uppercase italic tracking-wide">League stories</h2>
+            <ol className="mt-3 space-y-3">
+              {finalsGame?.recap && (
+                <li>
+                  <a href={viewHash(champSeason, 'games-bracket')} className="hit block">
+                    <div className="kicker">{SEASON_NAME[champSeason]} Finals</div>
+                    <p className="mt-1 text-sm leading-relaxed">{finalsGame.recap}</p>
+                  </a>
+                </li>
+              )}
+              {stories.map((t, i) => (
+                <li key={t.d + i}>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">{t.d} · {t.team}</div>
+                  <p className="mt-1 text-sm leading-relaxed">{t.note}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+          <section className="rounded-xl border border-line bg-panel p-4 shadow-card">
+            <div className="flex items-end justify-between gap-2">
+              <h2 className="font-display text-2xl font-extrabold uppercase italic tracking-wide">Transactions</h2>
+              <a href={viewHash(CURRENT, 'league-moves')} className="hit text-sm font-semibold text-accent">All moves →</a>
+            </div>
+            <ol className="mt-3 divide-y divide-line">
+              {moves.map((t, i) => (
+                <li key={t.d + t.team + i} className="py-2.5">
+                  <div className="flex items-center gap-2">
+                    {t.team === 'League' ? <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-navy font-display text-[10px] font-extrabold text-gold">LG</span> : <TeamMark team={t.team} className="h-7 w-7" />}
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">{t.type} · {t.d}</span>
+                  </div>
+                  <div className="mt-1 text-sm font-semibold">{t.who.join(', ')}</div>
+                  {t.note && <p className="mt-0.5 text-xs leading-relaxed text-muted">{t.note}</p>}
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+
+        <SeasonBoard season={champSeason} />
+      </div>
     </div>
   );
 }
