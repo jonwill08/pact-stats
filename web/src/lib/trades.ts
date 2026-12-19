@@ -1,8 +1,9 @@
 import { evaluateTeam, type Deal } from './contractRules.ts';
 import type { Contract } from '../types.ts';
+import type { LeagueSnapshot } from '../data/leagueSnapshot.ts';
 import rules from '../data/rules.json' with { type: 'json' };
 
-export type TradeTeam = { team: string; captain?: string; cap: number | null; used: number | null; contracts: Deal[] };
+export type TradeTeam = { team: string; captain?: string; cap: number | null; used: number | null; contracts: Deal[]; revision?: number; captainId?: string | null };
 export type Pick = { team: number; out: number[] };
 export type Pair = [Pick, Pick];
 export const emptyPair = (): Pair => [{team: 0, out: []}, {team: 1, out: []}];
@@ -19,10 +20,42 @@ export function tradeBook(book: Contract[], captains: Record<string, string>): T
   }));
 }
 
+
+// Use the structured public snapshot, not the lossy display tuples.
+// Revision is included in the link fingerprint; never replay a selection onto a changed live book.
+export function liveTradeBook(snapshot: LeagueSnapshot): TradeTeam[] {
+  return snapshot.teams.map(t => ({
+    team:t.name, cap:t.cap, used:t.used, captain:t.captain_gamertag??undefined,
+    captainId:t.captain_player_id, revision:snapshot.revision,
+    contracts:snapshot.contracts.filter(c=>c.team_id===t.id).map(c=>({
+      playerId:c.player_id, display:c.gamertag,
+      gamertag:c.player_id.startsWith('u')||c.unresolved.includes('unverified_identity')?null:c.gamertag,
+      years_left:c.years_left, status:c.status, bench_status:c.bench_status,
+      roster_status:c.roster_status, availability:c.availability,
+      option:c.option as Deal['option'], no_trade:c.no_trade,
+      guaranteed_starter:c.guaranteed_starter, reserve:c.reserve,
+      prior_option:c.unresolved.includes('pending_prior_option'),
+      returning_expired:c.unresolved.includes('pending_resign'),
+      unresolved:c.unresolved,
+      deal:[c.status,c.option&&c.option+' option',c.no_trade&&'no-trade clause',c.guaranteed_starter&&'guaranteed starter'].filter(Boolean).join(' · '),
+    })),
+  }));
+}
+
+export function tradeSource(book: Contract[], captains: Record<string,string>, liveEnabled: boolean, snapshot?: LeagueSnapshot, stale=false) {
+  if(!liveEnabled)return tradeBook(book,captains);
+  if(!snapshot||stale)return null;
+  // A missing captain mapping makes both eligibility and budget exclusion ambiguous.
+  if(snapshot.teams.length<2||snapshot.teams.some(t=>!t.captain_player_id||!t.captain_gamertag))return null;
+  return liveTradeBook(snapshot);
+}
+
 export function locked(team: TradeTeam, row: Deal) {
   if (!key(row.gamertag)) return 'Unverified';
-  if (key(row.gamertag) === key(team.captain)) return 'Captain';
-  if (row.bench_status === 'commissioner_benched') return 'Benched';
+  if ((row.playerId&&row.playerId===team.captainId)||key(row.gamertag) === key(team.captain)) return 'Captain';
+  if (row.bench_status === 'commissioner_benched'||row.status==='benched') return 'Benched';
+  if(row.status==='pending'||(row.roster_status&&row.roster_status!=='roster')||(row.availability&&row.availability!=='signed'))return 'Status needs review';
+  if(row.no_trade===null||row.guaranteed_starter===null||row.reserve===null)return 'Unknown clause';
   if (row.years_left == null) return 'Unknown term';
   return '';
 }
@@ -40,9 +73,10 @@ export function tradeHash(book: TradeTeam[], pair: Pair) {
 }
 
 export function readTrade(raw: string, book: TradeTeam[]): Pair | null {
+  if (book.length<2) return null;
   if (!raw.includes('/')) return emptyPair();
   const parts = raw.split('/');
-  if (raw.length > 512 || parts.length !== 5 || parts[1] !== 'v1' || parts[2] !== bookVersion(book)) return null;
+  if (raw.length > 512 || parts.length !== 5 || parts[0] !== '#s4-league-trade' || parts[1] !== 'v1' || parts[2] !== bookVersion(book)) return null;
   const result: Pick[] = [];
   for (const part of parts.slice(3)) {
     if (!/^\d+(\.\d+)*$/.test(part)) return null;

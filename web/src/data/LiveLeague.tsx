@@ -7,7 +7,7 @@ import { offseasonHome } from '../lib/homeSeason';
 
 type State = { current: LeagueSnapshot | null; stale: boolean };
 const initial: State = { current: null, stale: false };
-const routes = ['league-contracts', 'league-rosters', 'league-free-agents', 'league-moves', 'home', 'my-pact'];
+const routes = ['league-contracts', 'league-rosters', 'league-free-agents', 'league-moves', 'home', 'my-pact', 'league-trade'];
 
 export function LiveLeague({ data, render }: { data: LeagueData; render: (value: LeagueData) => ReactNode }) {
   const route = useRoute();
@@ -29,7 +29,10 @@ export function LiveLeague({ data, render }: { data: LeagueData; render: (value:
   }, []);
 
   useEffect(() => {
-    if (!enabled || !connection) return;
+    if (!enabled || !connection) {
+      setState(previous=>previous.current&&!previous.stale?{...previous,stale:true}:previous);
+      return;
+    }
     const { store, origin, publishableKey } = connection;
     if (store.state().current) setState({ ...store.state(), stale: true });
     let stopped = false;
@@ -89,8 +92,8 @@ export function LiveLeague({ data, render }: { data: LeagueData; render: (value:
 
   const value = useMemo(() => {
     if (!enabled || !state.current) return data;
-    return { ...data, live: state.current, consts: { ...data.consts, ...seasonFields(state.current) } };
-  }, [data, enabled, state.current]);
+    return { ...data, live: state.current, liveStale: state.stale, consts: { ...data.consts, ...seasonFields(state.current) } };
+  }, [data, enabled, state.current, state.stale]);
   if (!enabled) return render(data);
   if (!connection) return <><div role="status">Live connection unavailable · Showing saved GitHub data</div>{render(data)}</>;
   return <>
