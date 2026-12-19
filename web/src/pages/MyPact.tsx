@@ -243,7 +243,7 @@ export function MyPact() {
       </section>
 
       {player && <MyPactAwardRaces player={player} season={statSeason} />}
-      {team && <MyPactPowerLine team={team} season={statSeason} />}
+      {team && <MyPactPowerLine team={team} season={statSeason} player={player || undefined} />}
 
       {player && <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
         {[

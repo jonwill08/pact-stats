@@ -209,7 +209,7 @@ export function PlayerPage({ name }: { name: string }) {
         )}
         <div className="mt-4 grid gap-4">
           <PlayerAwardRaces name={name} season={season} />
-          <PlayerStockLine name={name} season={season} />
+          <PlayerStockLine name={name} season={season} team={p.team} />
         </div>
       </div>
 

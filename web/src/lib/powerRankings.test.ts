@@ -121,6 +121,11 @@ test('stock ignores a one-game spike and waits for sample size', () => {
   assert.equal(ready.ready, true);
   const names = [...ready.up, ...ready.down].map((e) => e.name + e.kind);
   assert.equal(new Set(names).size, names.length);
+  const notes = [...ready.up, ...ready.down].map((e) => e.note);
+  assert.equal(new Set(notes).size, notes.length);
+  for (const e of [...ready.up, ...ready.down]) {
+    assert.match(e.note, /moved|Game Score|points|scoring|rebounds|assists|net rating|point differential|reconstructed rank|ranking score/);
+  }
 });
 
 test('fraud watch is opinion copy backed by sample size', () => {
@@ -133,6 +138,8 @@ test('fraud watch is opinion copy backed by sample size', () => {
   assert.equal(col.authorId, 'dax-bramble');
   assert.equal(col.source, 'calculated');
   assert.ok(col.paragraphs.some((p) => p.kind === 'opinion') || col.items.length === 0);
+  const opinions = col.paragraphs.filter((p) => p.kind === 'opinion').map((p) => p.text);
+  assert.ok(opinions.every((t) => !/Legacy|trophy/i.test(t)));
 });
 
 test('outlook defers without seeds or a closed regular season', () => {
@@ -171,15 +178,25 @@ test('Season 3 reconstructed board ranks eight clubs off the logged file', () =>
   assert.equal(board.started, true);
   assert.equal(board.rows.length, 8);
   assert.equal(board.historical, true);
+  const concerns = board.rows.map((r) => r.concern.note);
+  const strengths = board.rows.map((r) => r.strength.note);
+  assert.equal(new Set(concerns).size, concerns.length);
+  assert.equal(new Set(strengths).size, strengths.length);
   for (const row of board.rows) {
     assert.ok(row.strength.note.split(' ').length >= 8);
     assert.ok(row.concern.note.split(' ').length >= 8);
-    assert.doesNotMatch(row.strength.note, /mean opponent Elo$/);
-    assert.doesNotMatch(row.concern.note, /mean opponent Elo$/);
-    assert.notEqual(row.concern.id, 'sos');
+    assert.doesNotMatch(row.strength.note, /\bMay\b/);
+    assert.doesNotMatch(row.concern.note, /\bMay\b/);
+    assert.match(row.strength.note, /biggest strength/);
+    assert.match(row.concern.note, /biggest concern/);
+    assert.notEqual(row.strength.note, row.concern.note);
   }
   const table = standingsOrder(seasons.s3.games.filter((g) => !g.playoff), board.rows.map((r) => r.team));
   assert.notDeepEqual(board.rows.map((r) => r.team), table);
+  const stock = buildStockBoard('s3', seasons);
+  const stockNotes = [...stock.up, ...stock.down].map((e) => e.note);
+  assert.equal(new Set(stockNotes).size, stockNotes.length);
+  assert.ok(stockNotes.some((n) => /points|rebounds|assists|reconstructed rank|ranking score|net rating|point differential/.test(n)));
   const outlook = buildOutlook('s3', seasons);
   assert.equal(outlook.available, true);
   assert.equal(outlook.rows.length, 8);

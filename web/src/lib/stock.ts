@@ -38,20 +38,78 @@ export interface StockBoard {
 }
 
 function playerGames(games: Game[], name: string) {
-  const out: { gs: number; team: string; w: boolean }[] = [];
+  const out: { gs: number; pts: number; reb: number; ast: number; team: string; w: boolean }[] = [];
   for (const g of games) {
     if (!g.full || g.sides.length < 2) continue;
     for (let i = 0; i < 2; i++) {
       const p = g.sides[i].players.find((x) => x.p === name);
       if (!p || p.note === 'Graded out') continue;
-      out.push({ gs: gameScore(p), team: g.sides[i].team, w: g.sides[i].pts > g.sides[1 - i].pts });
+      out.push({
+        gs: gameScore(p),
+        pts: p.pts,
+        reb: p.reb,
+        ast: p.ast,
+        team: g.sides[i].team,
+        w: g.sides[i].pts > g.sides[1 - i].pts,
+      });
     }
   }
   return out;
 }
 
+function playerMover(recent: ReturnType<typeof playerGames>, prior: ReturnType<typeof playerGames>) {
+  const keys = [
+    { id: 'gs' as const, label: 'Game Score' },
+    { id: 'pts' as const, label: 'points' },
+    { id: 'reb' as const, label: 'rebounds' },
+    { id: 'ast' as const, label: 'assists' },
+  ];
+  return keys
+    .map((k) => {
+      const from = mean(prior.map((x) => x[k.id]));
+      const to = mean(recent.map((x) => x[k.id]));
+      return { ...k, from, to, delta: to - from };
+    })
+    .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))[0];
+}
+
+function teamMover(
+  row: { rank: number; score: number; form: string; record: string; components: { net: number; margin: number } },
+  prev: { rank: number; score: number; form: string; components: { net: number; margin: number } },
+) {
+  const bits = [
+    { label: 'reconstructed rank', from: String(prev.rank), to: String(row.rank), abs: Math.abs(prev.rank - row.rank) },
+    { label: 'ranking score', from: prev.score.toFixed(2), to: row.score.toFixed(2), abs: Math.abs(row.score - prev.score) },
+    { label: 'net rating', from: prev.components.net.toFixed(1), to: row.components.net.toFixed(1), abs: Math.abs(row.components.net - prev.components.net) },
+    { label: 'point differential', from: prev.components.margin.toFixed(1), to: row.components.margin.toFixed(1), abs: Math.abs(row.components.margin - prev.components.margin) },
+  ];
+  return bits.sort((a, b) => b.abs - a.abs)[0];
+}
+
 function mean(xs: number[]) {
   return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0;
+}
+
+function playerNote(
+  name: string,
+  direction: StockDirection,
+  moved: { id: 'gs' | 'pts' | 'reb' | 'ast'; label: string; from: number; to: number },
+) {
+  const from = moved.from.toFixed(1);
+  const to = moved.to.toFixed(1);
+  const span = `over the last ${STOCK_WINDOW} logged games vs the ${STOCK_PRIOR} before that`;
+  if (moved.id === 'pts') {
+    return direction === 'up'
+      ? `${name} is scoring ${to} over the last ${STOCK_WINDOW} logged games after ${from} over the ${STOCK_PRIOR} before that.`
+      : `${name}'s scoring dropped ${from} → ${to} ${span}.`;
+  }
+  if (moved.id === 'reb') {
+    return `${name}'s rebounds ${direction === 'up' ? 'climbed' : 'fell'} ${from} → ${to} ${span}.`;
+  }
+  if (moved.id === 'ast') {
+    return `${name}'s assists ${direction === 'up' ? 'climbed' : 'fell'} ${from} → ${to} ${span}.`;
+  }
+  return `${name}'s Game Score ${direction === 'up' ? 'jumped' : 'slid'} ${from} → ${to} ${span}.`;
 }
 
 export function buildStockBoard(season: SeasonKey, seasons: Record<SeasonKey, SeasonData>, board?: PowerBoard): StockBoard {
@@ -90,15 +148,14 @@ export function buildStockBoard(season: SeasonKey, seasons: Record<SeasonKey, Se
     const direction: StockDirection = rankDelta > 0 || (rankDelta === 0 && scoreDelta > 0) ? 'up' : 'down';
     if (direction === 'up' && scoreDelta < 0 && rankDelta <= 0) continue;
     if (direction === 'down' && scoreDelta > 0 && rankDelta >= 0) continue;
-    const jumped = direction === 'up'
-      ? `${shortTeam(row.team)} just climbed from No. ${prev.rank} to No. ${row.rank} (${row.record}), and the last ${STOCK_WINDOW} logged games went ${row.form}. That's a run, not a lucky box.`
-      : `${shortTeam(row.team)} slid from No. ${prev.rank} to No. ${row.rank} at ${row.record}. The last ${STOCK_WINDOW} logged games went ${row.form} — the market is catching up.`;
+    const moved = teamMover(row, prev);
+    const verb = direction === 'up' ? 'jumped' : 'slipped';
     teamEntries.push({
       kind: 'team',
       name: row.team,
       direction,
       sample: `${STOCK_WINDOW} games vs prior ${STOCK_PRIOR} · ${row.gp} GP`,
-      note: jumped,
+      note: `${shortTeam(row.team)} ${verb} because ${moved.label} moved ${moved.from} → ${moved.to} (${row.record}, last ${STOCK_WINDOW} ${row.form}).`,
       delta: scoreDelta,
     });
   }
@@ -115,18 +172,14 @@ export function buildStockBoard(season: SeasonKey, seasons: Record<SeasonKey, Se
     const delta = mean(recent.map((x) => x.gs)) - mean(prior.map((x) => x.gs));
     if (Math.abs(delta) < PLAYER_GS_DELTA) continue;
     const direction: StockDirection = delta > 0 ? 'up' : 'down';
-    const fromGs = mean(prior.map((x) => x.gs)).toFixed(1);
-    const toGs = mean(recent.map((x) => x.gs)).toFixed(1);
-    const line = direction === 'up'
-      ? `${name} woke up: Game Score ${fromGs} → ${toGs} across the last ${STOCK_WINDOW} boxes. That's a heater, not one poster dunk.`
-      : `${name} went cold: Game Score ${fromGs} → ${toGs} over the last ${STOCK_WINDOW} logged games. The drop stuck around long enough to count.`;
+    const moved = playerMover(recent, prior);
     playerEntries.push({
       kind: 'player',
       name,
       team: recent[recent.length - 1]?.team,
       direction,
       sample: `${STOCK_WINDOW} games vs prior ${STOCK_PRIOR} · ${log.length} GP`,
-      note: line,
+      note: playerNote(name, direction, moved),
       delta,
     });
   }

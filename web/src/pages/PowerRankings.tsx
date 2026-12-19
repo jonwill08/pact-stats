@@ -42,8 +42,8 @@ function RankRow({ row, season, open }: { row: TeamRanking; season: SeasonKey; o
       </summary>
       <div className="space-y-2 px-3 pb-3 text-sm">
         <p>{row.analysis}</p>
-        <p className="text-sm"><span className="font-semibold">Biggest strength. </span>{row.strength.note}</p>
-        <p className="text-sm"><span className="font-semibold">Biggest concern. </span>{row.concern.note}</p>
+        <p className="text-sm">{row.strength.note}</p>
+        <p className="text-sm">{row.concern.note}</p>
         {row.previousRank != null && <p className="text-xs text-muted">Previous reconstructed rank: #{row.previousRank}</p>}
       </div>
     </details>
@@ -148,9 +148,13 @@ export function TeamPowerLine({ team, season }: { team: string; season: SeasonKe
       <div className="mt-2 flex items-end gap-3">
         <p className="font-display nums text-4xl font-extrabold">#{row.rank}</p>
         <MoveMark move={row.move} />
+        <RankSpark history={row.history} invert />
         <p className="text-sm text-muted">{row.record} · {Math.round(row.rating)} Elo · form {row.form}</p>
       </div>
-      <p className="mt-2 text-xs text-muted">{RANKING_DISCLAIMER}</p>
+      <p className="mt-2 text-sm">{row.strength.note}</p>
+      <p className="mt-1 text-sm">{row.concern.note}</p>
+      <CoverageLinks season={season} team={team} />
+      <p className="mt-2 text-xs text-muted">{RANKING_DISCLAIMER} {board.historyNote}</p>
     </Card>
   );
 }
@@ -181,15 +185,17 @@ export function StockDesk({ stock, season }: { stock: StockBoard; season: Season
         <h2 className="font-display text-2xl font-extrabold uppercase italic tracking-wide">Stock Up / Stock Down</h2>
         <CalculatedMark />
       </div>
-      <p className="mt-1 text-sm text-muted">{stock.rules}</p>
-      {!stock.ready ? (
-        <p className="mt-3 text-sm text-muted">{stock.reason}</p>
+      {stock.ready ? (
+        <p className="mt-1 text-sm text-muted">{stock.rules}</p>
       ) : (
+        <p className="mt-3 text-sm text-muted">{stock.reason}</p>
+      )}
+      {stock.ready ? (
         <div className="mt-3 grid gap-6 sm:grid-cols-2">
           <StockList title="Stock Up" rows={stock.up} season={season} />
           <StockList title="Stock Down" rows={stock.down} season={season} />
         </div>
-      )}
+      ) : null}
     </section>
   );
 }
@@ -292,40 +298,69 @@ export function NewsroomRankTeaser({ season }: { season: SeasonKey }) {
   return <div className="mb-6"><PowerRankingsStrip season={season} /></div>;
 }
 
-export function PlayerStockLine({ name, season }: { name: string; season: SeasonKey }) {
-  const { stock } = usePower(season);
+function CoverageLinks({ season, team, player }: { season: SeasonKey; team?: string; player?: string }) {
+  const { stock, fraud } = usePower(season);
+  const stockHit = [...stock.up, ...stock.down].find((e) =>
+    (player && e.kind === 'player' && e.name === player) || (team && e.kind === 'team' && e.name === team),
+  );
+  const fraudHit = fraud.items.find((i) => i.subject === player || i.subject === team || i.team === team);
+  return (
+    <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold">
+      <a className="hit text-accent" href={newsHash(season, 'rankings')}>Power Rankings</a>
+      {stockHit && (
+        <a className="hit text-accent" href={newsHash(season, 'analysis')}>
+          {stockHit.direction === 'up' ? 'Stock Up' : 'Stock Down'}
+        </a>
+      )}
+      {fraudHit && <a className="hit text-accent" href={newsHash(season, 'analysis')}>Fraud Watch</a>}
+    </div>
+  );
+}
+
+export function PlayerStockLine({ name, season, team }: { name: string; season: SeasonKey; team?: string }) {
+  const { stock, fraud } = usePower(season);
   const hit = [...stock.up, ...stock.down].find((e) => e.kind === 'player' && e.name === name);
-  const href = newsHash(season, 'analysis');
+  const fraudHit = fraud.items.find((i) => i.subject === name || (team && (i.subject === team || i.team === team)));
   return (
     <Card>
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h2 className="font-display text-xl font-bold uppercase">Stock</h2>
-        <a href={href} className="hit text-xs font-semibold text-accent">Newsroom analysis →</a>
+        <h2 className="font-display text-xl font-bold uppercase">Coverage</h2>
       </div>
       {hit ? (
-        <p className="mt-2 text-sm">{hit.direction === 'up' ? 'Stock Up' : 'Stock Down'} · {hit.note} · {hit.sample}</p>
+        <p className="mt-2 text-sm">{hit.direction === 'up' ? 'Stock Up' : 'Stock Down'} · {hit.note}</p>
       ) : (
         <p className="mt-2 text-sm text-muted">{stock.ready ? `No Stock Up/Down trend for ${name} under the sample rules.` : stock.reason}</p>
       )}
+      {fraudHit && <p className="mt-2 text-sm">Fraud Watch · {fraudHit.charge}. {fraudHit.facts[0]}</p>}
+      <CoverageLinks season={season} team={team} player={name} />
     </Card>
   );
 }
 
-export function MyPactPowerLine({ team, season }: { team: string; season: SeasonKey }) {
-  const { board } = usePower(season);
+export function MyPactPowerLine({ team, season, player }: { team: string; season: SeasonKey; player?: string }) {
+  const { board, stock, fraud } = usePower(season);
   const row = board.rows.find((r) => r.team === team);
-  const href = newsHash(season, 'rankings');
+  const stockHit = [...stock.up, ...stock.down].find((e) =>
+    (player && e.kind === 'player' && e.name === player) || e.kind === 'team' && e.name === team,
+  );
+  const fraudHit = fraud.items.find((i) => i.subject === player || i.subject === team || i.team === team);
   return (
     <section className="rounded-xl border border-line bg-panel p-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <h2 className="font-display text-2xl font-extrabold uppercase italic">Power ranking</h2>
-        <a href={href} className="hit text-sm font-bold text-accent">Newsroom →</a>
+        <a href={newsHash(season, 'rankings')} className="hit text-sm font-bold text-accent">Newsroom →</a>
       </div>
       {row ? (
-        <p className="mt-2 text-sm">#{row.rank} · {row.record} · form {row.form}</p>
+        <div className="mt-2 flex items-end gap-3">
+          <p className="text-sm">#{row.rank} · {row.record} · form {row.form}</p>
+          <RankSpark history={row.history} invert />
+        </div>
       ) : (
         <p className="mt-2 text-sm text-muted">{SEASON_NAME[season]} rankings wait on logged games.</p>
       )}
+      {stockHit && <p className="mt-2 text-sm">{stockHit.direction === 'up' ? 'Stock Up' : 'Stock Down'} · {stockHit.note}</p>}
+      {fraudHit && <p className="mt-2 text-sm">Fraud Watch · {fraudHit.charge}</p>}
+      <CoverageLinks season={season} team={team} player={player} />
     </section>
   );
 }

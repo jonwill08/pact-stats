@@ -60,7 +60,7 @@ export interface TeamRanking {
   history: Array<number | null>;
   scoreHistory: number[];
   strength: { id: ComponentId; label: string; note: string };
-  concern: { id: ComponentId | 'target'; label: string; note: string };
+  concern: { id: ComponentId; label: string; note: string };
   analysis: string;
   components: RankComponents;
   z: RankComponents;
@@ -304,29 +304,36 @@ function signedNet(n: number) {
   return `${n >= 0 ? '+' : ''}${n.toFixed(1)}`;
 }
 
+function lastOpp(row: RawRow) {
+  const last = row.results[row.results.length - 1];
+  return last ? shortTeam(last.opp) : 'the field';
+}
+
 function strengthLine(id: ComponentId, row: RawRow): string {
   const name = shortTeam(row.team);
   const qw = Math.round(row.components.qualityWins * row.gp);
   const last = Math.min(FORM_WINDOW, row.results.length);
+  const opp = lastOpp(row);
   if (id === 'form') {
-    return `${name} is on a heater, ${row.form} in the last ${last} logged games. That stretch is carrying the board, not a one-night poster.`;
+    return `${name}'s biggest strength is recent form: ${row.form} over the last ${last} logged games, including the latest box against ${opp}.`;
   }
   if (id === 'elo') {
-    return `${name} still looks like a problem on the power board at ${Math.round(row.rating)} Elo — same rating the rest of the site uses.`;
+    return `${name}'s biggest strength is the site Elo itself: ${Math.round(row.rating)} after ${row.gp} logged games at ${row.record}.`;
   }
   if (id === 'net') {
-    return `${name} is winning the possession war (${signedNet(row.components.net)} net). You can see it in the half-court, not just the W column.`;
+    return `${name}'s biggest strength is efficiency, ${signedNet(row.components.net)} net per 100 at ${row.record}.`;
   }
   if (id === 'margin') {
-    return `When ${name} gets a lead, they sit on it: ${signedNet(row.components.margin)} points a night. That's blowout juice.`;
+    return `${name}'s biggest strength is point differential: ${signedNet(row.components.margin)} per game across ${row.gp} logged games.`;
   }
   if (id === 'sos') {
-    return `${name} has been in the fire (mean opponent Elo ${Math.round(row.components.sos)}). A hard slate is a strength here, not a knock.`;
+    return `${name}'s biggest strength is opponent strength: mean opponent Elo ${Math.round(row.components.sos)} at ${row.record}.`;
   }
   if (id === 'qualityWins') {
-    return `${name} already has ${qw} win${qw === 1 ? '' : 's'} over above-average Elo clubs. Those are the nights that travel in May.`;
+    return `${name}'s biggest strength is quality wins: ${qw} of ${row.gp} against above-average Elo, last logged against ${opp}.`;
   }
-  return `${name} has mostly refused the cheap ones — only ${Math.round(row.components.badLosses * row.gp)} loss${Math.round(row.components.badLosses * row.gp) === 1 ? '' : 'es'} to below-average Elo.`;
+  const bl = Math.round(row.components.badLosses * row.gp);
+  return `${name}'s biggest strength is avoiding bad losses: ${bl} of ${row.gp} games were losses to below-average Elo.`;
 }
 
 function concernLine(id: ComponentId, row: RawRow): string {
@@ -334,25 +341,26 @@ function concernLine(id: ComponentId, row: RawRow): string {
   const last = Math.min(FORM_WINDOW, row.results.length);
   const qw = Math.round(row.components.qualityWins * row.gp);
   const bl = Math.round(row.components.badLosses * row.gp);
+  const opp = lastOpp(row);
   if (id === 'form') {
-    return `${name} just went ${row.form} over the last ${last} logged games. That's the skid to worry about, not the résumé.`;
+    return `${name}'s biggest concern is recent form: ${row.form} over the last ${last} logged games (latest vs ${opp}).`;
   }
   if (id === 'elo') {
-    return `The power rating is still stuck at ${Math.round(row.rating)} Elo. Until that moves, the ceiling is real.`;
+    return `${name}'s biggest concern is the Elo board: ${Math.round(row.rating)} after ${row.gp} games, which still lags the clubs ahead of ${row.record}.`;
   }
   if (id === 'net') {
-    return `The half-court is leaking: ${signedNet(row.components.net)} net rating. You don't hang a banner on a negative possession margin.`;
+    return `${name}'s biggest concern is efficiency: ${signedNet(row.components.net)} net per 100 while sitting ${row.record}.`;
   }
   if (id === 'margin') {
-    return `Too many coin flips: ${signedNet(row.components.margin)} point differential per game. ${name} is living on the whistle.`;
+    return `${name}'s biggest concern is point differential: ${signedNet(row.components.margin)} per game over ${row.gp} logged games.`;
   }
   if (id === 'sos') {
-    return `The résumé is soft — mean opponent Elo ${Math.round(row.components.sos)}. That is not the same thing as beating the field.`;
+    return `${name}'s biggest concern is a soft logged slate: mean opponent Elo ${Math.round(row.components.sos)} at ${row.record}, last logged vs ${opp}.`;
   }
   if (id === 'qualityWins') {
-    return `${name} has ${qw} signature win${qw === 1 ? '' : 's'} against above-average Elo. The record still needs a scalp.`;
+    return `${name}'s biggest concern is quality wins: only ${qw} of ${row.gp} came against above-average Elo.`;
   }
-  return `${name} has been dumping games they shouldn't: ${bl} loss${bl === 1 ? '' : 'es'} to below-average Elo. That's how you get clowned in the group chat.`;
+  return `${name}'s biggest concern is bad losses: ${bl} of ${row.gp} were to below-average Elo, including the latest logged game vs ${opp}.`;
 }
 
 function signedScore(id: ComponentId, z: RankComponents) {
@@ -364,20 +372,8 @@ function pickStrength(z: RankComponents): ComponentId {
   return ids.reduce((best, id) => (signedScore(id, z) > signedScore(best, z) ? id : best));
 }
 
-function pickConcern(z: RankComponents, row: RawRow): ComponentId | 'target' {
-  const recent = row.results.slice(-FORM_WINDOW);
-  const formWins = recent.filter((r) => r.w).length;
-  const ids = (Object.keys(WEIGHTS) as ComponentId[]).filter((id) => {
-    if (id === 'sos') return false;
-    if (id === 'form' && (recent.length < FORM_MIN || formWins * 2 >= recent.length)) return false;
-    if (id === 'qualityWins' && z.qualityWins >= 0) return false;
-    if (id === 'elo' && z.elo >= 0) return false;
-    if (id === 'net' && z.net >= 0) return false;
-    if (id === 'margin' && z.margin >= 0) return false;
-    if (id === 'badLosses' && z.badLosses <= 0) return false;
-    return true;
-  });
-  if (!ids.length) return 'target';
+function pickConcern(z: RankComponents, strengthId: ComponentId): ComponentId {
+  const ids = (Object.keys(WEIGHTS) as ComponentId[]).filter((id) => id !== strengthId);
   return ids.reduce((best, id) => (signedScore(id, z) < signedScore(best, z) ? id : best));
 }
 
@@ -457,10 +453,7 @@ export function buildPowerBoard(season: SeasonKey, seasons: Record<SeasonKey, Se
   const rows: TeamRanking[] = current.map((r) => {
     const prev = previous.find((p) => p.team === r.team);
     const strengthId = pickStrength(r.z);
-    const concernId = pickConcern(r.z, r);
-    const concernNote = concernId === 'target'
-      ? `${shortTeam(r.team)} is not leaking a number. The concern is the target on their back — the field is hunting this ranking.`
-      : concernLine(concernId, r);
+    const concernId = pickConcern(r.z, strengthId);
     return {
       team: r.team,
       rank: r.rank,
@@ -476,7 +469,7 @@ export function buildPowerBoard(season: SeasonKey, seasons: Record<SeasonKey, Se
       history: histories.get(r.team) || [],
       scoreHistory: scoreHist.get(r.team) || [],
       strength: { id: strengthId, label: COMPONENT_LABEL[strengthId], note: strengthLine(strengthId, r) },
-      concern: { id: concernId, label: concernId === 'target' ? 'The hunt' : COMPONENT_LABEL[concernId], note: concernNote },
+      concern: { id: concernId, label: COMPONENT_LABEL[concernId], note: concernLine(concernId, r) },
       analysis: analysisLine(r.rank, r, season),
       components: r.components,
       z: r.z,
