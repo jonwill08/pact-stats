@@ -6,75 +6,145 @@
 [data-theme='light'] {
   color-scheme: light;
   --white: #ffffff;
-  --ice: #e0f2ff;
-  --baby: #89cff0;
-  --gold: #d4a017;
-  --navy: #081b38;
-  --bg: #e0f2ff;
+  --ice: #f4f8fc;
+  --baby: #70b0e0;
+  --gold: #e0b060;
+  --navy: #002048;
+  --bg: #ffffff;
   --elev: #ffffff;
   --panel: #ffffff;
-  --fg: #081b38;
-  --muted: #4d5d70;
-  --line: #b7d7ee;
-  --accent: #0b628c;
-  --soft: #e0f2ff;
+  --fg: #002048;
+  --muted: #3d5270;
+  --line: #d5e2ee;
+  --accent: #002048;
+  --soft: #eef5fb;
   --ink: #ffffff;
-  --gold-ink: #6f5a16;
-  --focus: #0b628c;
+  --gold-ink: #7a5c1e;
+  --focus: #0d5a94;
   --good: #157a42;
   --bad: #c4271d;
-  --head: #081b38;
+  --head: #002048;
+  --head-fg: #ffffff;
+  --hero-fg: #002048;
+  --on-navy: #ffffff;
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
   --white: #ffffff;
-  --ice: #e0f2ff;
-  --baby: #89cff0;
-  --gold: #d4a017;
-  --navy: #081b38;
-  --bg: #081b38;
-  --elev: #0c2344;
-  --panel: #102a4f;
-  --fg: #f4fbff;
-  --muted: #94a7b9;
-  --line: #2a4a6e;
-  --accent: #89cff0;
-  --soft: #16365c;
-  --ink: #081b38;
-  --gold-ink: #d4a017;
-  --focus: #89cff0;
+  --ice: #e8f3fb;
+  --baby: #70b0e0;
+  --gold: #e0b060;
+  --navy: #001830;
+  --bg: #002048;
+  --elev: #0a2d58;
+  --panel: #123864;
+  --fg: #ffffff;
+  --muted: #c5d4e4;
+  --line: #2a5080;
+  --accent: #70b0e0;
+  --soft: #163e6c;
+  --ink: #002048;
+  --gold-ink: #e0b060;
+  --focus: #70b0e0;
   --good: #3dce7a;
   --bad: #ff6d64;
-  --head: #061428;
+  --head: #001830;
+  --head-fg: #ffffff;
+  --hero-fg: #ffffff;
+  --on-navy: #ffffff;
 }
 
-/* Team themes override accent tokens only. Gold stays the secondary accent. */
+/* Algorithm and Ahmad: full purple and gold scheme. */
 [data-theme='light'][data-team='algorithm'],
 [data-theme='light'][data-team='ahmad'] {
+  --ice: #f3edfb;
   --baby: #c4b0f0;
+  --gold: #d4a017;
+  --navy: #2a1848;
+  --bg: #f6f1fb;
+  --elev: #ffffff;
+  --panel: #ffffff;
+  --fg: #241433;
+  --muted: #5c4a70;
+  --line: #ddd0ee;
   --accent: #5b2d91;
   --soft: #efe6fb;
+  --ink: #ffffff;
+  --gold-ink: #6f5a16;
   --focus: #5b2d91;
+  --head: #e8dcf6;
+  --head-fg: #241433;
+  --hero-fg: #241433;
+  --on-navy: #ffffff;
 }
 [data-theme='dark'][data-team='algorithm'],
 [data-theme='dark'][data-team='ahmad'] {
+  color-scheme: dark;
+  --ice: #efe6fb;
   --baby: #c4b0f0;
-  --accent: #c4b0f0;
-  --soft: #2a2150;
-  --focus: #c4b0f0;
+  --gold: #e0b84a;
+  --navy: #12081f;
+  --bg: #160b28;
+  --elev: #21123a;
+  --panel: #2a1848;
+  --fg: #f7f1ff;
+  --muted: #cbbce0;
+  --line: #4d3474;
+  --accent: #d2c2f6;
+  --soft: #3a2460;
+  --ink: #160b28;
+  --gold-ink: #e0b84a;
+  --focus: #d2c2f6;
+  --head: #12081f;
+  --head-fg: #f7f1ff;
+  --hero-fg: #f7f1ff;
+  --on-navy: #ffffff;
 }
+
+/* Cut: full pink / magenta scheme. */
 [data-theme='light'][data-team='cut'] {
+  --ice: #fff0f7;
   --baby: #ffa4dc;
+  --gold: #d4a017;
+  --navy: #4a1230;
+  --bg: #fff5fa;
+  --elev: #ffffff;
+  --panel: #ffffff;
+  --fg: #2a1020;
+  --muted: #6b4558;
+  --line: #f0d0e0;
   --accent: #a61b69;
   --soft: #ffeaf6;
+  --ink: #ffffff;
+  --gold-ink: #6f5a16;
   --focus: #a61b69;
+  --head: #f8dcea;
+  --head-fg: #2a1020;
+  --hero-fg: #2a1020;
+  --on-navy: #ffffff;
 }
 [data-theme='dark'][data-team='cut'] {
+  color-scheme: dark;
+  --ice: #ffeaf6;
   --baby: #ffa4dc;
+  --gold: #e0b84a;
+  --navy: #140810;
+  --bg: #1a0c14;
+  --elev: #26121c;
+  --panel: #321826;
+  --fg: #fff5fb;
+  --muted: #e0b8cc;
+  --line: #5c3450;
   --accent: #ffa4dc;
   --soft: #4a2340;
+  --ink: #1a0c14;
+  --gold-ink: #e0b84a;
   --focus: #ffa4dc;
+  --head: #140810;
+  --head-fg: #fff5fb;
+  --hero-fg: #fff5fb;
+  --on-navy: #ffffff;
 }
 
 html {
@@ -109,8 +179,37 @@ body {
   color: var(--gold-ink);
 }
 
+.bg-head {
+  color: var(--head-fg);
+}
 .bg-head .kicker {
   color: var(--gold);
+}
+.bg-navy {
+  color: var(--on-navy);
+}
+
+/* Hero and trophy surfaces follow the current scheme instead of hardcoded white. */
+.hero-arena .text-white,
+.mp-hero .text-white,
+.trophy-showcase .text-white,
+.bg-head .text-white {
+  color: var(--hero-fg) !important;
+}
+.hero-arena [class*='text-white/'],
+.mp-hero [class*='text-white/'],
+.trophy-showcase [class*='text-white/'],
+.bg-head [class*='text-white/'] {
+  color: color-mix(in srgb, var(--hero-fg) 82%, transparent) !important;
+}
+.hero-arena [class*='border-white'],
+.mp-hero [class*='border-white'],
+.trophy-showcase [class*='border-white'] {
+  border-color: color-mix(in srgb, var(--hero-fg) 32%, transparent) !important;
+}
+.hero-arena .hover\:text-baby:hover,
+.mp-hero .hover\:text-baby:hover {
+  color: var(--baby) !important;
 }
 
 .hit:focus-visible {
@@ -202,7 +301,7 @@ body {
   position: sticky;
   top: 0;
   background: var(--head);
-  color: #f5f6f8;
+  color: var(--head-fg);
   font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
   font-size: 12px;
   letter-spacing: 0.08em;
@@ -220,7 +319,7 @@ body {
   z-index: 1;
   background: var(--panel);
   font-weight: 600;
-  box-shadow: 8px 0 10px -8px rgba(23, 16, 25, 0.45);
+  box-shadow: 8px 0 10px -8px color-mix(in srgb, var(--fg) 28%, transparent);
 }
 .scroll-table th:first-child {
   z-index: 3;
@@ -251,19 +350,19 @@ body {
 .hero-arena {
   position: relative;
   overflow: hidden;
-  color: #f4fbff;
+  color: var(--hero-fg);
   background:
     radial-gradient(ellipse 70% 80% at 78% 18%, color-mix(in oklab, var(--baby) 38%, transparent), transparent 46%),
     radial-gradient(ellipse 55% 70% at 12% 0%, color-mix(in oklab, var(--gold) 28%, transparent), transparent 50%),
-    linear-gradient(180deg, #061428 0%, #081b38 48%, #0c2344 100%);
+    linear-gradient(180deg, var(--head) 0%, var(--bg) 48%, var(--elev) 100%);
 }
 .hero-arena::before {
   content: '';
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(6, 20, 40, 0.78) 0%, rgba(6, 20, 40, 0.28) 48%, rgba(6, 20, 40, 0.08) 100%),
-    repeating-linear-gradient(90deg, transparent 0 46px, rgba(255, 255, 255, 0.035) 46px 47px);
+    linear-gradient(90deg, color-mix(in srgb, var(--bg) 88%, transparent) 0%, color-mix(in srgb, var(--bg) 42%, transparent) 48%, color-mix(in srgb, var(--bg) 10%, transparent) 100%),
+    repeating-linear-gradient(90deg, transparent 0 46px, color-mix(in srgb, var(--fg) 6%, transparent) 46px 47px);
   pointer-events: none;
 }
 .token-bar {
@@ -309,9 +408,10 @@ body {
 }
 .hero-content { min-height: clamp(24rem, 34vw, 32rem); padding-block: 3rem; }
 .hero-content h1 { font-size: clamp(2rem, 5vw, 5rem); letter-spacing: 0; }
-.hero-gold { color: var(--gold); }
+.hero-gold { color: var(--gold-ink); }
+[data-theme='dark'] .hero-gold { color: var(--gold); }
 @media (max-width: 639px) {
-  .hero-arena { background: #061428; }
+  .hero-arena { background: var(--bg); }
   .hero-photo {
     width: 100%;
     height: min(70vw, 21rem);
@@ -323,24 +423,21 @@ body {
   .hero-content a { text-transform: none; }
 }
 
-/* Frame the original 2048px square artwork without changing the supplied file. */
-.league-logo {
-  position: relative;
+.pact-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.pact-mark img {
   display: block;
-  overflow: hidden;
-  mix-blend-mode: multiply;
+  height: 2.75rem;
+  width: auto;
 }
-.league-logo img {
-  position: absolute;
-  width: 160%;
-  max-width: none;
-  left: -35%;
-  top: -35%;
-  filter: brightness(.74) contrast(2.1) saturate(1.45);
-}
-[data-theme='dark'] .league-logo { mix-blend-mode: screen; }
-[data-theme='dark'] .league-logo img {
-  filter: invert(1) hue-rotate(180deg) brightness(2.8) saturate(.74);
+[data-theme='dark'] .pact-mark {
+  background: #ffffff;
+  border-radius: 999px;
+  padding: 0.18rem 0.28rem;
 }
 
 /* My Pact uses the dark league identity in both themes for a broadcast-style hero. */
@@ -348,11 +445,11 @@ body {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  border: 1px solid color-mix(in oklab, var(--baby) 35%, #081b38);
+  border: 1px solid color-mix(in oklab, var(--baby) 35%, var(--line));
   border-radius: 1rem;
-  color: white;
+  color: var(--hero-fg);
   background: radial-gradient(ellipse at 92% 12%, color-mix(in oklab, var(--baby) 42%, transparent) 0, transparent 47%),
-    linear-gradient(115deg,#061428 12%,#081b38 65%,#0c2344);
+    linear-gradient(115deg, var(--head) 12%, var(--bg) 65%, var(--elev));
 }
 .mp-hero::before {
   position: absolute;
@@ -368,10 +465,11 @@ body {
   top: -3.75rem;
   width: clamp(180px,34vw,400px);
   aspect-ratio: 1;
-  opacity: .38;
-  mix-blend-mode: screen;
+  opacity: .22;
+  mix-blend-mode: multiply;
 }
-.mp-watermark img { width:100%; height:100%; object-fit:contain; filter:invert(1) hue-rotate(180deg) brightness(2.5) saturate(.82); }
+.mp-watermark img { width:100%; height:100%; object-fit:contain; }
+[data-theme='dark'] .mp-watermark { opacity: .28; mix-blend-mode: normal; }
 .mp-name {
   font-family: 'Barlow Condensed', sans-serif;
   font-size: clamp(2.4rem, 6.5vw, 5.2rem);
@@ -382,13 +480,14 @@ body {
   letter-spacing: -.02em;
   overflow-wrap: anywhere;
 }
-.mp-eyebrow { color:var(--baby); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.17em; }
+.mp-eyebrow { color:var(--accent); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.17em; }
+[data-theme='dark'] .mp-eyebrow { color:var(--baby); }
 .mp-stat {
   min-width:0;
   padding: .85rem 1rem;
-  border:1px solid color-mix(in oklab, var(--baby) 28%, #081b38);
+  border:1px solid color-mix(in oklab, var(--baby) 28%, var(--line));
   border-radius:.65rem;
-  background:rgba(6,20,40,.76);
+  background: color-mix(in srgb, var(--panel) 82%, transparent);
 }
 
 /* Trophy room: original collectibles are composited into a dark, softly illuminated display case. */
@@ -402,7 +501,7 @@ body {
 .trophy-locked { filter: grayscale(1) brightness(.4); opacity: .5; }
 .trophy-mini {
   isolation: isolate;
-  background: radial-gradient(ellipse at 50% 0%, #513622 0%, transparent 55%), #171019;
+  background: radial-gradient(ellipse at 50% 0%, #513622 0%, transparent 55%), var(--navy);
   border: 1px solid #5b4536;
 }
 .trophy-showcase {
@@ -415,7 +514,7 @@ body {
   color: #fff7ed;
   border: 1px solid #674335;
   background: radial-gradient(ellipse at 75% 9%, #805b32 0, transparent 48%),
-    linear-gradient(110deg,#18101b,#211521 50%,#180e13);
+    linear-gradient(110deg, var(--navy), color-mix(in srgb, var(--navy) 72%, #211521) 50%, var(--navy));
 }
 .trophy-featured { position:relative; padding:.5rem 1.5rem 1.5rem; max-width:325px; width:100%; justify-self:center; }
 .trophy-featured-caption { text-align:center; margin-top:-.6rem; }

@@ -101,10 +101,10 @@ function SeasonBoard({ season }: { season: SeasonKey }) {
         </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           {pulse.hot && (
-            <Card className="lift bg-head text-white">
+            <Card className="lift bg-head text-headfg">
               <div className="kicker">Hottest team</div>
               <div className="mt-1 font-display text-3xl font-extrabold uppercase leading-none">{shortTeam(pulse.hot.team)}</div>
-              <div className="nums mt-2 text-sm text-white/70">+{Math.round(pulse.hot.d)} rating · {pulse.hot.rec}</div>
+              <div className="nums mt-2 text-sm text-headfg/70">+{Math.round(pulse.hot.d)} rating · {pulse.hot.rec}</div>
             </Card>
           )}
           {pulse.upset && (

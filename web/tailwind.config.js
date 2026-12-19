@@ -19,6 +19,8 @@ export default {
         good: token('--good'),
         bad: token('--bad'),
         head: token('--head'),
+        headfg: token('--head-fg'),
+        hero: token('--hero-fg'),
         ice: token('--ice'),
         baby: token('--baby'),
         navy: token('--navy'),

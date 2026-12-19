@@ -88,11 +88,15 @@ test('index.html restores a saved team theme before paint', () => {
   assert.match(html, /pact\.favorites\.v1/);
 });
 
-test('default accents are baby blue and gold, with purple and pink team overrides', () => {
-  assert.match(css, /--baby:\s*#89cff0/i);
-  assert.match(css, /--gold:\s*#d4a017/i);
+test('default scheme uses the logo navy, baby blue, gold, and white', () => {
+  assert.match(css, /--baby:\s*#70b0e0/i);
+  assert.match(css, /--gold:\s*#e0b060/i);
+  assert.match(css, /--navy:\s*#002048/i);
+  assert.match(css, /--bg:\s*#ffffff/i);
   assert.match(css, /\[data-team='algorithm'\]/);
   assert.match(css, /\[data-team='ahmad'\]/);
   assert.match(css, /\[data-team='cut'\]/);
-  assert.match(css, /--bg:\s*#e0f2ff/i);
+  assert.match(css, /--bg:\s*#160b28/i);
+  assert.match(css, /--bg:\s*#1a0c14/i);
+  assert.doesNotMatch(css, /#081b38 48%/i);
 });

@@ -1,6 +1,7 @@
 import { preferenceKey } from './myPact.ts';
 import { teamId, type AccountProfile } from './myPactAccount.ts';
 import { playerMembership } from './myPact.ts';
+import { syncAppearance } from './theme.ts';
 import type { Consts } from '../types.ts';
 
 export const TEAM_THEME_KEY = 'pact.team';
@@ -88,6 +89,7 @@ export function applyTeamTheme(team: string) {
   } catch {
     /* Storage can be blocked; the in-page theme still applies for this visit. */
   }
+  syncAppearance(team);
 }
 
 export function notifyFavoritesChanged() {

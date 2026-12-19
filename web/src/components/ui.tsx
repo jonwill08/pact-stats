@@ -5,10 +5,10 @@ import { gameHash, playerHash, teamHash } from '../lib/hash';
 import { useRoute } from '../lib/useRoute';
 import { useLeague } from '../data/LeagueContext';
 
-export function Logo({ className }: { className?: string }) {
+export function PactMark({ className }: { className?: string }) {
   return (
-    <span className={cx('league-logo', className)} aria-hidden="true">
-      <img src={import.meta.env.BASE_URL + 'images/pact-wolf.webp'} alt="" />
+    <span className={cx('pact-mark', className)}>
+      <img src={import.meta.env.BASE_URL + 'images/pact-elite-logo.png'} alt="Pact Elite" />
     </span>
   );
 }

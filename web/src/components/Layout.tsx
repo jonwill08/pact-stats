@@ -8,7 +8,7 @@ import { useLeague } from '../data/LeagueContext';
 import { cx, shortTeam } from '../lib/format';
 import { gameHash, parseRoute, playerHash, teamHash, trophyHash, viewHash } from '../lib/hash';
 import { useRoute } from '../lib/useRoute';
-import { Logo } from './ui';
+import { PactMark } from './ui';
 import { buildBracket } from '../lib/bracket';
 import { applyTheme, persistTheme, type ThemeName } from '../lib/theme';
 import { useThemeTeam } from '../data/TeamTheme';
@@ -123,6 +123,10 @@ export function Layout({ children }: { children: ReactNode }) {
   const input = useRef<HTMLInputElement>(null);
   const [theme, setTheme] = useState<ThemeName>(() => (document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'));
 
+  useEffect(() => {
+    setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+  }, [themeTeam]);
+
   const hits=useMemo(()=>leagueSearch(q,seasons,consts,season,live),[q,seasons,consts,season,live]);
 
   useEffect(() => {
@@ -158,7 +162,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
   function toggleTheme() {
     const next = theme === 'light' ? 'dark' : 'light';
-    applyTheme(next);
+    applyTheme(next, themeTeam);
     persistTheme(next);
     setTheme(next);
   }
@@ -173,7 +177,6 @@ export function Layout({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-40 border-b border-line bg-elev/95 backdrop-blur">
         <div className="mx-auto flex max-w-site flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3">
           <a href={viewHash(season, 'home')} className="hit flex items-center gap-3">
-            <Logo className="h-14 w-[60px] shrink-0" />
             <div>
               <div className="font-display text-[1.75rem] font-extrabold uppercase italic leading-none tracking-wide">
                 Pact Elite
@@ -182,6 +185,7 @@ export function Layout({ children }: { children: ReactNode }) {
             </div>
           </a>
           <a href={viewHash(account.profile?.preferences.default_season || season, "my-pact")} aria-current={view === "my-pact" ? "page" : undefined} className={cx("hit ml-auto rounded-md border px-2 py-2 text-xs font-bold hover:underline", view === "my-pact" ? "border-accent bg-baby text-navy" : "border-line bg-soft text-accent")}>{themeTeam ? `My Pact · ${shortTeam(themeTeam)}` : 'My Pact'}</a>
+          <PactMark className="sm:hidden" />
           <div className="ml-auto flex items-center gap-2">
             <div className="inline-flex rounded-md border border-line bg-soft p-0.5" role="group" aria-label="Season">
               {SEASONS.slice().reverse().map((s) => (
@@ -241,6 +245,7 @@ export function Layout({ children }: { children: ReactNode }) {
               </ul>
             )}
           </div>
+          <PactMark className="ml-auto hidden sm:inline-flex" />
         </div>
         <nav className="hidden h-scroll md:block" aria-label="Sections">
           <div className="mx-auto flex max-w-site overflow-x-auto gap-1 px-3">

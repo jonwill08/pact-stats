@@ -216,7 +216,7 @@ export function MyPact() {
     {!hasPicks && <section className="mp-hero p-6 sm:p-10"><p className="mp-eyebrow">Your story starts here</p><h2 className="mp-name">Make Pact yours.</h2><p className="mt-3 max-w-md text-sm text-white/80">Follow your career, track league milestones and keep up with the roster you care about.</p>{!editing&&<button className="mt-4 rounded-lg bg-baby px-4 py-2 font-bold text-navy" onClick={()=>setEditing(true)}>Choose your player</button>}</section>}
     {hasPicks && <>
       <section className="mp-hero p-5 sm:p-8">
-        <div className="mp-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL+'images/pact-wolf.webp'} alt=""/></div>
+        <div className="mp-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL+'images/pact-elite-logo.png'} alt=""/></div>
         <div className="relative z-10 min-w-0">
           <div className="flex flex-wrap items-center gap-2"><span className="mp-eyebrow">{player?'Career dashboard':'Team dashboard'}</span><span className="rounded-full border border-white/20 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white/80">{connected?"Verified account":signed?"Following":"Local preview"}</span></div>
           <h2 className="mp-name mt-3 break-words">{player||team}</h2>
@@ -233,7 +233,7 @@ export function MyPact() {
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {([['PPG','pts'],['RPG','reb'],['APG','ast'],['Game Score','gs']] as const).map(([label,key])=>{
               const rank=stats&&sections.ranks?qualifiedRank(seasons[statSeason].players,player,key,qualifyMin(seasons[statSeason])):null;
-              return <div key={key} className="mp-stat"><div className="text-[11px] font-bold uppercase tracking-wide text-white/70">{label}</div><div className="font-display text-4xl font-extrabold nums text-white sm:text-5xl">{fmt(stats?.[key])}</div><div className="mt-1 text-xs font-semibold text-baby">{sections.ranks?(rank!=null?'#'+rank+' in league':stats?'Unranked':'Awaiting games'):null}</div></div>;
+              return <div key={key} className="mp-stat"><div className="text-[11px] font-bold uppercase tracking-wide text-white/70">{label}</div><div className="font-display text-4xl font-extrabold nums text-white sm:text-5xl">{fmt(stats?.[key])}</div><div className="mt-1 text-xs font-semibold text-accent">{sections.ranks?(rank!=null?'#'+rank+' in league':stats?'Unranked':'Awaiting games'):null}</div></div>;
             })}
           </div>
         </div>}

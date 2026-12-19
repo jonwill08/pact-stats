@@ -1,22 +1,17 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Pact Elite Basketball</title>
     <link rel="icon" type="image/webp" href="%BASE_URL%images/pact-wolf.webp" />
     <meta name="description" content="Stats, standings, box scores and records for Pact Elite Basketball, an NBA 2K27 crew league." />
-    <meta name="theme-color" content="#081B38" />
+    <meta name="theme-color" content="#FFFFFF" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
     <script>
       try {
-        var saved = localStorage.getItem('pact-theme');
-        var theme = saved === 'light' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', theme);
-        var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', theme === 'dark' ? '#081B38' : '#E0F2FF');
         var team = localStorage.getItem('pact.team') || '';
         if (!team) {
           var fav = JSON.parse(localStorage.getItem('pact.favorites.v1') || '{}');
@@ -28,6 +23,22 @@
           : n === 'team cut' || n === 'cut' ? 'cut'
           : n.replace(/^team\s+/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
         if (key) document.documentElement.dataset.team = key;
+        var saved = localStorage.getItem('pact-theme');
+        var theme = saved === 'light' || saved === 'dark' ? saved
+          : (key === 'algorithm' || key === 'ahmad' || key === 'cut' ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+        var colors = {
+          light: '#FFFFFF',
+          dark: '#002048',
+          'light-algorithm': '#F6F1FB',
+          'light-ahmad': '#F6F1FB',
+          'dark-algorithm': '#160B28',
+          'dark-ahmad': '#160B28',
+          'light-cut': '#FFF5FA',
+          'dark-cut': '#1A0C14'
+        };
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', colors[theme + (key === 'algorithm' || key === 'ahmad' || key === 'cut' ? '-' + key : '')] || colors[theme]);
       } catch (e) {}
     </script>
   </head>
