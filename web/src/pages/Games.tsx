@@ -10,7 +10,7 @@ import { CHAMPION } from '../lib/awards';
 import { Card, Empty, GameLink, PageHead, PlayerLink, TeamLink, teamPillClass } from '../components/ui';
 import { useThemeTeam } from '../data/TeamTheme';
 import { CURRENT, SEASONS, prevSeason, type Game, type SeasonKey } from '../types';
-import { LeagueGraphic } from '../components/LeagueGraphic';
+import { GraphicDownload } from '../components/LeagueGraphic';
 import { gameGraphic } from '../lib/graphics';
 
 export function Games() {
@@ -196,7 +196,10 @@ export function GamePage({ gameKey }: { gameKey: string }) {
   return (
     <div>
       <a href={viewHash(season, 'games-scores')} className="text-xs font-semibold uppercase tracking-wider text-muted hover:text-accent">Box scores</a>
-      <div className="kicker mt-3">{g.playoff ? 'Playoffs' : 'Final'} · {g.label}{g.date ? ` · ${g.date}` : ''}</div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="kicker">{g.playoff ? 'Playoffs' : 'Final'} · {g.label}{g.date ? ` · ${g.date}` : ''}</div>
+        <GraphicDownload graphic={gameGraphic(season, g.key, `${g.label}: ${a?.team ?? ''} ${a?.pts ?? ''}–${b?.pts ?? ''} ${b?.team ?? ''}`.trim())} />
+      </div>
       <div className="mt-2 grid gap-4 sm:grid-cols-2">
         {g.sides.map((s) => {
           const win = s.pts > (s === a ? b?.pts ?? 0 : a?.pts ?? 0);
@@ -210,7 +213,6 @@ export function GamePage({ gameKey }: { gameKey: string }) {
         })}
       </div>
       {g.recap && <p className="mt-4 border-l-4 border-accent bg-panel px-4 py-3 text-sm leading-relaxed">{g.recap}</p>}
-      <LeagueGraphic graphic={gameGraphic(season, g.key, `${g.label}: ${a?.team ?? ''} ${a?.pts ?? ''}–${b?.pts ?? ''} ${b?.team ?? ''}`.trim())} />
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         {g.sides.map((s) => <Box key={s.team} side={s} season={season} />)}
       </div>

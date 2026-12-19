@@ -3,18 +3,30 @@ import type { GraphicRef } from '../lib/graphics';
 
 let manifest: Promise<Set<string>> | undefined;
 function available() {
-  return manifest ??= fetch(import.meta.env.BASE_URL+'graphics/index.json')
-    .then(r => r.ok ? r.json() : {items:[]})
-    .then(d => new Set<string>((d.items || []).map((x: {preview:string}) => x.preview)))
+  return manifest ??= fetch(import.meta.env.BASE_URL + 'graphics/index.json')
+    .then(r => r.ok ? r.json() : { items: [] })
+    .then(d => new Set<string>((d.items || []).map((x: { preview: string }) => x.preview)))
     .catch(() => new Set<string>());
 }
-export function LeagueGraphic({ graphic, className }: { graphic: GraphicRef | null | undefined; className?: string }) {
-  const [paths,setPaths] = useState<Set<string>>();
-  const [failed,setFailed] = useState('');
-  useEffect(() => { let active = true; available().then(p => {if(active) setPaths(p)}); return () => {active=false}; }, []);
-  if (!graphic || failed === graphic.src || !paths?.has(graphic.src)) return null;
-  const src = import.meta.env.BASE_URL + graphic.src;
-  return <img key={src} src={src} alt={graphic.alt} loading="lazy" decoding="async"
-    className={className ?? 'mt-4 w-full max-w-full rounded-lg border border-line object-contain'}
-    onError={() => setFailed(graphic.src)} />;
+
+/** Export-only artwork. The native web content is never duplicated in an image. */
+export function GraphicDownload({ graphic, className = '' }: { graphic: GraphicRef | null | undefined; className?: string }) {
+  const [paths, setPaths] = useState<Set<string>>();
+  useEffect(() => {
+    if (!graphic) return;
+    let active = true;
+    available().then(p => { if (active) setPaths(p); });
+    return () => { active = false; };
+  }, [graphic?.src]);
+  if (!graphic || !paths?.has(graphic.src)) return null;
+  return (
+    <a
+      href={import.meta.env.BASE_URL + graphic.src}
+      download={graphic.src.split('/').pop()}
+      aria-label={'Download graphic: ' + graphic.alt}
+      className={'hit inline-flex shrink-0 items-center gap-1.5 rounded-md border border-line bg-panel px-2.5 py-1.5 text-xs font-semibold text-muted hover:border-accent hover:text-accent ' + className}
+    >
+      <span aria-hidden="true">↓</span> Download graphic
+    </a>
+  );
 }
