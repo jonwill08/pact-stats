@@ -137,3 +137,30 @@ def test_catalog_graphics_match_real_games_and_story_ids():
         if p["kind"] in ("mvp","dpoy","power"):
             assert p["rows"]==canonical[p["season"]]["boards"][p["kind"]]["rows"]
     assert not any(e["id"].startswith("example-") for e in events)
+
+
+def test_broadcast_palette_and_analysis_templates():
+    from graphics import brand
+    from graphics.templates import render
+    from graphics.canvas import load_mark
+
+    assert brand.logo_path(None).name == "pact-elite-logo.png"
+    assert load_mark(None, (82, 82)).getbbox()
+    payloads = [
+        {"kind": "stock", "season_label": "Season 3", "games_logged": 50,
+         "up": [{"kind": "team", "name": "Team Cut", "delta": 24,
+                 "note": "Point differential moved 1.3 → 25.3", "sample": "3 vs prior 3"}] * 6,
+         "down": [{"kind": "player", "name": "VeryLongGamertag0123456789", "delta": -7.4,
+                   "note": "Game Score slid 15.1 → 7.7"}] * 6},
+        {"kind": "fraud", "season_label": "Season 3", "games_logged": 50,
+         "rows": ["Star: Star averages 16.3 points on Team Tre across 10 games. · Across teams, when Star is in the logged box, their teams are 3–7. · True shooting 59.1 percent."] * 3},
+        {"kind": "power", "season_label": "Season 3", "games_logged": 50,
+         "rows": [{"team": "Team Cut", "rank": i, "record": "7–7"} for i in range(1, 9)]},
+        tx_payload({"type": "Trade", "team": "Team Cut", "who": ["A", "B"], "note": "Recorded trade."}, season="4"),
+    ]
+    for payload in payloads:
+        for size in SIZES:
+            frame = render(payload, size)
+            assert frame.img.getpixel((0, 0)) == brand.NAVY == (0, 32, 72)
+            assert frame.img.getpixel((0, 135 if size == "preview" else 203)) == brand.ICE
+            assert frame.img.getpixel((0, frame.h - 1)) == brand.WHITE
