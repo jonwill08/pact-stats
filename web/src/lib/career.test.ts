@@ -101,3 +101,9 @@ test('playerCareer is empty when the name has no box scores', () => {
   assert.equal(card.highs.length, 0);
   assert.equal(card.split.regular, null);
 });
+
+
+test('unseasoned career notes do not infer a season from a calendar day', () => {
+  const events = careerTimeline(games, 'Sam', { CAREER: { Sam: [['r', 'Retired', 'Nov 10']] }, S1CHAMPS: [], S2CHAMPS: [], S3CHAMPS: [] });
+  assert.equal(events.find(e => e.title === 'Retired')?.season, null);
+});

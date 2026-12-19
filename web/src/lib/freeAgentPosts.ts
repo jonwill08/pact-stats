@@ -28,7 +28,7 @@ export interface FaFilters {
 
 export const EMPTY_FA_FILTERS: FaFilters = { position: '', build: '', role: '', availability: '', postedOnly: false };
 
-const AVAIL_RE = /^(Open|Weeknights|Weekends|Limited)\.\s*/i;
+const AVAIL_RE = /^\[PACT availability:(open|weeknights|weekends|limited)\](?: |$)/;
 
 const clean = (value: unknown, max: number) => {
   if (typeof value !== 'string' || /[\u0000-\u001f]/.test(value)) return '';
@@ -49,14 +49,15 @@ export function availabilityLabel(id: FaAvailability | '') {
 }
 
 export function stripAvailability(note: string) {
-  return note.replace(AVAIL_RE, '').trim();
+  return note.trim().replace(AVAIL_RE, '').trim();
 }
 
 export function composeNote(availability: string, note: string) {
-  const rest = stripAvailability(note);
+  const rest = note.trim();
   const tag = FA_AVAILABILITY.find((row) => row.id === availability);
   if (!tag) return rest;
-  return rest ? `${tag.label}. ${rest}` : `${tag.label}.`;
+  const prefix = `[PACT availability:${tag.id}]`;
+  return rest ? `${prefix} ${rest}` : prefix;
 }
 
 export function parseFreeAgentPosts(value: unknown): FreeAgentPost[] {
@@ -82,7 +83,7 @@ export function parseFreeAgentPosts(value: unknown): FreeAgentPost[] {
       note,
       availability,
     };
-    if (post.build || post.role || post.note || post.positions.length) posts.push(post);
+    if (post.build || post.role || post.note || post.positions.length || post.availability) posts.push(post);
   }
   return posts;
 }
@@ -112,6 +113,7 @@ export function draftPost(build: string, positions: string[], role: string, note
   const picked = FA_POSITIONS.filter((pos) => positions.includes(pos));
   if (picked.length > 3) throw new Error('Choose up to three positions');
   if (availability && !FA_AVAILABILITY.some((row) => row.id === availability)) throw new Error('Choose a listed availability');
+  if (AVAIL_RE.test(note.trim())) throw new Error('Use the availability selector rather than a reserved note prefix');
   const composed = composeNote(availability, note.trim());
   const next = { build: build.trim(), role: role.trim(), note: composed, positions: picked, availability: (availability || parseAvailability(composed)) as FaAvailability | '' };
   if (next.build.length > 60 || next.role.length > 60) throw new Error('Build and role can be 60 characters');
@@ -132,3 +134,4 @@ export function postMatches(post: FreeAgentPost | null, filters: FaFilters) {
   if (filters.availability && post?.availability !== filters.availability) return false;
   return true;
 }
+

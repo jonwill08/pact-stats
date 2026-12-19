@@ -84,7 +84,7 @@ export interface CareerSplit {
 }
 
 export interface TimelineEvent {
-  season: SeasonKey;
+  season: SeasonKey | null;
   kind: 'season' | 'team' | 'mark';
   title: string;
   detail: string;
@@ -346,8 +346,8 @@ export function careerTimeline(
       events.push({
         season,
         kind: 'team',
-        title: lastTeam ? `Joined ${primary.team}` : `Started with ${primary.team}`,
-        detail: `${SEASON_NAME[season]} · verified from box scores`,
+        title: lastTeam ? `Primary team: ${primary.team}` : `First season's primary team: ${primary.team}`,
+        detail: `${SEASON_NAME[season]} · most logged appearances this season`,
       });
       lastTeam = primary.team;
     }
@@ -369,7 +369,8 @@ export function careerTimeline(
     }
   }
   for (const [kind, title, date] of consts?.CAREER?.[name] || []) {
-    const season = (SEASONS.find((s) => date.toLowerCase().includes(s) || date.includes(String(s.slice(1)))) || SEASONS[SEASONS.length - 1]);
+    const match = /\b(?:season\s+|s)([1-4])\b/i.exec(date);
+    const season = match ? SEASONS.find((s) => s.slice(1) === match[1]) ?? null : null;
     events.push({
       season,
       kind: 'mark',
@@ -378,7 +379,7 @@ export function careerTimeline(
     });
   }
   const order = { team: 0, season: 1, mark: 2 };
-  return events.sort((a, b) => SEASONS.indexOf(a.season) - SEASONS.indexOf(b.season) || order[a.kind] - order[b.kind]);
+  return events.sort((a, b) => (a.season ? SEASONS.indexOf(a.season) : SEASONS.length) - (b.season ? SEASONS.indexOf(b.season) : SEASONS.length) || order[a.kind] - order[b.kind]);
 }
 
 export function playerCareer(
@@ -397,3 +398,4 @@ export function playerCareer(
     split: careerSplit(games, name),
   };
 }
+

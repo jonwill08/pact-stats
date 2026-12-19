@@ -42,7 +42,7 @@ export function CareerCenter({ name, season }: { name: string; season: SeasonKey
 
       <Card>
         <h2 className="mb-2 font-display text-xl font-bold uppercase">Verified team history</h2>
-        <p className="mb-3 text-xs text-muted">Teams taken from box scores. Contract sheets and captain lists are not used here.</p>
+        <p className="mb-3 text-xs text-muted">Teams taken from complete box scores. Contract sheets and captain lists are not used here.</p>
         <ul className="grid gap-2">
           {card.teams.map((stint) => (
             <li key={stint.season + stint.team} className="flex flex-wrap items-baseline justify-between gap-2 border-t border-line pt-2 text-sm">
@@ -79,7 +79,7 @@ export function CareerCenter({ name, season }: { name: string; season: SeasonKey
             </table>
           </div>
         ) : <Empty>Regular-season progression starts after the first complete regular-season game.</Empty>}
-        <p className="mt-2 text-xs text-muted">Regular season only. Playoff games are in the comparison below.</p>
+        <p className="mt-2 text-xs text-muted">Complete regular-season box scores only. Playoff games are in the comparison below.</p>
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -145,8 +145,9 @@ export function CareerCenter({ name, season }: { name: string; season: SeasonKey
             </table>
           </div>
         ) : <Empty>No career split until the first logged game.</Empty>}
-        <p className="mt-2 text-xs text-muted">Per-game averages. Graded-out games count as zeros, the same as the rest of the site.</p>
+        <p className="mt-2 text-xs text-muted">Per-game averages from complete box scores. Graded-out lines count as recorded.</p>
       </Card>
     </div>
   );
 }
+

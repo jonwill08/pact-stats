@@ -55,7 +55,7 @@ export function FreeAgents() {
 
   const vets = all.filter((r) => r.played);
   const newcomers = all.filter((r) => !r.played);
-  const fresh = newcomers.filter((r) => postMatches(postFor(posts, r.gamertag || r.name), filters));
+  const fresh = newcomers.filter((r) => postMatches(postFor(posts, r.gamertag), filters));
 
   const rows = vets
     .filter((r) => postMatches(postFor(posts, r.gamertag), filters))
@@ -196,8 +196,8 @@ export function FreeAgents() {
               <span className="font-semibold">{r.name}</span>
               {r.gamertag && r.gamertag !== r.name && <span className="ml-1 text-xs text-muted">({r.gamertag})</span>}
               {r.note && <span className="block text-xs leading-snug text-muted">{r.note}</span>}
-              {postLine(postFor(posts, r.gamertag || r.name)) && <span className="block text-xs leading-snug text-muted">{postLine(postFor(posts, r.gamertag || r.name))}</span>}
-              {displayNote(postFor(posts, r.gamertag || r.name)) && <span className="block text-xs leading-snug text-muted">{displayNote(postFor(posts, r.gamertag || r.name))}</span>}
+              {postLine(postFor(posts, r.gamertag)) && <span className="block text-xs leading-snug text-muted">{postLine(postFor(posts, r.gamertag))}</span>}
+              {displayNote(postFor(posts, r.gamertag)) && <span className="block text-xs leading-snug text-muted">{displayNote(postFor(posts, r.gamertag))}</span>}
             </li>
           ))}
         </ul>
@@ -223,3 +223,4 @@ function value(r: Row & { avg: FaAvg | null }, k: Key): number | string | null {
   if (!a) return null;
   return a[k] ?? null;
 }
+

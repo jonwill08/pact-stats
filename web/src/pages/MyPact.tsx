@@ -17,7 +17,7 @@ import { TeamMark } from '../components/ui';
 import { CaptainDesk } from './CaptainDesk';
 import { EditorialDesk } from './EditorialDesk';
 import { FreeAgentPostForm } from '../components/FreeAgentPostForm';
-import { postFor, postLine } from '../lib/freeAgentPosts';
+import { displayNote, postLine } from '../lib/freeAgentPosts';
 import { loadVisiblePlayerPosts } from '../data/freeAgentPosts';
 import { captainTeam } from '../lib/captainDesk';
 import { notifyFavoritesChanged } from '../lib/teamTheme';
@@ -78,13 +78,18 @@ export function MyPact() {
   const auth=useMyPactAuth();
   const themeTeam = useThemeTeam();
   const [buildPosts,setBuildPosts]=useState<import('../lib/freeAgentPosts').FreeAgentPost[]>([]);
+  const [loadedPostTag,setLoadedPostTag]=useState('');
+  const [postLoadError,setPostLoadError]=useState('');
+  const [postRetry,setPostRetry]=useState(0);
   const connectedTag=auth.profile?.linked?auth.profile.gamertag||'':'';
   useEffect(()=>{
+    setLoadedPostTag('');
+    setPostLoadError('');
     if(!connectedTag){setBuildPosts([]);return;}
     let stopped=false;
-    loadVisiblePlayerPosts().then(posts=>{if(!stopped)setBuildPosts(posts);}).catch(()=>{if(!stopped)setBuildPosts([]);});
+    loadVisiblePlayerPosts().then(posts=>{if(!stopped){setBuildPosts(posts);setLoadedPostTag(connectedTag);}}).catch(()=>{if(!stopped){setBuildPosts([]);setPostLoadError('Could not load your existing post.');}});
     return()=>{stopped=true;};
-  },[connectedTag]);
+  },[connectedTag,postRetry]);
   // Public league membership is for display only. A captain account is confirmed by the server.
   const players = useMemo(()=>[...new Set([
     ...SEASONS.flatMap(k=>[...seasons[k].players,...seasons[k].po_players].map(p=>p.player)),
@@ -184,12 +189,12 @@ export function MyPact() {
       </div>
     </section>}
     {signed&&!account.linked&&!account.gamertag&&account.link_status!=='no_discord_identity'&&<GamertagRequest key={account.user_id} players={players}/>}
-    {connected&&!frontOffice&&<FreeAgentPostForm key={(account?.gamertag||'')+(postFor(buildPosts, account?.gamertag)?.build||'')} posts={buildPosts} onSaved={setBuildPosts}/>}
-    {connected&&!frontOffice&&member.team&&buildPosts.some(post=>post.gamertag.toLowerCase()!==(account?.gamertag||'').toLowerCase()&&!consts.FREE_AGENTS.some(row=>(row[1]||'').toLowerCase()===post.gamertag.toLowerCase()))&&<section className="rounded-xl border border-line bg-panel p-4 sm:p-5">
+    {connected&&!frontOffice&&(loadedPostTag===connectedTag?<FreeAgentPostForm key={connectedTag} posts={buildPosts} onSaved={setBuildPosts}/>:<p className="text-sm text-muted">{postLoadError||'Loading your build…'} {postLoadError&&<button className={button} onClick={()=>setPostRetry(n=>n+1)}>Retry</button>}</p>)}
+    {connected&&!frontOffice&&loadedPostTag===connectedTag&&member.team&&buildPosts.some(post=>post.gamertag.toLowerCase()!==(account?.gamertag||'').toLowerCase()&&!consts.FREE_AGENTS.some(row=>(row[1]||'').toLowerCase()===post.gamertag.toLowerCase()))&&<section className="rounded-xl border border-line bg-panel p-4 sm:p-5">
       <h2 className="font-display text-xl font-bold uppercase">Team builds</h2>
       <p className="mt-1 text-sm text-muted">Visible to players on {member.team}.</p>
       <ul className="mt-3 grid gap-2">
-        {buildPosts.filter(post=>post.gamertag.toLowerCase()!==(account?.gamertag||'').toLowerCase()&&!consts.FREE_AGENTS.some(row=>(row[1]||'').toLowerCase()===post.gamertag.toLowerCase())).map(post=><li key={post.gamertag} className="border-t border-line pt-2 text-sm"><span className="font-semibold">{post.gamertag}</span><span className="mt-0.5 block text-muted">{postLine(post)||'No build line'}{post.note?` · ${post.note}`:''}</span></li>)}
+        {buildPosts.filter(post=>post.gamertag.toLowerCase()!==(account?.gamertag||'').toLowerCase()&&!consts.FREE_AGENTS.some(row=>(row[1]||'').toLowerCase()===post.gamertag.toLowerCase())).map(post=><li key={post.gamertag} className="border-t border-line pt-2 text-sm"><span className="font-semibold">{post.gamertag}</span><span className="mt-0.5 block text-muted">{postLine(post)||'No build line'}{displayNote(post)?` · ${displayNote(post)}`:''}</span></li>)}
       </ul>
     </section>}
     {canOpenDesk&&<div className="flex gap-1 rounded-xl border border-line bg-soft p-1" aria-label="My Pact dashboard"><button className={'hit flex-1 rounded-lg px-4 py-3 text-sm font-bold '+(!frontOffice?'bg-navy text-white':'text-muted')} aria-pressed={!frontOffice} onClick={()=>setDeskFor('')}>My career</button><button className={'hit flex-1 rounded-lg px-4 py-3 text-sm font-bold '+(frontOffice?'bg-navy text-white':'text-muted')} aria-pressed={frontOffice} onClick={()=>setDeskFor(account?.user_id+':desk')}>Front office</button></div>}
@@ -334,3 +339,4 @@ export function MyPact() {
     </>}
   </div>;
 }
+

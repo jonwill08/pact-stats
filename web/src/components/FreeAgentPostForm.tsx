@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMyPactAuth } from '../data/MyPactAuth';
 import { saveFreeAgentPost } from '../data/freeAgentPosts';
-import { FA_AVAILABILITY, FA_POSITIONS, parseAvailability, postFor, stripAvailability, type FreeAgentPost } from '../lib/freeAgentPosts';
+import { FA_AVAILABILITY, FA_POSITIONS, composeNote, parseAvailability, postFor, stripAvailability, type FreeAgentPost } from '../lib/freeAgentPosts';
 import { Card } from './ui';
 
 export function FreeAgentPostForm({ posts, onSaved }: { posts: FreeAgentPost[]; onSaved: (posts: FreeAgentPost[]) => void }) {
@@ -13,6 +13,7 @@ export function FreeAgentPostForm({ posts, onSaved }: { posts: FreeAgentPost[]; 
   const [note, setNote] = useState(stripAvailability(existing?.note || ''));
   const [availability, setAvailability] = useState(existing?.availability || parseAvailability(existing?.note || ''));
   const [positions, setPositions] = useState<string[]>(existing?.positions || []);
+  const noteLimit = 280 - (availability ? composeNote(availability, '').length + 1 : 0);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -58,10 +59,12 @@ export function FreeAgentPostForm({ posts, onSaved }: { posts: FreeAgentPost[]; 
         </select>
       </label>
       <label className="mt-3 block text-sm font-semibold">Note
-        <textarea className="mt-1 block w-full rounded-md border border-line bg-panel px-3 py-2 text-sm font-normal" maxLength={280} rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Nights you can play, anything a captain should know." />
+        <textarea className="mt-1 block w-full rounded-md border border-line bg-panel px-3 py-2 text-sm font-normal" maxLength={noteLimit} rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Nights you can play, anything a captain should know." />
+        <span className="text-xs text-muted">{note.length}/{noteLimit} characters</span>
       </label>
-      <button type="button" className="hit mt-3 rounded-md bg-fg px-3 py-1.5 text-sm font-semibold text-bg" disabled={busy} onClick={() => void save()}>{busy ? 'Saving…' : 'Save post'}</button>
+      <button type="button" className="hit mt-3 rounded-md bg-fg px-3 py-1.5 text-sm font-semibold text-bg" disabled={busy || note.length > noteLimit} onClick={() => void save()}>{busy ? 'Saving…' : 'Save post'}</button>
       {message && <p className="mt-2 text-sm text-muted" role="status">{message}</p>}
     </Card>
   );
 }
+
