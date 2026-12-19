@@ -90,3 +90,16 @@ test('unknown budgets and clauses are not converted to zero or false', () => {
   assert.equal(value.teams[0].used, null);
   assert.equal(value.contracts[0].no_trade, null);
 });
+
+test('live display retains canonical IDs, flags unresolved names and orders dated moves',async()=>{
+ const {seasonFields}=await import('../data/liveSeason.ts');
+ const row=fixture.transactions[0];
+ const snap=parseSnapshot([{...fixture,contracts:[{...fixture.contracts[0],unresolved:['unverified_identity']}],
+ transactions:[{...row,id:'tx1000',date:'2026-12-19'},{...row,id:'tx9',date:'2026-12-17'},{...row,id:'tx1001',date:null}]}]);
+ const fields=seasonFields(snap);
+ assert.equal(fields.CONTRACTS4[0].rows[0][1],null);
+ assert.deepEqual(fields.TX.map(t=>t.player_id),['p1','p1','p1']);
+ assert.deepEqual(snap.transactions.map(m=>m.id),['tx1000','tx9','tx1001']);
+ const {orderedMoves}=await import('../data/liveSeason.ts');
+ assert.deepEqual(orderedMoves(snap).map(m=>m.id),['tx1001','tx9','tx1000']);
+});

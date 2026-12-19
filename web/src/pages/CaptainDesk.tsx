@@ -49,7 +49,7 @@ export function CaptainDesk({account}:{account:AccountProfile}){
   const teamIndex=book.findIndex(t=>t.team===team);
   const paused=!source||teamIndex<0||book.length<2;
   const launch=teamIndex>=0&&book.length>=2?tradeHash(book,[{team:teamIndex,out:[]},{team:teamIndex===0?1:0,out:[]}]):'#s4-league-trade';
-  const moves=live?live.transactions.filter(m=>m.team_id===liveTeam?.id).slice(-5).reverse().map(m=>({date:m.display_date||m.date||'Undated',type:m.kind,who:m.display||m.note||'Recorded move'})):consts.TX.filter(m=>m.team===team).slice(-5).reverse().map(m=>({date:m.d,type:m.type,who:m.who.join(' · ')}));
+  const moves=consts.TX.filter(m=>m.team===team).slice(-5).reverse().map(m=>({date:m.d,type:m.type,who:m.who.join(' · ')}));
   if(!team||!sheet||(live&&(!liveTeam||liveTeam.captain_gamertag?.toLowerCase()!==account.gamertag?.toLowerCase()))) return <section className={panel}><h2 className={title}>Front office unavailable</h2><p className="mt-2 text-sm text-muted">Your verified captain assignment could not be matched to the current league data. Refresh your account or ask a league admin.</p></section>;
   return <div className="grid gap-5">
     <section className="mp-hero p-5 sm:p-8">

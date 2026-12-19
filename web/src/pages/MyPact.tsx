@@ -7,7 +7,7 @@ import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
 import { SEASONS, SEASON_NAME } from '../types';
 import { gameHash, playerHash, teamHash, trophyHash, viewHash } from '../lib/hash';
-import { preferences, preferenceKey, recentGames, latestStats, playerMembership, qualifiedRank, performanceGames } from '../lib/myPact';
+import { preferences, preferenceKey, recentGames, latestStats, playerMembership, qualifiedRank, performanceGames, activityFor } from '../lib/myPact';
 import { fmt, shortTeam } from '../lib/format';
 import { career, tagGames } from '../lib/career';
 import { careerMilestones } from '../lib/milestones';
@@ -141,7 +141,9 @@ export function MyPact() {
   const legacyRow = legacy?.rows.find(x=>x.player===player);
   const honors = playerHonors(consts,player);
   const previewTrophies = [...TROPHIES, {id:"other",cell:10,short:"Other honors"} as const].filter(t=>honors.some(h=>h.id===t.id)).slice(0,3);
-  const activity = consts.TX.filter(tx=>(player&&tx.who.includes(player))||(team&&tx.team===team)).slice(-5).reverse();
+  const [activityIdentity,setActivityIdentity]=useState<{tag:string;id:string}|null>(null);
+  useEffect(()=>{let canceled=false;if(live&&player)void playerId(player).then(id=>{if(!canceled)setActivityIdentity({tag:player,id})}).catch(()=>{});return()=>{canceled=true};},[!!live,player]);
+  const activity=activityFor(consts.TX,player,team,activityIdentity?.tag===player?activityIdentity.id:undefined);
   const hasPicks = !!(player||team);
   return <div className="grid gap-5">
     <div className="flex flex-wrap items-end justify-between gap-3">
@@ -288,7 +290,7 @@ export function MyPact() {
           </section>}
           <section className={panel}>
             <PanelHead title="League activity" sub="Recent published moves · All seasons"><a className={action} href={viewHash('s4','league-moves')}>All →</a></PanelHead>
-            {activity.length?activity.map((tx,i)=><div className="border-t border-line py-2 text-sm" key={i}><p className="text-xs text-muted">{tx.d}</p><p className="mt-1 font-bold">{tx.team} · {tx.type}</p><p className="break-words text-xs text-muted">{tx.who.filter(p=>players.includes(p)).join(' · ')}</p></div>):<EmptyText>No matching transactions recorded.</EmptyText>}
+            {activity.length?activity.map((tx,i)=><div className="border-t border-line py-2 text-sm" key={i}><p className="text-xs text-muted">{tx.d}</p><p className="mt-1 font-bold">{tx.team} · {tx.type}</p><p className="break-words text-xs text-muted">{tx.who.join(' · ')}</p></div>):<EmptyText>No matching transactions recorded.</EmptyText>}
           </section>
         </div>
       </div>
