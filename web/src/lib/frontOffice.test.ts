@@ -10,6 +10,7 @@ import {
   buildFrontOffice,
   cardForTeam,
   playerContractValue,
+  publishedOffice,
 } from './frontOffice.ts';
 
 function emptyConsts(over: Partial<Consts> = {}): Consts {
@@ -160,7 +161,7 @@ test('captain change is listed from the log and not invented as a grade', () => 
   const consts = emptyConsts({
     CAPT3: caps,
     CONTRACTS4: filledBook({}, {}),
-    TX: [{ d: 'Dec 2', team: 'Team Cut', type: 'Ownership', who: ['bruisercarter', 'Mohskee420'], note: 'cutcarter returned later.' }],
+    TX: [{ d: 'Dec 2', team: 'Team Cut', type: 'Ownership', who: ['bruisercarter', 'Mohskee420'], note: 'Season 4: cutcarter returned later.' }],
   });
   const board = buildFrontOffice('s4', league(), consts);
   const card = cardForTeam(board, 'Team Cut')!;
@@ -215,7 +216,7 @@ test('Season 4 real sheets rank captains without fabricating games', () => {
   const consts = emptyConsts({ CAPT3: moves.CAPT3, CONTRACTS4: moves.CONTRACTS4, TX: moves.TX, AW3O: [{ name: 'Captain/GM of the Year', w: ['SLIMEMAL80'] }] });
   const board = buildFrontOffice('s4', seasons, consts);
   assert.equal(board.available.includes('performance'), false);
-  assert.ok(board.available.includes('construction'));
+  assert.ok(board.available.includes('efficiency'));
   assert.ok(board.available.includes('flexibility'));
   assert.ok(board.ranked.length >= MIN_CATEGORIES_FOR_RANK);
   assert.equal(board.ranked.every((c) => c.rank != null), true);
@@ -269,4 +270,30 @@ test('unranked when too few categories have data', () => {
   const card = cardForTeam(board, 'Team EJ')!;
   assert.equal(card.eligible, false);
   assert.equal(card.rank, null);
+});
+
+
+test('Season 4 excludes earlier transactions and deduplicates arrivals', () => {
+  const consts = emptyConsts({
+    CAPT3: eightCaptains(), CONTRACTS4: filledBook({}, {}),
+    TX: [
+      { d: 'Nov 7', team: 'Team Cut', type: 'Signed', who: ['Earlier'] },
+      { d: 'Dec 17', team: 'Team Cut', type: 'Signed', who: ['Current'], note: 'Season 4' },
+      { d: 'Dec 17', team: 'Team Cut', type: 'Signed', who: ['Current'], note: 'Season 4' },
+      { d: 'Dec 17', team: 'Team Cut', type: 'Released', who: ['Former'], note: 'Season 4' },
+    ]
+  });
+  const seasons = league({ s3: { players: [player('Earlier', 'Team Cut', 100, 10), player('Current', 'Team Cut', 12, 10), player('Former', 'Team Cut', 7, 10)] } });
+  const cut = cardForTeam(buildFrontOffice('s4', seasons, consts), 'Team Cut')!;
+  assert.equal(cut.categories.find(c => c.id === 'transactions')?.raw, 5);
+  assert.equal(cut.notableMoves.some(m => m.who === 'Earlier'), false);
+});
+
+test('published board never falls back to static Season 4 on live mode or missing version', () => {
+  const board = buildFrontOffice('s4', league(), emptyConsts({ CAPT3: eightCaptains(), CONTRACTS4: filledBook({}, {}) }));
+  const feed = { version: 1, boards: { s4: board } };
+  assert.equal(publishedOffice('s4', feed), board);
+  assert.equal(publishedOffice('s4', feed, true).ranked.length, 0);
+  assert.match(publishedOffice('s4', feed, true).limitations[0], /same live database revision/);
+  assert.equal(publishedOffice('s4', { ...feed, version: 999 }).cards.length, 0);
 });

@@ -11,7 +11,7 @@ import { cx, fmt, shortTeam } from '../lib/format';
 import { SeasonRosterCard } from '../components/SeasonRosterCard';
 import { Card, Empty, PageHead, PlayerLink, Rich, Seg, TeamLink, teamPillClass } from '../components/ui';
 import { useThemeTeam } from '../data/TeamTheme';
-import { buildFrontOffice } from '../lib/frontOffice';
+import { publishedOffice } from '../lib/frontOffice';
 
 
 function SeasonAwardRecord({ season }: { season: SeasonKey }) {
@@ -272,15 +272,15 @@ export function Rosters() {
 }
 
 function ContractBook({ book, season, linkTeams = true }: { book: Contract[]; season: SeasonKey; linkTeams?: boolean }) {
-  const { seasons, consts, live } = useLeague();
+  const { frontOffice } = useLeague();
+  const board = useMemo(() => publishedOffice(season, frontOffice, import.meta.env.VITE_PACT_LIVE === '1'), [season, frontOffice]);
   const values = useMemo(() => {
-    const board = buildFrontOffice(season, seasons, consts, season === 's4' ? live : undefined);
     const map = new Map<string, string>();
     for (const card of board.cards) {
-      for (const v of card.qualifiedValues) map.set(v.player.toLowerCase(), fmt(v.perYear) + ' / yr');
+      for (const v of card.qualifiedValues) map.set(card.team + '|' + v.player.toLowerCase(), fmt(v.perYear) + ' GS / yr');
     }
     return map;
-  }, [book, season, seasons, consts, live]);
+  }, [board]);
   return (
     <div className="grid gap-3">
       {book.map((c) => (
@@ -298,7 +298,7 @@ function ContractBook({ book, season, linkTeams = true }: { book: Contract[]; se
                   <tr key={i}>
                     <td>{r[1] ? <PlayerLink name={r[1]} season={season} /> : r[0]}{r[1] && r[0] !== r[1] ? <span className="ml-1 text-[11px] font-normal text-muted">{r[0]}</span> : null}</td>
                     <td className="!text-left font-normal">{r[2]}</td>
-                    <td>{r[3] || '–'}{/^(gone|cut|released|waived)$/i.test((r[0] || '').trim()) ? null : values.get((r[1] || '').toLowerCase()) ? <span className="ml-1 text-[11px] font-normal text-muted">{values.get((r[1] || '').toLowerCase())}</span> : <span className="ml-1 text-[11px] font-normal text-muted">Not graded</span>}</td>
+                    <td>{r[3] || '–'}{!board.cards.length || /^(gone|cut|released|waived)$/i.test((r[0] || '').trim()) ? null : values.get(c.team + '|' + (r[1] || '').toLowerCase()) ? <span className="ml-1 text-[11px] font-normal text-muted">{values.get(c.team + '|' + (r[1] || '').toLowerCase())}</span> : <span className="ml-1 text-[11px] font-normal text-muted">Not graded</span>}</td>
                     <td className={cx('!whitespace-normal !text-left font-normal', r[4] === 'ok' ? 'text-good' : r[4] === 'bad' ? 'text-bad' : 'text-accent')}><div className="w-max min-w-[14rem] max-w-[30rem] whitespace-normal leading-snug">{r[5] || r[4]}</div></td>
                   </tr>
                 ))}
@@ -408,3 +408,4 @@ function tone(type: string) {
   if (t === 'trade') return 'bg-soft text-accent';
   return 'bg-bg text-muted';
 }
+

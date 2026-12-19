@@ -45,6 +45,7 @@ function arr<T>(v: unknown): T[] {
 export interface LeagueData {
   live?: import('./leagueSnapshot').LeagueSnapshot;
   liveStale?: boolean;
+  frontOffice?: import('../lib/frontOffice.ts').FrontOfficeFeed;
   seasons: Record<SeasonKey, SeasonData>;
   consts: Consts;
 }
@@ -82,5 +83,5 @@ export async function loadLeague(): Promise<LeagueData> {
     DRAFT: obj(raw.DRAFT),
     CAREER: obj(raw.CAREER),
   };
-  return { seasons, consts };
+  return { seasons, consts, frontOffice: raw.front_office as LeagueData['frontOffice'] };
 }

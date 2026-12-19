@@ -4,8 +4,8 @@ import { CHAMPION } from './awards.ts';
 import { computeElo } from './analytics.ts';
 import { evaluateTeam, type Deal } from './contractRules.ts';
 import { shortTeam } from './format.ts';
-import { liveTradeBook, tradeBook, type TradeTeam } from './trades.ts';
-import type { LeagueSnapshot } from '../data/leagueSnapshot.ts';
+import { dedupeTx, seasonForTx } from './newsroom.ts';
+import { tradeBook, type TradeTeam } from './trades.ts';
 import rules from '../data/rules.json' with { type: 'json' };
 
 export const GM_DISCLAIMER =
@@ -30,18 +30,18 @@ export const CATEGORY_LABEL: Record<CurrentCategory | 'historical', string> = {
 };
 
 export const METHODOLOGY = [
-  'Eight posted captains are scored for one season at a time. Later seasons never enter an earlier board.',
-  'Current-season management and historical reputation are separate. Historical success uses only completed seasons before the ranked season (titles, official Captain/GM awards, and playoff appearances). It is never mixed into the current-season rank.',
-  `Team performance uses that season’s logged regular-season win percentage and Elo. A team needs ${MIN_GAMES_PERFORMANCE} regular-season games. Season 4 has no games, so this category stays off that board.`,
+  'Verified posted captains are scored for one season at a time. Later seasons never enter an earlier board.',
+  'Current-season management and historical reputation are separate. Historical success combines franchise history and the captain’s verified awards, using only completed seasons before the ranked season (titles, official Captain/GM awards, and playoff appearances). It is never mixed into the current-season rank.',
+  `Team performance uses that season’s logged regular-season win percentage and Elo. A team needs ${MIN_GAMES_PERFORMANCE} regular-season games. If the selected season has no games, this category stays off that board.`,
   `Contract efficiency is Game Score per remaining guaranteed year on qualified deals. Qualified means a verified gamertag, posted integer years, not the captain, not a commissioner bench refund, not pending or unresolved, and at least ${VALUE_MIN_GP} regular-season games in the production window. Unknown players, bench refunds, and unresolved contracts are not graded. With no games this season, production is prior-season Game Score only.`,
-  'Roster construction uses the written token rules: 4–6 non-captain players, verified identities, known years, and confirmed clause-limit findings. Unknown clauses are not invented as counts.',
-  'Transactions and signing improvement use the posted log. That log is complete enough for the Season 4 offseason and is incomplete for earlier seasons, so those seasons do not receive a transaction grade. Trades are listed when confirmed; counterparties are not guessed. Signing improvement is mean prior Game Score of confirmed signings and re-signings minus mean Game Score of confirmed waives and releases, only when both sides have a qualified player.',
+  'Season 4 roster construction uses the written token rules: 4–6 non-captain players, verified identities, known years, and confirmed clause-limit findings. Unknown clauses are not invented as counts.',
+  'Transactions and signing improvement use the posted log. Only dated moves assigned to Season 4 by the Newsroom classifier are considered. Earlier seasons lack a complete log. Trades are listed, not scored. The signing comparison uses prior-season production of unique confirmed arrivals versus departures, excluding extensions and players on both lists. This is a comparison of prior production, not a causal measure of improvement.',
   'Financial flexibility is remaining tokens divided by cap when every token-counting year is posted. Incomplete years leave remaining tokens unknown instead of treating them as zero.',
   `Each available current-season category is standardized against the other captains who have that category, then averaged with equal weight. A captain is ranked only with ${MIN_CATEGORIES_FOR_RANK} or more of those categories. A category is used league-wide only when at least ${MIN_TEAMS_FOR_CATEGORY} captains have it.`,
   'Letter grades are not invented. Missing categories show as not available, with the limitation named.',
 ].join(' ');
 
-const IN_TYPES = new Set(['signed', 're-signed', 'un-retired', 'returned', 'extension']);
+const IN_TYPES = new Set(['signed', 'un-retired', 'returned']);
 const OUT_TYPES = new Set(['waived', 'released', 'cut', 'retired']);
 const NOTEWORTHY = new Set(['signed', 're-signed', 'trade', 'waived', 'released', 'cut', 'extension', 'un-retired', 'ownership', 'option']);
 
@@ -130,10 +130,8 @@ function bookForSeason(season: SeasonKey, consts: Consts): Contract[] {
   return [];
 }
 
-function captainsFor(season: SeasonKey, consts: Consts, live?: LeagueSnapshot): Record<string, string> {
-  if (live && season === 's4') {
-    return Object.fromEntries(live.teams.filter((t) => t.captain_gamertag).map((t) => [t.name, t.captain_gamertag!]));
-  }
+function captainsFor(season: SeasonKey, consts: Consts): Record<string, string> {
+  if (season === 's1') return {}; // No season-specific verified captain map.
   if (season === 's3' || season === 's4') return { ...consts.CAPT3 };
   const reverse: Record<string, string> = {};
   for (const [tag, team] of Object.entries(consts.CAPTAINS || {})) {
@@ -213,9 +211,9 @@ function qualifyForValue(deal: Deal, captain: string | null, prod: { gs: number;
   if (!deal.gamertag) return null;
   if (captain && key(deal.gamertag) === key(captain)) return null;
   if (deal.bench_status === 'commissioner_benched') return null;
-  if (deal.status === 'pending') return null;
+  if (deal.status === 'pending' || deal.status === 'benched' || /commissioner benched|benched for refusing/i.test(deal.deal ?? '')) return null;
   if (deal.years_left == null || !Number.isSafeInteger(deal.years_left) || deal.years_left < 1) return null;
-  if ((deal.unresolved ?? []).some((f) => f === 'unverified_identity' || f === 'unknown_years' || f === 'pending_roster_status')) return null;
+  if (deal.unresolved?.length || deal.no_trade === null || deal.guaranteed_starter === null || deal.reserve === null) return null;
   if (deal.sheet_status && deal.sheet_status !== 'ok') return null;
   if (!prod) return null;
   return {
@@ -264,9 +262,9 @@ function titlesBefore(season: SeasonKey): Record<string, number> {
   return titlesForCap(season);
 }
 
-function txForSeason(season: SeasonKey, tx: Tx[]): Tx[] | null {
+function txForSeason(season: SeasonKey, tx: Tx[], seasons: Record<SeasonKey, SeasonData>): Tx[] | null {
   if (season !== 's4') return null;
-  return tx;
+  return dedupeTx(tx.filter(m => seasonForTx(m, seasons) === season));
 }
 
 function signingImprovement(
@@ -275,10 +273,9 @@ function signingImprovement(
   seasons: Record<SeasonKey, SeasonData>,
   season: SeasonKey,
 ): { raw: number | null; detail: string; acquired: string[]; departed: string[] } {
-  const window = productionWindow(season, seasons);
-  const prodKeys = window.kind === 'season' ? window.keys : window.keys;
-  const acquired: { name: string; gs: number }[] = [];
-  const departed: { name: string; gs: number }[] = [];
+  const prodKeys = seasonsThroughKey(season).filter(k => k !== season);
+  let acquired: { name: string; gs: number }[] = [];
+  let departed: { name: string; gs: number }[] = [];
   for (const m of moves) {
     if (m.team !== team) continue;
     const t = (m.type || '').toLowerCase();
@@ -287,9 +284,12 @@ function signingImprovement(
     if (!bucket) continue;
     for (const name of who) {
       const prod = playerGs(seasons, prodKeys, name);
-      if (prod) bucket.push({ name, gs: prod.gs });
+      if (prod && !bucket.some(p => key(p.name) === key(name))) bucket.push({ name, gs: prod.gs });
     }
   }
+  const overlap = new Set(acquired.filter(p => departed.some(q => key(p.name) === key(q.name))).map(p => key(p.name)));
+  acquired = acquired.filter(p => !overlap.has(key(p.name)));
+  departed = departed.filter(p => !overlap.has(key(p.name)));
   if (!acquired.length || !departed.length) {
     const why = !acquired.length && !departed.length
       ? 'No qualified confirmed signings or releases to compare.'
@@ -308,9 +308,8 @@ export function playerContractValue(
   season: SeasonKey,
   seasons: Record<SeasonKey, SeasonData>,
   consts: Consts,
-  live?: LeagueSnapshot,
 ): ContractValue | null {
-  const board = buildFrontOffice(season, seasons, consts, live);
+  const board = buildFrontOffice(season, seasons, consts);
   for (const card of board.cards) {
     const hit = card.qualifiedValues.find((v) => key(v.player) === key(player));
     if (hit) return hit;
@@ -322,21 +321,20 @@ export function buildFrontOffice(
   season: SeasonKey,
   seasons: Record<SeasonKey, SeasonData>,
   consts: Consts,
-  live?: LeagueSnapshot,
 ): FrontOfficeBoard {
   const data = seasons[season];
   const reg = (data.games || []).filter((g) => !g.playoff);
   const gamesLogged = reg.length;
-  const captains = captainsFor(season, consts, live);
+  const captains = captainsFor(season, consts);
   const titles = titlesForCap(season);
-  const book = season === 's4' && live ? liveTradeBook(live) : tradeBook(bookForSeason(season, consts), captains);
-  const teams = book.length ? book.map((t) => t.team) : Object.keys(captains);
+  const book = tradeBook(bookForSeason(season, consts), captains);
+  const teams = [...new Set([...book.map(t => t.team), ...Object.keys(captains), ...data.standings.map(t => t.team), ...reg.flatMap(g => g.sides.map(s => s.team))])].filter(Boolean);
   const window = productionWindow(season, seasons);
   const eloGames = seasonsThroughKey(season).flatMap((k) =>
     seasons[k].games.filter((g) => !g.playoff).map((g) => ({ ...g, season: k })),
   );
   const elo = gamesLogged ? computeElo(eloGames).R : {};
-  const tx = txForSeason(season, consts.TX || []);
+  const tx = txForSeason(season, consts.TX || [], seasons);
   const gm = gmAwards(consts, season);
   const playoffs = playoffTeams(seasons, season);
   const priorTitles = titlesBefore(season);
@@ -345,7 +343,8 @@ export function buildFrontOffice(
   const limitations = new Set<string>();
   if (!gamesLogged) limitations.add(`${SEASON_NAME[season]} has no logged games, so there is no team-performance ranking.`);
   if (season !== 's4') limitations.add('The posted transaction log is not a complete in-season history, so transaction grades are omitted.');
-  if (season === 's4') limitations.add('Season 4 contract efficiency uses prior-season production only. It is not a Season 4 performance grade.');
+  if (window.kind === 'prior') limitations.add('Contract efficiency uses prior-season production only. It is not a current-season performance grade.');
+  if (season !== 's4') limitations.add('Contemporaneous roster and clause limits are not fully verified for earlier seasons; construction and flexibility are not graded.');
   limitations.add('Historical transaction and contract sheets may be incomplete.');
   limitations.add('Captains are the posted map for this season. Mid-season ownership changes are listed when the log confirms them, not reconstructed.');
 
@@ -379,7 +378,7 @@ export function buildFrontOffice(
       )
       : undefined;
     const values: ContractValue[] = [];
-    if (sheet) {
+    if (sheet && captain) {
       for (const deal of dealsOf(sheet)) {
         if (!isTokenDeal(deal, captain) && deal.gamertag && captain && key(deal.gamertag) === key(captain)) continue;
         const prod = deal.gamertag ? playerGs(seasons, window.keys, deal.gamertag) : null;
@@ -390,10 +389,9 @@ export function buildFrontOffice(
         }
       }
     }
-    const stand = data.standings.find((s) => s.team === team);
-        let w = stand?.w ?? 0;
-        let l = stand?.l ?? 0;
-    if (!stand && gamesLogged) {
+    let w = 0;
+    let l = 0;
+    if (gamesLogged) {
       for (const g of reg) {
         const side = g.sides.find((s) => s.team === team);
         const opp = g.sides.find((s) => s.team !== team);
@@ -421,7 +419,8 @@ export function buildFrontOffice(
       construction = 10 * inRange + 5 * verified + 5 * knownYears - 3 * violationCodes.size;
       findings.push(...evalResult.findings.map((f) => f.code + (f.player ? ':' + f.player : '')));
     }
-    const flexibility = evalResult && evalResult.remaining != null && evalResult.cap ? evalResult.remaining / evalResult.cap : null;
+    const flexibility = season === 's4' && captain && evalResult && evalResult.remaining != null && evalResult.cap && !evalResult.findings.some(f => ['cap_mismatch','posted_used_mismatch','pending_roster_status'].includes(f.code)) ? evalResult.remaining / evalResult.cap : null;
+    if (season !== 's4' || !captain || evalResult?.findings.some(f => ['pending_roster_status','unverified_identity','unknown_years','unknown_clauses','cap_mismatch','posted_used_mismatch'].includes(f.code))) construction = null;
     let transactions: number | null = null;
     let txDetail = season === 's4' ? 'Posted Season 4 log.' : 'Transaction history for this season is incomplete.';
     if (tx) {
@@ -432,7 +431,7 @@ export function buildFrontOffice(
     const titleCount = priorTitles[team] || 0;
     const gmCount = captain ? gm.filter((g) => key(g.player) === key(captain)).length : 0;
     const poCount = playoffs[team] || 0;
-    const historical = 3 * titleCount + 2 * gmCount + poCount;
+    const historical = seasonNum(season) > 1 ? 3 * titleCount + 2 * gmCount + poCount : null;
     const honors: string[] = [];
     if (titleCount) honors.push(`${titleCount} title${titleCount === 1 ? '' : 's'} before ${SEASON_NAME[season]}`);
     for (const g of gm) if (captain && key(g.player) === key(captain)) honors.push(`${SEASON_NAME[g.season]} Captain/GM of the Year`);
@@ -448,7 +447,7 @@ export function buildFrontOffice(
 
   const available: CurrentCategory[] = [];
   for (const id of CURRENT_CATEGORIES) {
-    const n = scratches.filter((s) => s[id] != null).length;
+    const n = scratches.filter((s) => s.captain && s[id] != null).length;
     if (n >= MIN_TEAMS_FOR_CATEGORY) available.push(id);
     else if (id === 'performance' && !gamesLogged) {
       /* already noted */
@@ -461,7 +460,7 @@ export function buildFrontOffice(
     performance: new Map(), efficiency: new Map(), construction: new Map(), transactions: new Map(), flexibility: new Map(),
   };
   for (const id of available) {
-    const rows = scratches.filter((s) => s[id] != null);
+    const rows = scratches.filter((s) => s.captain && s[id] != null);
     const zs = zOf(rows.map((s) => s[id] as number));
     rows.forEach((s, i) => zMap[id].set(s.team, zs[i]));
   }
@@ -486,47 +485,48 @@ export function buildFrontOffice(
           : `Mean Game Score per remaining year ${raw.toFixed(2)} on ${s.values.length} qualified deals (${window.kind === 'season' ? SEASON_NAME[season] : 'prior seasons'}).`;
       } else if (id === 'construction') {
         detail = raw == null
-          ? 'No posted contract sheet.'
+          ? 'Roster rules or contract terms are not sufficiently verified for a construction grade.'
           : `${s.eval?.roster ?? 0} listed non-captains (${rules.rosterMin}–${rules.rosterMax}).`;
       } else if (id === 'transactions') {
         detail = s.txDetail;
       } else if (id === 'flexibility') {
         detail = raw == null
-          ? 'Remaining tokens unknown until every token-counting year is posted.'
+          ? 'Remaining tokens are not sufficiently verified for a flexibility grade.'
           : `${s.eval?.remaining} of ${s.eval?.cap} tokens remaining.`;
       }
       return {
-        id, available: onBoard && raw != null, raw, z: onBoard && raw != null ? (zMap[id].get(s.team) ?? null) : null,
+        id, available: onBoard && !!s.captain && raw != null, raw, z: onBoard && !!s.captain && raw != null ? (zMap[id].get(s.team) ?? null) : null,
         label: CATEGORY_LABEL[id], detail,
       };
     });
     const usedCats = cats.filter((c) => c.available && c.z != null);
-    const eligible = usedCats.length >= MIN_CATEGORIES_FOR_RANK;
+    const eligible = !!s.captain && usedCats.length >= MIN_CATEGORIES_FOR_RANK;
     const score = eligible ? mean(usedCats.map((c) => c.z as number)) : null;
     const best = s.values.slice().sort((a, b) => b.perYear - a.perYear || b.gs - a.gs)[0] ?? null;
     const worst = s.values.slice().sort((a, b) => a.perYear - b.perYear || a.gs - b.gs)[0] ?? null;
     const strengths: string[] = [];
     const concerns: string[] = [];
-    if (s.eval) {
+    if (s.eval && season === 's4') {
       if (s.eval.roster >= rules.rosterMin && s.eval.roster <= rules.rosterMax) strengths.push(`Roster size ${s.eval.roster} is inside the ${rules.rosterMin}–${rules.rosterMax} window (captain excluded).`);
-      if (s.eval.remaining != null && s.eval.remaining > 0) strengths.push(`${s.eval.remaining} confirmed token${s.eval.remaining === 1 ? '' : 's'} remaining.`);
+      if (s.flexibility != null && s.eval.remaining != null && s.eval.remaining > 0) strengths.push(`${s.eval.remaining} confirmed token${s.eval.remaining === 1 ? '' : 's'} remaining.`);
       if (s.eval.findings.some((f) => f.code === 'roster_over')) concerns.push('Posted non-captain count is over the maximum.');
       if (s.eval.findings.some((f) => f.code === 'roster_under')) concerns.push('Posted non-captain count is under the minimum.');
       if (s.eval.findings.some((f) => f.code === 'over_cap')) concerns.push('Confirmed years exceed the token cap.');
       const unknown = s.eval.findings.filter((f) => f.code === 'unverified_identity' || f.code === 'unknown_years' || f.code === 'unknown_clauses');
       if (unknown.length) concerns.push(`${unknown.length} posted deal${unknown.length === 1 ? '' : 's'} still ${unknown.length === 1 ? 'has' : 'have'} unknown identity, years, or clauses and ${unknown.length === 1 ? 'is' : 'are'} not treated as confirmed value.`);
     } else {
-      concerns.push('No posted sheet for this season.');
+      concerns.push(season === 's4' ? 'No posted sheet for this season.' : 'Historical roster limits not graded.');
     }
     if (best) strengths.push(`Best qualified value: ${best.player} at ${best.perYear.toFixed(2)} Game Score per remaining year.`);
     if (!s.values.length) concerns.push('No qualified contracts to grade.');
     const cardLimits = [...limitations];
+    if (!s.captain) cardLimits.push('Captain assignment is not verified for this season; no GM rank.');
     if (!eligible) cardLimits.push(`Unranked: needs ${MIN_CATEGORIES_FOR_RANK} current-season categories with confirmed data.`);
     const hist: CategoryScore = {
       id: 'historical',
-      available: true,
+      available: s.historical != null,
       raw: s.historical,
-      z: histZ[histRows.findIndex((x) => x.team === s.team)] ?? 0,
+      z: histZ[histRows.findIndex((x) => x.team === s.team)] ?? null,
       label: CATEGORY_LABEL.historical,
       detail: s.honors.length ? s.honors.join(' · ') : `No confirmed titles, GM awards, or playoff appearances before ${SEASON_NAME[season]}.`,
     };
@@ -540,9 +540,9 @@ export function buildFrontOffice(
       categories: cats,
       historical: hist,
       historicalRank: null,
-      remaining: s.eval?.remaining ?? null,
-      cap: s.eval?.cap ?? (rules.baseCap + (titles[s.team] || 0) * rules.tokensPerTitle),
-      used: s.eval?.used ?? null,
+      remaining: s.flexibility == null ? null : s.eval?.remaining ?? null,
+      cap: s.sheet?.cap ?? s.eval?.cap ?? (rules.baseCap + (titles[s.team] || 0) * rules.tokensPerTitle),
+      used: s.flexibility == null ? null : s.eval?.used ?? null,
       rosterSize: s.eval?.roster ?? 0,
       bestValue: best,
       lowestValue: s.values.length > 1 ? worst : null,
@@ -562,10 +562,10 @@ export function buildFrontOffice(
     || (b.remaining ?? -99) - (a.remaining ?? -99)
     || (a.captain || a.team).localeCompare(b.captain || b.team),
   );
-  ranked.forEach((c, i) => { c.rank = i + 1; });
+  ranked.forEach((c, i) => { c.rank = i > 0 && Math.abs((c.score ?? 0) - (ranked[i-1].score ?? 0)) < 1e-9 ? ranked[i-1].rank : i + 1; });
   histRankOrder.forEach((row, i) => {
     const card = cards.find((c) => c.team === row.team);
-    if (card) card.historicalRank = i + 1;
+    if (card) card.historicalRank = i > 0 && row.raw === histRankOrder[i-1].raw ? cards.find(c => c.team === histRankOrder[i-1].team)?.historicalRank ?? i + 1 : i + 1;
   });
 
   const ordered = [
@@ -590,4 +590,21 @@ export function buildFrontOffice(
 export function cardForTeam(board: FrontOfficeBoard, team: string) {
   const want = key(team);
   return board.cards.find((c) => key(c.team) === want || key(shortTeam(c.team)) === want);
+}
+
+
+// No independent live ranking calculation: the current live revision must be
+// supported by one shared computation before this deferred feature is enabled.
+export interface FrontOfficeFeed {
+  version: number;
+  boards: Partial<Record<SeasonKey, FrontOfficeBoard>>;
+}
+export function publishedOffice(season: SeasonKey, feed?: FrontOfficeFeed, liveEnabled = false): FrontOfficeBoard {
+  const reason = season === 's4' && liveEnabled
+    ? 'Season 4 Front Office rankings are paused until both website and PactBot can grade the same live database revision.'
+    : 'The verified Front Office board has not been published yet.';
+  const board = !(season === 's4' && liveEnabled) && feed?.version === 1 ? feed.boards?.[season] : undefined;
+  if (board?.season === season) return board;
+  return { season, cards: [], ranked: [], available: [], gamesLogged: 0, historical: false,
+    rankedSeasonHasGames: false, methodology: METHODOLOGY, disclaimer: GM_DISCLAIMER, limitations: [reason] };
 }

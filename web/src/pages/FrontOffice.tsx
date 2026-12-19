@@ -3,12 +3,12 @@ import { SEASON_NAME, type SeasonKey } from '../types';
 import { useLeague } from '../data/LeagueContext';
 import { newsHash } from '../lib/hash';
 import { fmt, shortTeam } from '../lib/format';
-import { buildFrontOffice, type FrontOfficeCard } from '../lib/frontOffice';
+import { publishedOffice, type FrontOfficeCard } from '../lib/frontOffice';
 import { Card, Empty, PlayerLink, TeamLink, TeamMark } from '../components/ui';
 
 function useOffice(season: SeasonKey) {
-  const { seasons, consts, live } = useLeague();
-  return useMemo(() => buildFrontOffice(season, seasons, consts, season === 's4' ? live : undefined), [season, seasons, consts, live]);
+  const { frontOffice } = useLeague();
+  return useMemo(() => publishedOffice(season, frontOffice, import.meta.env.VITE_PACT_LIVE === '1'), [season, frontOffice]);
 }
 
 function CalculatedMark() {
@@ -97,14 +97,14 @@ export function FrontOfficeBoard({ season }: { season: SeasonKey }) {
           </div>
           <p className="mt-1 text-xs text-muted">
             {SEASON_NAME[season]} GM Power Rankings · unofficial
-            {board.gamesLogged ? ` · ${board.gamesLogged} logged regular-season games` : ' · offseason board'}
+            {board.gamesLogged ? ` · ${board.gamesLogged} logged regular-season games` : board.cards.length ? ' · offseason board' : ' · unavailable'}
           </p>
         </div>
       </div>
       <p className="mb-3 text-sm text-muted">{board.disclaimer}</p>
       {!board.ranked.length && (
         <Empty>
-          {SEASON_NAME[season]} does not have enough confirmed current-season categories to publish a captain ranking.
+          {board.cards.length ? SEASON_NAME[season] + ' does not have enough confirmed current-season categories to publish a captain ranking.' : board.limitations[0]}
           {season !== 's3' && <> Historical boards live in the <a className="text-accent" href={newsHash('s3', 'office')}>Season 3 Newsroom</a>.</>}
         </Empty>
       )}
@@ -201,6 +201,7 @@ export function MyPactOfficeLine({ team, season }: { team: string; season: Seaso
 export function PlayerValueLine({ name, season }: { name: string; season: SeasonKey }) {
   const board = useOffice(season);
   const hit = board.cards.flatMap((c) => c.qualifiedValues.map((v) => ({ team: c.team, v }))).find((x) => x.v.player === name);
+  if (!board.cards.length) return null;
   if (!hit) {
     return (
       <Card>
@@ -228,4 +229,5 @@ export function PlayerValueLine({ name, season }: { name: string; season: Season
     </Card>
   );
 }
+
 
