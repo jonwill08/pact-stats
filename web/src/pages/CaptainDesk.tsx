@@ -56,7 +56,7 @@ export function CaptainDesk({account,team:teamOverride,adminView=false}:{account
   if(!team||!sheet||(!adminView&&live&&(!liveTeam||liveTeam.captain_gamertag?.toLowerCase()!==account.gamertag?.toLowerCase()))||(adminView&&live&&!liveTeam)) return <section className={panel}><h2 className={title}>Front office unavailable</h2><p className="mt-2 text-sm text-muted">{adminView?'This team could not be matched to the current league data.':'Your verified captain assignment could not be matched to the current league data. Refresh your account or ask a league admin.'}</p></section>;
   return <div className="grid gap-5">
     <section className="mp-hero p-5 sm:p-8">
-      <div className="mp-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL+'images/pact-wolf.webp'} alt=""/></div>
+      <div className="mp-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL+'images/pact-elite-logo.png'} alt=""/></div>
       <div className="relative z-10">
         <p className="mp-eyebrow">{adminView?'Season 4 · Admin view':'Season 4 · Verified captain'}</p>
         <div className="mt-3 flex items-center gap-4"><TeamMark team={team} className="h-16 w-16 shrink-0 sm:h-20 sm:w-20"/><div className="min-w-0"><h2 className="mp-name break-words">{team}</h2><p className="text-sm font-semibold text-white/80">{adminView?'Admin monitor':account.gamertag+' · Front office'}</p></div></div>

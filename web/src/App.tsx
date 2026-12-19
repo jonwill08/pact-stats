@@ -1,4 +1,5 @@
 import { MyPactAuthProvider } from './data/MyPactAuth';
+import { TeamThemeProvider } from './data/TeamTheme';
 import { lazy, Suspense } from 'react';
 import { LeagueProvider } from './data/LeagueContext';
 import { Layout } from './components/Layout';
@@ -142,7 +143,9 @@ export function App() {
   return (
     <MyPactAuthProvider>
       <LeagueProvider>
-        <Router />
+        <TeamThemeProvider>
+          <Router />
+        </TeamThemeProvider>
       </LeagueProvider>
     </MyPactAuthProvider>
   );

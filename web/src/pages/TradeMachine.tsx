@@ -106,11 +106,11 @@ function TradeWorkspace({book,revision}:{book:TradeTeam[];revision?:number}){
     </div>
     {saveStatus&&<p role="status" className="text-sm text-muted">{saveStatus}</p>}
     {copy && copy !== 'Copied' && <input aria-label="Trade link" className="w-full rounded border border-line bg-panel p-2" readOnly value={copy} onFocus={e => e.target.select()} />}
-    <div aria-live="polite" className="grid gap-4 rounded-xl border border-line bg-soft p-4 sm:grid-cols-2">
+    <div aria-live="polite" className="grid gap-4 rounded-xl border border-accent/40 bg-soft p-4 sm:grid-cols-2">
       {sides.map(({ team, incoming, after }) => <div key={team.team} className="min-w-0">
         <div className="flex items-center justify-between gap-2">
           <span className="kicker">{shortTeam(team.team)} receives</span>
-          <span className={after.remaining != null && after.remaining < 0 ? 'font-bold text-bad' : 'font-bold'}>{after.remaining ?? '—'} tokens left</span>
+          <span className={after.remaining != null && after.remaining < 0 ? 'font-bold text-bad' : 'font-bold text-accent'}>{after.remaining ?? '—'} tokens left</span>
         </div>
         <p className="mt-1 break-words font-semibold">{incoming.map(p => p.gamertag).join(', ') || 'No players selected'}</p>
       </div>)}

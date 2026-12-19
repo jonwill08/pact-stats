@@ -8,7 +8,8 @@ import { career, tagGames } from '../lib/career';
 import { cx, fmt, shortTeam } from '../lib/format';
 import { SeasonRosterCard } from '../components/SeasonRosterCard';
 import { qualifyMin } from '../lib/standings';
-import { Card, Empty, PageHead, PlayerLink, Rich, Seg, TeamLink } from '../components/ui';
+import { Card, Empty, PageHead, PlayerLink, Rich, Seg, TeamLink, teamPillClass } from '../components/ui';
+import { useThemeTeam } from '../data/TeamTheme';
 
 /** Award race for Season 4 and later: the same stat projections as Season 3, against the previous season. */
 function SeasonAwardRace({ season }: { season: SeasonKey }) {
@@ -418,6 +419,7 @@ export function Contracts() {
 export function Transactions() {
   const { consts, live } = useLeague();
   const { season } = useRoute();
+  const userTeam = useThemeTeam();
   const [team, setTeam] = useState('All');
   if (season === 's1') return <div><PageHead kicker="League" title="Transactions" /><Empty>The transaction log starts in the Season 2 offseason.</Empty></div>;
   const teams = ['All', ...new Set(consts.TX.map((t) => t.team))];
@@ -427,12 +429,12 @@ export function Transactions() {
       <PageHead kicker="League" title="Transactions" sub={live ? "Published moves · newest dated first; same-day sequence may be approximate." : "Offseason moves from the league Discord, newest first. Times are Eastern."} />
       <div className="mb-3 flex flex-wrap gap-2">
         {teams.map((t) => (
-          <button key={t} type="button" className={`hit rounded-full border px-3 py-1 text-xs font-semibold ${team === t ? 'border-accent bg-accent text-ink' : 'border-line text-muted'}`} onClick={() => setTeam(t)}>{t === 'All' ? 'All' : shortTeam(t)}</button>
+          <button key={t} type="button" className={`hit rounded-full border px-3 py-1 text-xs font-semibold ${teamPillClass(t, team === t, userTeam)}`} onClick={() => setTeam(t)}>{t === 'All' ? 'All' : shortTeam(t)}</button>
         ))}
       </div>
       <ol className="space-y-2">
         {rows.map((t, i) => (
-          <li key={t.d + i} className="grid grid-cols-[auto_1fr] gap-3 rounded-lg border border-line bg-panel px-3 py-2">
+          <li key={t.d + i} className="grid grid-cols-[auto_1fr] gap-3 rounded-lg border border-accent/35 bg-panel px-3 py-2">
             <span className={`h-fit rounded px-2 py-1 text-[10px] font-bold uppercase tracking-wider ${tone(t.type)}`}>{t.type}</span>
             <span>
               <span className="text-[11px] text-muted">{t.d} · {t.team}</span>

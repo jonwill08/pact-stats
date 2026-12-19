@@ -4,11 +4,13 @@ import { cx, shortTeam } from '../lib/format';
 import { gameHash, playerHash, teamHash } from '../lib/hash';
 import { useRoute } from '../lib/useRoute';
 import { useLeague } from '../data/LeagueContext';
+import { headerLogoForTeam } from '../lib/teamTheme';
 
-export function Logo({ className }: { className?: string }) {
+export function PactMark({ className, team }: { className?: string; team?: string }) {
+  const logo = headerLogoForTeam(team);
   return (
-    <span className={cx('league-logo', className)} aria-hidden="true">
-      <img src={import.meta.env.BASE_URL + 'images/pact-wolf.webp'} alt="" />
+    <span className={cx('pact-mark', className)} data-logo={logo.key}>
+      <img src={import.meta.env.BASE_URL + logo.src} alt={logo.alt} />
     </span>
   );
 }
@@ -54,6 +56,12 @@ export function PageHead({ kicker, title, sub, children }: { kicker?: string; ti
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
   return <section className={cx('rounded-lg border border-line p-4 shadow-card', className?.includes('bg-') ? className : cx('bg-panel', className))}>{children}</section>;
+}
+
+export function teamPillClass(team: string, selected: boolean, userTeam: string) {
+  if (selected) return 'border-accent bg-accent text-ink';
+  if (userTeam && team === userTeam) return 'border-accent text-accent';
+  return 'border-line text-muted';
 }
 
 export function Seg({ label, value, options, onChange }: { label: string; value: string; options: { id: string; label: string }[]; onChange: (id: string) => void }) {

@@ -4,7 +4,8 @@ import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
 import { cx, fmt, gradeValue, per36, signed } from '../lib/format';
 import { qualifyMin } from '../lib/standings';
-import { PageHead, PlayerLink, Seg, TeamLink } from '../components/ui';
+import { PageHead, PlayerLink, Seg, TeamLink, teamPillClass } from '../components/ui';
+import { useThemeTeam } from '../data/TeamTheme';
 
 type Key = 'player' | 'team' | 'gp' | 'gs' | 'gsp' | 'pie' | 'piep' | 'tsp' | 'pts' | 'reb' | 'ast' | 'stl' | 'blk' | 'to' | 'fg' | 'tp' | 'ft' | 'mpm' | 'grd';
 
@@ -21,6 +22,7 @@ function num(p: PlayerAvg, k: Key, scale: boolean) {
 export function Players() {
   const { seasons, consts } = useLeague();
   const { season } = useRoute();
+  const userTeam = useThemeTeam();
   const data = seasons[season];
   const [phase, setPhase] = useState<'reg' | 'po'>('reg');
   const [pos, setPos] = useState<string>('All');
@@ -120,7 +122,7 @@ export function Players() {
 
       <div className="mb-3 flex flex-wrap gap-2">
         {teams.map((t) => (
-          <button key={t} type="button" className={cx('hit rounded-full border px-3 py-1 text-xs font-semibold', teamFilter === t ? 'border-accent bg-accent text-ink' : 'border-line text-muted hover:text-fg')} onClick={() => setTeam(t)}>
+          <button key={t} type="button" className={cx('hit rounded-full border px-3 py-1 text-xs font-semibold', teamPillClass(t, teamFilter === t, userTeam), teamFilter !== t && 'hover:text-fg')} onClick={() => setTeam(t)}>
             {t === 'All' ? 'All' : t.replace(/^Team /, '')}
           </button>
         ))}
