@@ -200,7 +200,7 @@ export function Layout({ children }: { children: ReactNode }) {
               <div className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">NBA 2K27 crew league</div>
             </div>
           </a>
-          <a href={viewHash(season, "my-pact")} aria-current={view === "my-pact" ? "page" : undefined} className="hit ml-auto rounded-md border border-line bg-soft px-2 py-2 text-xs font-bold text-accent hover:underline">My Pact</a>
+          <a href={viewHash(season, "my-pact")} aria-current={view === "my-pact" ? "page" : undefined} className={cx("hit ml-auto rounded-md border px-2 py-2 text-xs font-bold hover:underline", view === "my-pact" ? "border-gold bg-baby text-navy" : "border-line bg-soft text-accent")}>My Pact</a>
           <div className="ml-auto flex items-center gap-2">
             <div className="inline-flex rounded-md border border-line bg-soft p-0.5" role="group" aria-label="Season">
               {SEASONS.slice().reverse().map((s) => (
@@ -264,7 +264,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <nav className="hidden h-scroll md:block" aria-label="Sections">
           <div className="mx-auto flex max-w-site overflow-x-auto gap-1 px-3">
           {NAV.map((n) => {
-            const on = n.id === tab.id;
+            const on = view !== 'my-pact' && n.id === tab.id;
             return (
               <a key={n.id} href={sectionHref(n.id)} aria-current={on ? 'page' : undefined} className={cx('hit shrink-0 border-b-2 px-3 py-2 font-display text-base font-bold uppercase tracking-wide', on ? 'border-gold text-fg' : 'border-transparent text-muted hover:text-fg')}>
                 {n.label}
@@ -316,7 +316,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-elev/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" aria-label="Mobile sections">
         <div className="grid grid-cols-6">
           {NAV.map((n) => {
-            const on = n.id === tab.id;
+            const on = view !== 'my-pact' && n.id === tab.id;
             return (
               <a
                 key={n.id}

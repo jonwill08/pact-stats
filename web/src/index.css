@@ -312,3 +312,51 @@ body {
 [data-theme='dark'] .league-logo img {
   filter: invert(1) hue-rotate(180deg) brightness(2.8) saturate(.74);
 }
+
+/* My Pact uses the dark league identity in both themes for a broadcast-style hero. */
+.mp-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid #5a314e;
+  border-radius: 1rem;
+  color: white;
+  background: radial-gradient(ellipse at 92% 12%, #773254 0, transparent 47%),
+    linear-gradient(115deg,#160f1b 12%,#2d182d 65%,#31182d);
+}
+.mp-hero::before {
+  position: absolute;
+  content: '';
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg,transparent 0,transparent 79px,rgba(255,164,220,.055) 80px);
+}
+.mp-watermark {
+  position: absolute;
+  pointer-events: none;
+  right: -1rem;
+  top: -3.75rem;
+  width: clamp(180px,34vw,400px);
+  aspect-ratio: 1;
+  opacity: .38;
+  mix-blend-mode: screen;
+}
+.mp-watermark img { width:100%; height:100%; object-fit:contain; filter:invert(1) hue-rotate(180deg) brightness(2.5) saturate(.82); }
+.mp-name {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(2.4rem, 6.5vw, 5.2rem);
+  font-weight: 800;
+  font-style: italic;
+  text-transform: uppercase;
+  line-height: .99;
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+}
+.mp-eyebrow { color:#ffa4dc; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.17em; }
+.mp-stat {
+  min-width:0;
+  padding: .85rem 1rem;
+  border:1px solid #79506b;
+  border-radius:.65rem;
+  background:rgba(22,14,25,.76);
+}
