@@ -32,9 +32,10 @@ jobs:
       - name: Build React app
         working-directory: web
         env:
-          VITE_PACT_AUTH: ${{ vars.VITE_PACT_AUTH }}
-          VITE_PACT_SUPABASE_URL: ${{ vars.VITE_PACT_SUPABASE_URL }}
-          VITE_PACT_PUBLISHABLE_KEY: ${{ vars.VITE_PACT_PUBLISHABLE_KEY }}
+          VITE_PACT_AUTH: ${{ vars.VITE_PACT_AUTH || '1' }}
+          VITE_PACT_SUPABASE_URL: ${{ vars.VITE_PACT_SUPABASE_URL || 'https://feysahzjwqfyeaqbvojo.supabase.co' }}
+          # This key is public by design and is included in the browser bundle.
+          VITE_PACT_PUBLISHABLE_KEY: ${{ vars.VITE_PACT_PUBLISHABLE_KEY || 'sb_publishable_LF7mL-rUEoy45lPd4B-2CA_CVVyaV-Y' }}
         run: |
           npm ci
           npm run build
