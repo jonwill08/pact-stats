@@ -1,4 +1,6 @@
 import rules from '../data/rules.json';
+import { useMyPactAuth } from '../data/MyPactAuth';
+import {captainTeam,deskKey,readDeskList,writeDeskList,isSavedTrade} from '../lib/captainDesk';
 import { CHAMPION } from '../lib/awards';
 import { useMemo, useState } from 'react';
 import { useLeague } from '../data/LeagueContext';
@@ -26,6 +28,9 @@ export function TradeMachine() {
   const book = useMemo(() => tradeBook(consts.CONTRACTS4, consts.CAPT3), [consts]);
   const [pair, setPair] = useState<Pair | null>(() => readTrade(route.raw, book));
   const [copy, setCopy] = useState('');
+  const {profile}=useMyPactAuth();
+  const captain=captainTeam(profile);
+  const [saveStatus,setSaveStatus]=useState('');
   if (route.season !== 's4' || !pair || book.length < 2 || import.meta.env.VITE_PACT_LIVE === '1') {
     return <section className="rounded-xl border border-line bg-panel p-6">
       <h1 className="font-display text-3xl font-bold uppercase">Trade Machine</h1>
@@ -51,6 +56,7 @@ export function TradeMachine() {
   const update = (next: Pair) => {
     setPair(next);
     setCopy('');
+    setSaveStatus('');
     history.replaceState(null, '', next.some(p => p.out.length) ? tradeHash(book, next) : '#s4-league-trade');
   };
   const share = async () => {
@@ -59,6 +65,15 @@ export function TradeMachine() {
     catch { setCopy(url); }
   };
 
+  const canSave=!!profile&&!!captain&&pair.some(p=>book[p.team].team===captain);
+  const saveScenario=()=>{
+    if(!profile||!canSave||!count)return;
+    const key=deskKey(profile.user_id,captain,'trades');
+    const hash=tradeHash(book,pair);
+    const label=sides.map(s=>shortTeam(s.team.team)+' receives '+(s.incoming.map(p=>p.gamertag).join(', ')||'no players')).join(' / ');
+    const list=readDeskList(key,isSavedTrade);
+    setSaveStatus(writeDeskList(key,[{hash,label:label.slice(0,500)},...list.filter(s=>s.hash!==hash)])?'Scenario saved on this device':'Could not save scenario');
+  };
   return <div className="grid gap-5">
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
@@ -66,13 +81,15 @@ export function TradeMachine() {
         <h1 className="font-display text-4xl font-extrabold uppercase italic sm:text-5xl">Trade Machine</h1>
         <p className="mt-1 text-sm text-muted">Pick two teams and select the players each sends. Simulations leave league records unchanged.</p>
       </div>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
+        {canSave&&<button className="hit rounded-lg border border-line px-4 py-2 text-sm font-bold disabled:opacity-50" disabled={!count} onClick={saveScenario}>Save scenario</button>}
         <button className="hit rounded-lg border border-line px-4 py-2 text-sm font-bold" onClick={() => update(emptyPair())}>Reset</button>
         <button className="hit rounded-lg bg-baby px-4 py-2 text-sm font-bold text-navy disabled:opacity-50" disabled={!count} onClick={share}>
           {copy === 'Copied' ? 'Copied' : 'Copy trade link'}
         </button>
       </div>
     </div>
+    {saveStatus&&<p role="status" className="text-sm text-muted">{saveStatus}</p>}
     {copy && copy !== 'Copied' && <input aria-label="Trade link" className="w-full rounded border border-line bg-panel p-2" readOnly value={copy} onFocus={e => e.target.select()} />}
     <div aria-live="polite" className="grid gap-4 rounded-xl border border-line bg-soft p-4 sm:grid-cols-2">
       {sides.map(({ team, incoming, after }) => <div key={team.team} className="min-w-0">

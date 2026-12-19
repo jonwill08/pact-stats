@@ -14,6 +14,8 @@ import { careerMilestones } from '../lib/milestones';
 import { qualifyMin, sortedStandings, teamResults, lastN } from '../lib/standings';
 import { useEraViews } from './Legacy';
 import { TeamMark } from '../components/ui';
+import { CaptainDesk } from './CaptainDesk';
+import { captainTeam } from '../lib/captainDesk';
 
 const panel = 'min-w-0 rounded-xl border border-line bg-panel p-4 sm:p-5';
 const heading = 'font-display text-2xl font-extrabold uppercase italic leading-tight';
@@ -61,7 +63,7 @@ function GamertagRequest({players}:{players:string[]}) {
 }
 
 export function MyPact() {
-  const { seasons, consts } = useLeague();
+  const { seasons, consts, live } = useLeague();
   const { season } = useRoute();
   const data = seasons[season];
   const auth=useMyPactAuth();
@@ -69,8 +71,8 @@ export function MyPact() {
   const players = useMemo(()=>[...new Set([
     ...SEASONS.flatMap(k=>[...seasons[k].players,...seasons[k].po_players].map(p=>p.player)),
     ...consts.CONTRACTS4.flatMap(t=>t.rows.map(r=>r[1]||'')),
-    ...Object.values(consts.CAPT3), ...consts.FREE_AGENTS.map(r=>r[1]||''),
-  ].filter(p=>p&&!consts.HIDDEN[p]))].sort((a,b)=>a.localeCompare(b)),[seasons,consts]);
+    ...Object.values(consts.CAPT3), ...(live?.teams.map(t=>t.captain_gamertag||'')??[]), ...consts.FREE_AGENTS.map(r=>r[1]||''),
+  ].filter(p=>p&&!consts.HIDDEN[p]))].sort((a,b)=>a.localeCompare(b)),[seasons,consts,live]);
   const teams = useMemo(()=>[...new Set([...SEASONS.flatMap(k=>seasons[k].standings.map(t=>t.team)),...consts.CONTRACTS4.map(t=>t.team)])].sort(),[seasons,consts]);
   const [localPrefs, setLocalPrefs] = useState(()=>{
     try {return preferences(localStorage.getItem(preferenceKey),players,teams);}
@@ -115,8 +117,11 @@ export function MyPact() {
     } catch {setFailed(true);}
   }
   const {player,team:followed} = prefs;
-  const member = playerMembership(consts,player);
-  const confirmedCaptain=connected&&account?.is_captain===true;
+  const member = playerMembership(live?{...consts,CAPT3:Object.fromEntries(live.teams.filter(t=>t.captain_gamertag).map(t=>[t.name,t.captain_gamertag!]))}:consts,player);
+  const confirmedCaptain=!!captainTeam(account);
+  const [deskFor,setDeskFor]=useState('');
+  const deskId=account?.user_id+':'+captainTeam(account);
+  const frontOffice=confirmedCaptain&&deskFor===deskId;
   const snapshot = latestStats(seasons,season,player);
   const stats = snapshot?.row;
   const statSeason = snapshot?.season ?? season;
@@ -140,8 +145,8 @@ export function MyPact() {
   const hasPicks = !!(player||team);
   return <div className="grid gap-5">
     <div className="flex flex-wrap items-end justify-between gap-3">
-      <div><p className="kicker">{SEASON_NAME[season]} · Player hub</p><h1 className="font-display text-4xl font-extrabold uppercase italic sm:text-5xl">My Pact</h1></div>
-      <button className={button} disabled={locked} onClick={()=>setEditing(!editing)} aria-expanded={editing}>{editing?'Close settings':'Personalize'}</button>
+      <div><p className="kicker">{frontOffice?'Season 4 · Captain hub':SEASON_NAME[season]+' · Player hub'}</p><h1 className="font-display text-4xl font-extrabold uppercase italic sm:text-5xl">My Pact</h1></div>
+      <button className={button} hidden={frontOffice} disabled={locked} onClick={()=>setEditing(!editing)} aria-expanded={editing}>{editing?'Close settings':'Personalize'}</button>
     </div>
     {auth.status!=='disabled'&&<section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-panel p-4">
       <div className="min-w-0"><p className="kicker">My Pact account</p><p className="mt-1 break-words font-bold">{connected?account?.gamertag:account?.linked?'Linked account':signed?'Discord connected':auth.status==='loading'?'Checking session…':'Sign in with Discord'}</p>
@@ -153,6 +158,8 @@ export function MyPact() {
       </div>
     </section>}
     {signed&&!account.linked&&!account.gamertag&&account.link_status!=='no_discord_identity'&&<GamertagRequest key={account.user_id} players={players}/>}
+    {confirmedCaptain&&<div className="flex gap-1 rounded-xl border border-line bg-soft p-1" aria-label="My Pact dashboard"><button className={'hit flex-1 rounded-lg px-4 py-3 text-sm font-bold '+(!frontOffice?'bg-navy text-white':'text-muted')} aria-pressed={!frontOffice} onClick={()=>setDeskFor('')}>My career</button><button className={'hit flex-1 rounded-lg px-4 py-3 text-sm font-bold '+(frontOffice?'bg-navy text-white':'text-muted')} aria-pressed={frontOffice} onClick={()=>setDeskFor(deskId)}>Front office</button></div>}
+    {frontOffice&&account?<CaptainDesk key={deskId} account={account}/>:<>
     {editing && <section className="rounded-xl border border-line bg-soft p-4 sm:p-5">
       <PanelHead title="Your dashboard" sub={signed?"Account preferences sync across devices.":"Choose a gamertag and optionally follow a team. Guest picks stay on this device."}>
         <span className="rounded-full border border-line bg-panel px-3 py-1 text-xs font-semibold">{signed?"Account preferences":"Local preview"}</span>
@@ -269,7 +276,7 @@ export function MyPact() {
               {sheet?roster.map((r,i)=><div className="flex justify-between gap-3 text-sm" key={i}>{r[1]?<span className="min-w-0 break-words font-semibold">{r[1]}</span>:<span className="text-muted">Unverified player</span>}<span className="shrink-0 text-muted">{r[3]||'–'}</span></div>):historical.slice(0,8).map(p=><a className="block break-words text-sm font-semibold hover:text-accent" key={p.player} href={playerHash(season,p.player)}>{p.player}</a>)}
             </div>
             <a className={action+' mt-4'} href={standing?.gp?teamHash(season,team):viewHash(season,'league-rosters')}>Full team view →</a>
-            {(signed?confirmedCaptain:member.captain)&&team===member.team&&season==='s4'&&<div className="mt-4 border-t border-line pt-3"><p className="mb-2 text-xs font-bold uppercase text-muted">Captain planning</p><a className={action} href="#s4-league-trade">Trade Machine →</a></div>}
+            
           </section>}
           {player&&<section className={panel}>
             <PanelHead title="Trophy case" sub={honors.length+' recorded honors'}><a className={action} href={trophyHash(season,player)}>Open case →</a></PanelHead>
@@ -285,6 +292,7 @@ export function MyPact() {
           </section>
         </div>
       </div>
+    </>}
     </>}
   </div>;
 }
