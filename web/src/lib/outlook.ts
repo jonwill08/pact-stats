@@ -74,19 +74,43 @@ function simSeries(
   return wa > wb;
 }
 
-function largestRemainder(weights: number[]): number[] {
-  const total = weights.reduce((a, b) => a + b, 0) || 1;
-  const tenths = weights.map((w) => (w / total) * 1000);
-  const floors = tenths.map((x) => Math.floor(x + 1e-9));
-  let leftover = 1000 - floors.reduce((a, b) => a + b, 0);
-  const order = tenths
-    .map((x, i) => ({ i, frac: x - floors[i] }))
-    .sort((a, b) => b.frac - a.frac);
-  for (let k = 0; leftover > 0 && k < order.length; k++) {
-    floors[order[k].i] += 1;
+/** Integer tenths of a percent that always add to 1000 (100.0%). */
+export function shareTenths(weights: number[]): number[] {
+  const n = weights.length;
+  if (!n) return [];
+  const total = weights.reduce((a, b) => a + b, 0);
+  if (!total) return weights.map(() => 0);
+  const exact = weights.map((w) => (w / total) * 1000);
+  const tenths = exact.map((x) => Math.floor(x));
+  let leftover = 1000 - tenths.reduce((a, b) => a + b, 0);
+  const order = exact
+    .map((x, i) => ({ i, frac: x - tenths[i] }))
+    .sort((a, b) => b.frac - a.frac || a.i - b.i);
+  let k = 0;
+  while (leftover > 0 && n) {
+    tenths[order[k % n].i] += 1;
     leftover -= 1;
+    k += 1;
   }
-  return floors.map((n) => n / 10);
+  k = n - 1;
+  while (leftover < 0 && n) {
+    const i = order[((k % n) + n) % n].i;
+    if (tenths[i] > 0) {
+      tenths[i] -= 1;
+      leftover += 1;
+    }
+    k -= 1;
+  }
+  return tenths;
+}
+
+/** One-decimal percents whose displayed values sum to 100.0. */
+export function sharePercents(weights: number[]): number[] {
+  return shareTenths(weights).map((t) => t / 10);
+}
+
+export function displayedShareSum(pcts: number[]): number {
+  return pcts.reduce((a, p) => a + Number(p.toFixed(1)), 0);
 }
 
 function seriesWins(data: SeasonData, a: string, b: string): { a: number; b: number } | null {
@@ -180,7 +204,7 @@ export function buildOutlook(season: SeasonKey, seasons: Record<SeasonKey, Seaso
     counts[champ]++;
   }
 
-  const pcts = largestRemainder(counts);
+  const pcts = sharePercents(counts);
   const rows: ChampRow[] = seeds.map((team, i) => ({
     team,
     seed: i + 1,

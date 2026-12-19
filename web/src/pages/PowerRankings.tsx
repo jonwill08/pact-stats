@@ -42,8 +42,8 @@ function RankRow({ row, season, open }: { row: TeamRanking; season: SeasonKey; o
       </summary>
       <div className="space-y-2 px-3 pb-3 text-sm">
         <p>{row.analysis}</p>
-        <p className="text-xs text-muted">Biggest strength: {row.strength.label} · {row.strength.note}</p>
-        <p className="text-xs text-muted">Biggest concern: {row.concern.label} · {row.concern.note}</p>
+        <p className="text-sm"><span className="font-semibold">Biggest strength. </span>{row.strength.note}</p>
+        <p className="text-sm"><span className="font-semibold">Biggest concern. </span>{row.concern.note}</p>
         {row.previousRank != null && <p className="text-xs text-muted">Previous reconstructed rank: #{row.previousRank}</p>}
       </div>
     </details>

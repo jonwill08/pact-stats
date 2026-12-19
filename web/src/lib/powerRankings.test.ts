@@ -8,7 +8,7 @@ import type { Game, SeasonData, SeasonKey } from '../types.ts';
 import { buildPowerBoard, METHODOLOGY, standingsOrder } from './powerRankings.ts';
 import { buildStockBoard, STOCK_MIN_GAMES } from './stock.ts';
 import { buildFraudWatch, FRAUD_MIN_GAMES } from './fraudWatch.ts';
-import { buildOutlook } from './outlook.ts';
+import { buildOutlook, displayedShareSum, sharePercents } from './outlook.ts';
 
 function box(p: string, pts: number): Game['sides'][number]['players'][number] {
   const fgm = Math.max(1, Math.round(pts / 2));
@@ -143,31 +143,45 @@ test('outlook defers without seeds or a closed regular season', () => {
   assert.equal(open.available, false);
   const closed = buildOutlook('s4', league({ s4: mismatchGames() }, { s4: { seeds: TEAMS, final: true } }));
   assert.equal(closed.available, true);
-  const sum = closed.rows.reduce((a, r) => a + r.pct, 0);
-  assert.equal(Number(sum.toFixed(1)), 100);
+  assert.equal(Number(displayedShareSum(closed.rows.map((r) => r.pct)).toFixed(1)), 100);
   assert.equal(closed.rows.length, 8);
   assert.equal(closed.reconstructed, true);
 });
 
+test('displayed championship percents always sum to 100.0', () => {
+  assert.deepEqual(sharePercents([1, 1, 1, 1, 1, 1, 1, 1]).reduce((a, b) => a + b, 0), 100);
+  const odd = sharePercents([20000, 1, 1, 1, 1, 1, 1, 1]);
+  assert.equal(Number(displayedShareSum(odd).toFixed(1)), 100);
+  assert.equal(odd.every((p) => Number.isInteger(Math.round(p * 10))), true);
+});
+
+function loadSeasonFile(root: string, file: string): SeasonData {
+  return JSON.parse(readFileSync(join(root, file), 'utf8')) as SeasonData;
+}
+
 test('Season 3 reconstructed board ranks eight clubs off the logged file', () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), '../../..');
-  const raw = JSON.parse(readFileSync(join(root, 'games_s3.json'), 'utf8')) as Game[];
-  const meta = JSON.parse(readFileSync(join(root, 'season_meta.json'), 'utf8')) as { s3: { playoff_ids: number[]; seeds: string[] } };
-  const po = new Set(meta.s3.playoff_ids);
-  const games = raw.map((g) => ({
-    ...g,
-    playoff: po.has(g.id),
-    key: g.key || `g${g.id}`,
-    label: g.label || `Game ${g.id}`,
-  }));
-  const seasons = league({ s3: games }, { s3: { seeds: meta.s3.seeds, final: true } });
+  const seasons = {
+    s1: loadSeasonFile(root, 'data2.json'),
+    s2: loadSeasonFile(root, 'data_s2.json'),
+    s3: loadSeasonFile(root, 'data_s3.json'),
+    s4: loadSeasonFile(root, 'data_s4.json'),
+  } as Record<SeasonKey, SeasonData>;
   const board = buildPowerBoard('s3', seasons);
   assert.equal(board.started, true);
   assert.equal(board.rows.length, 8);
   assert.equal(board.historical, true);
-  const table = standingsOrder(games.filter((g) => !g.playoff), board.rows.map((r) => r.team));
+  for (const row of board.rows) {
+    assert.ok(row.strength.note.split(' ').length >= 8);
+    assert.ok(row.concern.note.split(' ').length >= 8);
+    assert.doesNotMatch(row.strength.note, /mean opponent Elo$/);
+    assert.doesNotMatch(row.concern.note, /mean opponent Elo$/);
+    assert.notEqual(row.concern.id, 'sos');
+  }
+  const table = standingsOrder(seasons.s3.games.filter((g) => !g.playoff), board.rows.map((r) => r.team));
   assert.notDeepEqual(board.rows.map((r) => r.team), table);
   const outlook = buildOutlook('s3', seasons);
   assert.equal(outlook.available, true);
-  assert.equal(Number(outlook.rows.reduce((a, r) => a + r.pct, 0).toFixed(1)), 100);
+  assert.equal(outlook.rows.length, 8);
+  assert.equal(Number(displayedShareSum(outlook.rows.map((r) => r.pct)).toFixed(1)), 100);
 });

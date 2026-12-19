@@ -2,7 +2,7 @@ import type { Game, SeasonData, SeasonKey, TaggedGame } from '../types.ts';
 import { SEASON_NAME } from '../types.ts';
 import { gameLines } from './analytics.ts';
 import { regularSeasonGames } from './awardRaces.ts';
-import { gameScore } from './format.ts';
+import { gameScore, shortTeam } from './format.ts';
 import { buildPowerBoard, rankPrefix, type PowerBoard } from './powerRankings.ts';
 
 /** Last-N vs prior-N. One logged game is never a trend. */
@@ -90,12 +90,15 @@ export function buildStockBoard(season: SeasonKey, seasons: Record<SeasonKey, Se
     const direction: StockDirection = rankDelta > 0 || (rankDelta === 0 && scoreDelta > 0) ? 'up' : 'down';
     if (direction === 'up' && scoreDelta < 0 && rankDelta <= 0) continue;
     if (direction === 'down' && scoreDelta > 0 && rankDelta >= 0) continue;
+    const jumped = direction === 'up'
+      ? `${shortTeam(row.team)} just climbed from No. ${prev.rank} to No. ${row.rank} (${row.record}), and the last ${STOCK_WINDOW} logged games went ${row.form}. That's a run, not a lucky box.`
+      : `${shortTeam(row.team)} slid from No. ${prev.rank} to No. ${row.rank} at ${row.record}. The last ${STOCK_WINDOW} logged games went ${row.form} — the market is catching up.`;
     teamEntries.push({
       kind: 'team',
       name: row.team,
       direction,
       sample: `${STOCK_WINDOW} games vs prior ${STOCK_PRIOR} · ${row.gp} GP`,
-      note: `${row.record} · rank ${prev.rank}→${row.rank} · last ${STOCK_WINDOW} ${row.form}`,
+      note: jumped,
       delta: scoreDelta,
     });
   }
@@ -112,13 +115,18 @@ export function buildStockBoard(season: SeasonKey, seasons: Record<SeasonKey, Se
     const delta = mean(recent.map((x) => x.gs)) - mean(prior.map((x) => x.gs));
     if (Math.abs(delta) < PLAYER_GS_DELTA) continue;
     const direction: StockDirection = delta > 0 ? 'up' : 'down';
+    const fromGs = mean(prior.map((x) => x.gs)).toFixed(1);
+    const toGs = mean(recent.map((x) => x.gs)).toFixed(1);
+    const line = direction === 'up'
+      ? `${name} woke up: Game Score ${fromGs} → ${toGs} across the last ${STOCK_WINDOW} boxes. That's a heater, not one poster dunk.`
+      : `${name} went cold: Game Score ${fromGs} → ${toGs} over the last ${STOCK_WINDOW} logged games. The drop stuck around long enough to count.`;
     playerEntries.push({
       kind: 'player',
       name,
       team: recent[recent.length - 1]?.team,
       direction,
       sample: `${STOCK_WINDOW} games vs prior ${STOCK_PRIOR} · ${log.length} GP`,
-      note: `Game Score ${mean(prior.map((x) => x.gs)).toFixed(1)} → ${mean(recent.map((x) => x.gs)).toFixed(1)}`,
+      note: line,
       delta,
     });
   }

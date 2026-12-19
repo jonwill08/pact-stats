@@ -301,7 +301,7 @@ export function Newsroom() {
     <div>
       <PageHead kicker="Pact Network" title="Newsroom" sub={copy.sub} />
       <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-muted">{copy.kicker}</p>
-      <nav className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1" aria-label="Story type">
+      <nav className="mb-4 flex flex-wrap gap-2" aria-label="Story type">
         {FILTERS.map((f) => (
           <a
             key={f.id}

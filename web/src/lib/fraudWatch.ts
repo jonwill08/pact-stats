@@ -82,8 +82,8 @@ export function buildFraudWatch(season: SeasonKey, seasons: Record<SeasonKey, Se
         kind: 'team',
         charge: 'Record is doing some heavy lifting',
         facts: [
-          `${row.team} is ${row.record} and ${place} in the table, but ${row.rank} in reconstructed Power Rankings.`,
-          `Quality-win rate ${Math.round(row.components.qualityWins * 100)} percent. Bad-loss rate ${Math.round(row.components.badLosses * 100)} percent.`,
+          `${row.team} is ${row.record} and ${place} in the standings, but only No. ${row.rank} in reconstructed Power Rankings.`,
+          `Quality-win rate ${Math.round(row.components.qualityWins * 100)} percent, bad-loss rate ${Math.round(row.components.badLosses * 100)} percent.`,
         ],
         sample: `${row.gp} GP`,
       });
@@ -147,22 +147,23 @@ export function buildFraudWatch(season: SeasonKey, seasons: Record<SeasonKey, Se
   }
 
   const paragraphs: FraudColumn['paragraphs'] = [
-    { kind: 'fact', text: sample + '.' },
+    { kind: 'fact', text: `Dax Bramble opened the ${sample} ledger. This is trash talk with a box-score paper trail, not a badge.` },
   ];
   for (const item of unique) {
+    const who = item.kind === 'team' ? item.subject : item.subject;
     paragraphs.push({ kind: 'fact', text: item.facts.join(' ') });
     paragraphs.push({
       kind: 'opinion',
       text:
         item.kind === 'team'
-          ? `${item.subject} can keep the record. The tape still has questions. ${item.charge}.`
-          : `${item.subject} can fill up a box. ${item.charge}. That is the bit, not a trophy.`,
+          ? `${who} can keep waving the record around. ${item.charge}. The tape still has questions, and the group chat already filed the appeal.`
+          : `${who} can fill up a box and still lose the room. ${item.charge}. That's the bit — not a trophy, not Legacy, just the whistle at the end of the night.`,
     });
   }
   if (!unique.length) {
     paragraphs.push({
       kind: 'opinion',
-      text: 'Nobody on this ledger earned a Fraud Watch item with the sample we have. Enjoy that while it lasts.',
+      text: 'Nobody on this ledger earned a Fraud Watch item with the sample we have. Enjoy that while it lasts. Tomorrow night is still allowed to be ugly.',
     });
   }
 
