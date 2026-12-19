@@ -19,6 +19,7 @@ import { playerMembership } from '../lib/myPact';
 import { PlayerAwardRaces } from './AwardRaces';
 import { PlayerStockLine } from './PowerRankings';
 import { PlayerValueLine } from './FrontOffice';
+import { CareerCenter } from './CareerCenter';
 
 function rank(pool: PlayerAvg[], name: string, key: keyof PlayerAvg, higher = true) {
   const me = pool.find((p) => p.player === name);
@@ -101,6 +102,7 @@ export function PlayerPage({ name }: { name: string }) {
         <PlayerAwardRaces name={name} season={season} />
         <PlayerStockLine name={name} season={season} />
         <PlayerValueLine name={name} season={season} />
+        <CareerCenter name={name} season={played[played.length - 1] || season} />
         <LegacyCard name={name} />
         <ProfileDock name={name} season={played[played.length - 1] || season} nba={null} />
       </div>
@@ -354,6 +356,7 @@ export function PlayerPage({ name }: { name: string }) {
         </Card>
       )}
       {CHAMPION[season] && p.team === CHAMPION[season] && <p className="text-xs text-gold">Played for the {SEASON_NAME[season]} champions.</p>}
+      <CareerCenter name={name} season={season} />
       <LegacyCard name={name} />
       </div>
       <ProfileDock name={name} season={season} nba={reg?.nba} />

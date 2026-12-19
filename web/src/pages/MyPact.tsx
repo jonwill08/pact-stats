@@ -286,7 +286,7 @@ export function MyPact() {
           </section>}
 
           {player&&<section className={panel}>
-            <PanelHead title="Career history" sub="Regular season · By season"/>
+            <PanelHead title="Career history" sub="Regular season · By season"><a className={action} href={playerHash(statSeason,player)}>Full career →</a></PanelHead>
             {SEASONS.some(s=>seasons[s].players.some(p=>p.player===player))?<div className="overflow-x-auto"><table className="w-full text-left text-sm nums"><thead className="text-xs text-muted"><tr>{['Season','GP','PTS','REB','AST','GMSC'].map(x=><th className="px-1 py-2 sm:px-2" key={x}>{x}</th>)}</tr></thead><tbody>{SEASONS.slice().reverse().map(s=>{
               const row=seasons[s].players.find(p=>p.player===player);
               return row?<tr className="border-t border-line" key={s}><td className="px-1 py-3 sm:px-2"><a className="font-bold text-accent" href={playerHash(s,player)}>S{s.slice(1)}</a></td>{[row.gp,fmt(row.pts),fmt(row.reb),fmt(row.ast),fmt(row.gs)].map((v,i)=><td className="px-1 py-3 sm:px-2" key={i}>{v}</td>)}</tr>:null;
