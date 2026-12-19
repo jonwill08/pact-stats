@@ -352,18 +352,7 @@ export function AwardRaces() {
         </div>
       )}
 
-      {board && (
-        <div className="mb-6">
-          <BoardCard board={board} season={season} />
-        </div>
-      )}
-
-      <h2 className="mb-3 font-display text-xl font-bold uppercase">Every ladder</h2>
-      <div className="grid gap-3 md:grid-cols-2">
-        {races.boards.map((b) => (
-          <BoardCard key={b.id} board={b} season={season} />
-        ))}
-      </div>
+      {board && <BoardCard board={board} season={season} />}
     </div>
   );
 }
