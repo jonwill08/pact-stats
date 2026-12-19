@@ -1,6 +1,5 @@
 import { MyPactAuthProvider } from './data/MyPactAuth';
-import { TrophyCase } from './pages/TrophyCase';
-import { MyPact } from "./pages/MyPact";
+import { lazy, Suspense } from 'react';
 import { LeagueProvider } from './data/LeagueContext';
 import { Layout } from './components/Layout';
 import { useRoute } from './lib/useRoute';
@@ -21,8 +20,13 @@ import { Legacy } from './pages/Legacy';
 import { PlayoffRuns } from './pages/PlayoffRuns';
 import { Offseason } from './pages/Offseason';
 import { FreeAgents } from './pages/FreeAgents';
-import { TradeMachine } from './pages/TradeMachine';
 import { Awards, Contracts, Leaders, Rosters, Transactions } from './pages/LeaguePages';
+
+// Personal and front-office dashboards are separate entry points. Keep their
+// larger interactive components off the initial standings/home load.
+const MyPact=lazy(()=>import('./pages/MyPact').then(m=>({default:m.MyPact})));
+const TradeMachine=lazy(()=>import('./pages/TradeMachine').then(m=>({default:m.TradeMachine})));
+const TrophyCase=lazy(()=>import('./pages/TrophyCase').then(m=>({default:m.TrophyCase})));
 
 function Router() {
   const route = useRoute();
@@ -125,7 +129,7 @@ function Router() {
   }
   return (
     <Layout>
-      <div key={route.raw}>{page}</div>
+      <div key={route.raw}><Suspense fallback={<p role="status" className="py-10 text-center text-sm text-muted">Loading page…</p>}>{page}</Suspense></div>
     </Layout>
   );
 }

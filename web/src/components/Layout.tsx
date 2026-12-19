@@ -1,4 +1,5 @@
 import { useMyPactAuth } from '../data/MyPactAuth';
+import { leagueSearch } from '../lib/search';
 import { offseasonHome } from '../lib/homeSeason';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { type ReactNode } from 'react';
@@ -102,7 +103,7 @@ function seasonStatus(season: SeasonKey, data: SeasonData) {
 
 export function Layout({ children }: { children: ReactNode }) {
   const route = useRoute();
-  const { seasons, consts } = useLeague();
+  const { seasons, consts, live } = useLeague();
   const account=useMyPactAuth();
   const bareHome = route.kind === 'view' && route.view === 'home' && offseasonHome(route.raw, seasons.s4.games.length);
   const season = bareHome ? 's4' : route.season;
@@ -119,33 +120,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const input = useRef<HTMLInputElement>(null);
   const [theme, setTheme] = useState<ThemeName>(() => (document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'));
 
-  const hits = useMemo(() => {
-    const query = q.trim().toLowerCase();
-    if (!query) return [];
-    const players = new Map<string, { team: string; season: SeasonKey }>();
-    for (const k of SEASONS.slice().reverse()) {
-      for (const p of [...seasons[k].players, ...seasons[k].po_players]) {
-        if (!consts.HIDDEN[p.player] && !players.has(p.player)) players.set(p.player, { team: p.team, season: k });
-      }
-    }
-    const score = (text: string) => {
-      const t = text.toLowerCase();
-      if (t === query) return 0;
-      if (t.startsWith(query)) return 1;
-      if (t.includes(query)) return 2;
-      return 9;
-    };
-    const ps = [...players.entries()]
-      .map(([n, info]) => {
-        const nick = consts.NICK[n] || '';
-        return { kind: 'p' as const, label: n, sub: `${info.team} · ${SEASON_NAME[info.season]}`, hash: playerHash(info.season, n), s: Math.min(score(n), nick ? score(nick) + 1 : 9) };
-      })
-      .filter((x) => x.s < 9);
-    const ts = data.standings
-      .map((t) => ({ kind: 't' as const, label: t.team, sub: `Team · ${SEASON_NAME[season]}`, hash: teamHash(season, t.team), s: Math.min(score(shortTeam(t.team)), score(t.team)) }))
-      .filter((x) => x.s < 9);
-    return [...ts, ...ps].sort((a, b) => a.s - b.s || a.label.localeCompare(b.label)).slice(0, 8);
-  }, [q, seasons, consts, data.standings, season]);
+  const hits=useMemo(()=>leagueSearch(q,seasons,consts,season,live),[q,seasons,consts,season,live]);
 
   useEffect(() => {
     setActive(0);

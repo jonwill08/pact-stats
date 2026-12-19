@@ -2,12 +2,13 @@ import { useMemo } from 'react';
 import type { SeasonData } from '../types';
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
-import { SEASON_NAME } from '../types';
+import { SEASON_NAME, SEASONS } from '../types';
 import { fmt, ord, shortTeam, shot, signed } from '../lib/format';
-import { gameHash, viewHash } from '../lib/hash';
+import { gameHash, viewHash, teamHash } from '../lib/hash';
 import { gbOf, isLive, lastN, schedLen, sortedStandings, streakOf, teamResults, unplayedBetween } from '../lib/standings';
 import { Card, Empty, GameLink, PageHead, PlayerLink, StatCell, TeamLink } from '../components/ui';
 import { GameLog } from '../components/GameLog';
+import { SeasonRosterCard } from '../components/SeasonRosterCard';
 
 function teamTotals(d: SeasonData) {
   const T: Record<string, { g: number; pf: number; pa: number; fm: number; fa: number; tm: number; ta: number; ofm: number; ofa: number; reb: number; ast: number; stl: number; blk: number; to: number }> = {};
@@ -79,6 +80,15 @@ export function TeamPage({ team }: { team: string }) {
     }
     return Object.values(U).filter((u) => u.g >= 2).sort((a, b) => b.g - a.g || b.m / b.g - a.m / a.g).slice(0, 5);
   }, [R]);
+  const sheet=season==='s4'?consts.CONTRACTS4.find(t=>t.team===team):undefined;
+  if(sheet&&!s?.gp){
+    const past=SEASONS.slice().reverse().filter(k=>k!=='s4'&&seasons[k].standings.some(t=>t.team===team&&t.gp>0));
+    return <div className="grid gap-4">
+      <PageHead kicker="Season 4" title={team} sub="No regular-season games recorded yet. Current roster and contract details are available."/>
+      <SeasonRosterCard sheet={sheet} linkTeam={false}/>
+      {past.length>0&&<Card><h2 className="font-display text-xl font-bold uppercase">Previous seasons</h2><div className="mt-3 flex flex-wrap gap-2">{past.map(k=><a key={k} className="hit rounded-lg border border-line px-3 py-2 text-sm font-semibold text-accent" href={teamHash(k,team)}>{SEASON_NAME[k]} team stats →</a>)}</div></Card>}
+    </div>;
+  }
   if (!s) return <Empty>No {team} in {SEASON_NAME[season]}.</Empty>;
   const live = isLive(season, data);
   const rank = st.indexOf(s) + 1;
@@ -173,9 +183,10 @@ export function TeamPage({ team }: { team: string }) {
         </Card>
       )}
 
+      {sheet&&<SeasonRosterCard sheet={sheet} linkTeam={false}/>}
       {roster.length > 0 && (
         <Card>
-          <h2 className="mb-2 font-display text-xl font-bold uppercase">Roster</h2>
+          <h2 className="mb-2 font-display text-xl font-bold uppercase">Players who appeared</h2>
           <div className="scroll-table">
             <table>
               <thead><tr><th>Player</th><th>GP</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>GmSc</th></tr></thead>
