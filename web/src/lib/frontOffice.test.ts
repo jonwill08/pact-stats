@@ -168,6 +168,39 @@ test('captain change is listed from the log and not invented as a grade', () => 
   assert.equal(card.captain, 'cutcarter');
 });
 
+test('Yvng_co1725 is a posted Ahmad gamertag with box scores, not a placeholder', () => {
+  const moves = JSON.parse(readFileSync(new URL('../../../league_moves.json', import.meta.url), 'utf8')) as {
+    CONTRACTS4: Consts['CONTRACTS4'];
+  };
+  const aliases = JSON.parse(readFileSync(new URL('../../../knowledge/aliases.json', import.meta.url), 'utf8')) as {
+    aliases: Record<string, string>;
+    draft?: { Yvng_co1725?: unknown };
+  };
+  const ahmad = moves.CONTRACTS4.find((t) => t.team === 'Team Ahmad')!;
+  const row = ahmad.rows.find((r) => r[1] === 'Yvng_co1725');
+  assert.ok(row);
+  assert.equal(row[4], 'ok');
+  assert.equal(row[0], 'Pacers');
+  assert.equal(aliases.aliases.Yvng, 'Yvng_co1725');
+  assert.equal(aliases.aliases.Co, 'Yvng_co1725');
+  const boxes = readFileSync(new URL('../../../games_s3.json', import.meta.url), 'utf8');
+  assert.ok(boxes.includes('"p": "Yvng_co1725"'));
+  const players: PlayerAvg[] = [];
+  for (const sheet of moves.CONTRACTS4) {
+    for (const r of sheet.rows) {
+      if (r[1]) players.push(player(r[1], sheet.team, r[1] === 'Yvng_co1725' ? 6.1 : 12, 14));
+    }
+  }
+  const board = buildFrontOffice('s4', league({ s3: { players } }), emptyConsts({
+    CAPT3: { 'Team Ahmad': 'ahmadbratton' },
+    CONTRACTS4: moves.CONTRACTS4,
+  }));
+  const card = cardForTeam(board, 'Team Ahmad')!;
+  assert.ok(card.qualifiedValues.some((v) => v.player === 'Yvng_co1725'));
+  assert.equal(card.qualifiedValues.some((v) => !v.player || v.player === 'san1052' || v.player === 'Pacers'), false);
+  assert.equal(card.lowestValue?.player, 'Yvng_co1725');
+});
+
 test('Season 4 real sheets rank captains without fabricating games', () => {
   const moves = JSON.parse(readFileSync(new URL('../../../league_moves.json', import.meta.url), 'utf8')) as {
     CONTRACTS4: Consts['CONTRACTS4']; CAPT3: Record<string, string>; TX: Consts['TX'];
