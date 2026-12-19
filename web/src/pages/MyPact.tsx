@@ -24,6 +24,7 @@ import { notifyFavoritesChanged } from '../lib/teamTheme';
 import { useThemeTeam } from '../data/TeamTheme';
 import { MyPactAwardRaces } from './AwardRaces';
 import { MyPactPowerLine } from './PowerRankings';
+import { MyPactOfficeLine } from './FrontOffice';
 
 const panel = 'min-w-0 rounded-xl border border-line bg-panel p-4 sm:p-5';
 const heading = 'font-display text-2xl font-extrabold uppercase italic leading-tight';
@@ -244,6 +245,7 @@ export function MyPact() {
 
       {player && <MyPactAwardRaces player={player} season={statSeason} />}
       {team && <MyPactPowerLine team={team} season={statSeason} player={player || undefined} />}
+      {team && <MyPactOfficeLine team={team} season={season === 's4' ? 's4' : statSeason} />}
 
       {player && <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
         {[

@@ -22,12 +22,14 @@ import { JournalistMark } from '../components/JournalistMark';
 import { cx, shortTeam } from '../lib/format';
 import { Empty, PageHead, TeamMark } from '../components/ui';
 import { AnalysisDesk, ColumnistArchives, NewsroomRankTeaser, PowerRankingsBoard } from './PowerRankings';
+import { FrontOfficeBoard, FrontOfficeStrip } from './FrontOffice';
 import { GraphicDownload } from '../components/LeagueGraphic';
 import { storyGraphic } from '../lib/graphics';
 
 const FILTERS: { id: StoryFilter; label: string }[] = [
   { id: 'all', label: 'Latest Stories' },
   { id: 'rankings', label: 'Power Rankings' },
+  { id: 'office', label: 'Front Office' },
   { id: 'analysis', label: 'Analysis' },
   { id: 'award', label: 'Awards Coverage' },
   { id: 'transaction', label: 'Transactions' },
@@ -321,14 +323,16 @@ export function Newsroom() {
 
       {kind === 'award' && <a className="hit mb-4 inline-block text-sm font-semibold text-accent" href={awardsHash(season)}>Awards Center →</a>}
       {kind === 'all' && <NewsroomRankTeaser season={season} />}
+      {kind === 'all' && <FrontOfficeStrip season={season} />}
       {kind === 'rankings' && <PowerRankingsBoard season={season} />}
+      {kind === 'office' && <FrontOfficeBoard season={season} />}
       {kind === 'analysis' && <AnalysisDesk season={season} />}
       {kind === 'editorial' && <ColumnistArchives season={season} />}
       {feed.emptyGames && kind === 'all' && (
         <p className="mb-4 text-sm text-muted">No {SEASON_NAME[season]} games logged yet. Transactions below are from the recorded league log.</p>
       )}
 
-      {showEmptyFilter && kind !== 'rankings' && kind !== 'analysis' && (
+      {showEmptyFilter && kind !== 'rankings' && kind !== 'analysis' && kind !== 'office' && (
         <Empty>
           {kind === 'award' && <a className="hit mb-4 inline-block text-sm font-semibold text-accent" href={awardsHash(season)}>Awards Center →</a>}
       {feed.emptyGames && kind !== 'all' && kind !== 'transaction' && kind !== 'editorial'

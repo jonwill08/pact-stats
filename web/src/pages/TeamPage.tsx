@@ -10,6 +10,7 @@ import { Card, Empty, GameLink, PageHead, PlayerLink, StatCell, TeamLink } from 
 import { GameLog } from '../components/GameLog';
 import { SeasonRosterCard } from '../components/SeasonRosterCard';
 import { TeamPowerLine } from './PowerRankings';
+import { TeamFrontOfficeLine } from './FrontOffice';
 
 function teamTotals(d: SeasonData) {
   const T: Record<string, { g: number; pf: number; pa: number; fm: number; fa: number; tm: number; ta: number; ofm: number; ofa: number; reb: number; ast: number; stl: number; blk: number; to: number }> = {};
@@ -88,6 +89,7 @@ export function TeamPage({ team }: { team: string }) {
       <PageHead kicker="Season 4" title={team} sub="No regular-season games recorded yet. Current roster and contract details are available."/>
       <SeasonRosterCard sheet={sheet} linkTeam={false}/>
       <TeamPowerLine team={team} season={season} />
+      <TeamFrontOfficeLine team={team} season={season} />
       {past.length>0&&<Card><h2 className="font-display text-xl font-bold uppercase">Previous seasons</h2><div className="mt-3 flex flex-wrap gap-2">{past.map(k=><a key={k} className="hit rounded-lg border border-line px-3 py-2 text-sm font-semibold text-accent" href={teamHash(k,team)}>{SEASON_NAME[k]} team stats →</a>)}</div></Card>}
     </div>;
   }
@@ -126,6 +128,7 @@ export function TeamPage({ team }: { team: string }) {
         <PageHead kicker={s.crew || SEASON_NAME[season]} title={team} sub={[capt ? `Captain ${capt}` : '', SEASON_NAME[season]].filter(Boolean).join(' · ')} />
       </div>
       <TeamPowerLine team={team} season={season} />
+      <TeamFrontOfficeLine team={team} season={season} />
       <Card>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>

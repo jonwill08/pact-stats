@@ -37,3 +37,6 @@ try {
   if (process.env.CI) throw new Error('Graphics generation failed');
   console.warn('graphics render skipped (install Pillow via requirements-graphics.txt to generate images)');
 }
+
+// Publish the same calculated GM boards to the site and bot feed. Never hand edit them.
+execFileSync(process.execPath, ['--experimental-strip-types', 'scripts/export-front-office.mjs'], { cwd: root, stdio: 'inherit' });

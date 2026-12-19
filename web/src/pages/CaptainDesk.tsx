@@ -13,6 +13,7 @@ import {postFor,postLine} from '../lib/freeAgentPosts';
 import {teamResults,sortedStandings,lastN} from '../lib/standings';
 import {tradeSource,tradeHash,readTrade} from '../lib/trades';
 import rules from '../data/rules.json';
+import { TeamFrontOfficeLine } from './FrontOffice';
 
 const panel='min-w-0 rounded-xl border border-line bg-panel p-4 sm:p-5';
 const title='font-display text-2xl font-extrabold uppercase italic';
@@ -66,6 +67,7 @@ export function CaptainDesk({account,team:teamOverride,adminView=false}:{account
         <p className="mt-3 text-xs text-white/70">{live?'League database · Revision '+live.revision:'Published Season 4 contract sheets'}</p>
       </div>
     </section>
+    <TeamFrontOfficeLine team={team} season="s4" />
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
       <section className={panel}>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h2 className={title}>Roster & contracts</h2><a className={action} href="#s4-league-contracts">Contract books →</a></div>
