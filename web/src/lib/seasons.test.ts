@@ -35,7 +35,10 @@ test('s4 hashes route to Season 4, unknown seasons fall back to the current one'
   assert.equal(viewHash('s4', 'home'), '#s4-home');
   assert.equal(viewHash('s3', 'home'), '#home');
   // Once Season 4 is current, unprefixed hashes mean Season 4 and Season 3 gets its prefix.
+  const shared = storyHash('s3', 'champ-s3');
+  assert.equal(shared, '#s3-story/champ-s3');
   setCurrentSeason('s4');
+  assert.equal(parseRoute(shared).season, 's3');
   assert.equal(CURRENT, 's4');
   assert.equal(parseRoute('#home').season, 's4');
   assert.equal(viewHash('s3', 'home'), '#s3-home');

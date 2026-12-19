@@ -79,5 +79,5 @@ export function trophyHash(season: SeasonKey, name: string) {
 
 export function storyHash(season: SeasonKey, id: string) {
   const p = 'story/' + encodeURIComponent(id);
-  return season === CURRENT ? `#${p}` : `#${season}-${p}`;
+  return `#${season}-${p}`;
 }

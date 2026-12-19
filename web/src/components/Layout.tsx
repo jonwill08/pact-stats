@@ -186,7 +186,7 @@ export function Layout({ children }: { children: ReactNode }) {
             </div>
           </a>
           <a href={viewHash(account.profile?.preferences.default_season || season, "my-pact")} aria-current={view === "my-pact" ? "page" : undefined} className={cx("hit ml-auto rounded-md border px-2 py-2 text-xs font-bold hover:underline", view === "my-pact" ? "border-accent bg-baby text-navy" : "border-line bg-soft text-accent")}>{themeTeam ? `My Pact · ${shortTeam(themeTeam)}` : 'My Pact'}</a>
-          <PactMark className="sm:hidden" team={themeTeam} />
+          <span className="sm:hidden"><PactMark team={themeTeam} /></span>
           <div className="ml-auto flex items-center gap-2">
             <div className="inline-flex rounded-md border border-line bg-soft p-0.5" role="group" aria-label="Season">
               {SEASONS.slice().reverse().map((s) => (
@@ -246,7 +246,7 @@ export function Layout({ children }: { children: ReactNode }) {
               </ul>
             )}
           </div>
-          <PactMark className="ml-auto hidden sm:inline-flex" team={themeTeam} />
+          <span className="ml-auto hidden sm:inline-flex"><PactMark team={themeTeam} /></span>
         </div>
         <nav className="hidden h-scroll md:block" aria-label="Sections">
           <div className="mx-auto flex max-w-site overflow-x-auto gap-1 px-3">

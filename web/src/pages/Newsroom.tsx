@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { SEASON_NAME } from '../types';
+import { SEASONS, SEASON_NAME } from '../types';
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
 import { gameHash, playerHash, storyHash, teamHash, viewHash } from '../lib/hash';
@@ -8,6 +8,7 @@ import {
   filterStories,
   layoutNewsroom,
   lookupStory,
+  newsroomMoves,
   phaseCopy,
   type Story,
   type StoryFilter,
@@ -36,11 +37,29 @@ function metaLine(story: Story) {
 }
 
 export function StoryLinks({ story }: { story: Story }) {
+  const { seasons, consts, live } = useLeague();
+  function playerTarget(name: string) {
+    const norm = (n: string) => n.trim().toLowerCase();
+    const tag = norm(name);
+    const roster = [
+      ...consts.CONTRACTS4.flatMap(t => t.rows.map(r => r[1])),
+      ...consts.FREE_AGENTS.map(r => r[1]), ...Object.values(consts.CAPT3),
+      ...(live?.teams.map(t => t.captain_gamertag) ?? []),
+    ].find(n => n && norm(n) === tag);
+    if (story.season === 's4' && roster) return { name: roster, season: 's4' as const };
+    for (const season of [story.season, ...SEASONS.slice().reverse()]) {
+      const found = [...seasons[season].players, ...seasons[season].po_players].find(p => norm(p.player) === tag);
+      if (found) return { name: found.player, season };
+    }
+    return null;
+  }
   return (
     <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold">
-      {story.relatedPlayers.map((name) => (
-        <a key={'p-' + name} className="hit text-accent" href={playerHash(story.season, name)}>{name}</a>
-      ))}
+      {story.relatedPlayers.map((name) => {
+        const target = playerTarget(name);
+        return target ? <a key={'p-' + name} className="hit text-accent" href={playerHash(target.season, target.name)}>{target.name}</a>
+          : <span key={'p-' + name} className="text-muted">{name}</span>;
+      })}
       {story.relatedTeams.map((team) => (
         <a key={'t-' + team} className="hit text-accent" href={teamHash(story.season, team)}>{shortTeam(team)}</a>
       ))}
@@ -61,7 +80,9 @@ function StoryHeadline({ story, className }: { story: Story; className?: string 
 
 function TopStory({ story }: { story: Story }) {
   return (
-    <article className="border-b border-line pb-4">
+    <article className="flex flex-col overflow-hidden rounded-xl border border-line bg-panel shadow-sm">
+      {story.artwork && <a href={storyHash(story.season, story.id)} tabIndex={-1} aria-hidden="true"><img className="aspect-[16/8] w-full object-cover" src={story.artwork} alt="" /></a>}
+      <div className={cx('flex flex-1 flex-col p-4 sm:p-6', !story.artwork && 'bg-soft')}>
       <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">Top story · {metaLine(story)}</div>
       <div className="mt-2 flex gap-3">
         {story.relatedTeams[0] ? <TeamMark team={story.relatedTeams[0]} className="mt-1 h-10 w-10" /> : null}
@@ -72,6 +93,8 @@ function TopStory({ story }: { story: Story }) {
           {story.summary && <p className="mt-2 text-sm leading-relaxed text-muted">{story.summary}</p>}
           <StoryLinks story={story} />
         </div>
+      </div>
+      <div className="mt-auto pt-5"><a className="hit inline-flex rounded-md bg-accent px-3 py-2 text-xs font-bold text-ink" href={storyHash(story.season, story.id)}>Read full story →</a></div>
       </div>
     </article>
   );
@@ -137,9 +160,9 @@ export function LeagueStories({ stories, href, title = 'League stories' }: { sto
 }
 
 export function StoryPage({ id }: { id: string }) {
-  const { seasons, consts } = useLeague();
+  const { seasons, consts, live } = useLeague();
   const { season } = useRoute();
-  const story = useMemo(() => lookupStory(id, season, seasons, consts.TX, consts), [id, season, seasons, consts]);
+  const story = useMemo(() => lookupStory(id, season, seasons, newsroomMoves(consts.TX, live), consts), [id, season, seasons, consts, live]);
   if (!story) {
     return (
       <Empty>
@@ -164,10 +187,10 @@ export function StoryPage({ id }: { id: string }) {
 }
 
 export function Newsroom() {
-  const { seasons, consts } = useLeague();
+  const { seasons, consts, live } = useLeague();
   const { season } = useRoute();
   const [kind, setKind] = useState<StoryFilter>('all');
-  const feed = useMemo(() => buildNewsroom(season, seasons, consts.TX, consts), [season, seasons, consts]);
+  const feed = useMemo(() => buildNewsroom(season, seasons, newsroomMoves(consts.TX, live), consts), [season, seasons, consts, live]);
   const stories = filterStories(feed.stories, kind);
   const earlier = filterStories(feed.earlier, kind);
   const layout = layoutNewsroom(stories, feed.phase);
@@ -192,10 +215,6 @@ export function Newsroom() {
         ))}
       </div>
 
-      {feed.emptyGames && kind === 'all' && (
-        <p className="mb-4 text-sm text-muted">No {SEASON_NAME[season]} games logged yet. Transactions below are from the recorded league log.</p>
-      )}
-
       {showEmptyFilter && (
         <Empty>
           {feed.emptyGames && kind !== 'all' && kind !== 'transaction'
@@ -205,7 +224,7 @@ export function Newsroom() {
       )}
 
       {layout.top && layout.breaking.length > 0 && (
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <div className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <TopStory story={layout.top} />
           <section>
             <h2 className="font-display text-xl font-extrabold uppercase italic tracking-wide">{copy.breaking}</h2>
@@ -233,7 +252,10 @@ export function Newsroom() {
             {layout.latest.slice(0, 16).map((story) => <LatestRow key={story.id} story={story} />)}
           </div>
           {layout.latest.length > 16 && (
-            <p className="mt-2 text-xs text-muted">{layout.latest.length - 16} older stories stay in the log. Use a filter to narrow the page.</p>
+            <details className="mt-3">
+              <summary className="hit cursor-pointer text-sm font-semibold text-accent">Show {layout.latest.length - 16} older stories</summary>
+              {layout.latest.slice(16).map((story) => <LatestRow key={story.id} story={story} />)}
+            </details>
           )}
         </section>
       )}

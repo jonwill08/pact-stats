@@ -13,7 +13,7 @@ import { Card, GameLink, PlayerLink, TeamLink, TeamMark } from '../components/ui
 import { buildBracket } from '../lib/bracket';
 import { gameHash, viewHash } from '../lib/hash';
 import { freeAgentRows } from '../lib/freeAgents';
-import { buildNewsroom } from '../lib/newsroom';
+import { buildNewsroom, newsroomMoves } from '../lib/newsroom';
 import { LeagueStories } from './Newsroom';
 
 function Spark({ hist, lo, hi, maxLen }: { hist: number[]; lo: number; hi: number; maxLen: number }) {
@@ -55,10 +55,10 @@ function tokenBook(season: SeasonKey, consts: { CONTRACTS: Contract[]; CONTRACTS
 }
 
 function LeagueStoriesRail({ season }: { season: SeasonKey }) {
-  const { seasons, consts } = useLeague();
+  const { seasons, consts, live } = useLeague();
   const stories = useMemo(
-    () => buildNewsroom(season, seasons, consts.TX, consts).stories.slice(0, 4),
-    [season, seasons, consts],
+    () => buildNewsroom(season, seasons, newsroomMoves(consts.TX, live), consts).stories.slice(0, 4),
+    [season, seasons, consts, live],
   );
   return <LeagueStories stories={stories} href={viewHash(season, 'league-news')} />;
 }
@@ -288,7 +288,7 @@ function SeasonBoard({ season, showStories = true }: { season: SeasonKey; showSt
 }
 
 export function Home() {
-  const { seasons, consts } = useLeague();
+  const { seasons, consts, live } = useLeague();
   const route = useRoute();
   const season = route.season;
   const data = seasons[season];
@@ -307,8 +307,8 @@ export function Home() {
   const featuredFa = [...returning, ...newcomers].slice(0, 4);
   const books = tokenBook(champSeason, consts, offseason);
   const stories = useMemo(
-    () => buildNewsroom(nextSeason ?? CURRENT, seasons, consts.TX, consts).stories.slice(0, 4),
-    [nextSeason, seasons, consts],
+    () => buildNewsroom(nextSeason ?? CURRENT, seasons, newsroomMoves(consts.TX, live), consts).stories.slice(0, 4),
+    [nextSeason, seasons, consts, live],
   );
   const moves = consts.TX.slice().reverse().slice(0, 5);
   const showFeature = !!(bareHome && champ);

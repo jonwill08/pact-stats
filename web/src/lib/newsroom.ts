@@ -1,5 +1,6 @@
 import { SEASONS, SEASON_NAME, seasonNum, seasonsThroughKey, type AwardS1, type AwardS2, type Consts, type Game, type SeasonData, type SeasonKey, type TaggedGame, type Tx } from '../types.ts';
 import { gameScore, shortTeam } from './format.ts';
+import type { LeagueSnapshot } from '../data/leagueSnapshot.ts';
 
 const CHAMPION: Partial<Record<SeasonKey, string>> = {
   s1: 'Team Tone',
@@ -112,7 +113,7 @@ function yearWord(n: number) {
 }
 
 export function dealFromNote(note: string | undefined) {
-  if (!note) return null;
+  if (!note || /\d+\s*[-–]\s*\d+\s*(?:yrs?|years?)/i.test(note)) return null;
   const range = /(\d+)\s*[-–]\s*year/i.exec(note);
   const compact = /(\d+)\s*-?\s*year/i.exec(note);
   const words = /(\d+)\s*(?:yrs?|years?)/i.exec(note);
@@ -168,12 +169,18 @@ function dateValue(month: number, day: number, hours = 0, minutes = 0) {
 }
 
 /** Sort key from a recorded label. Ranges, bounds, and empty labels return undefined. */
-export function eventSortTime(label: string | undefined): number | undefined {
+export function eventSortTime(label: string | undefined, sourceDate?: string): number | undefined {
   if (!label || !isExactDateLabel(label)) return undefined;
   const parsed = parseLooseDate(label);
   if (!parsed) return undefined;
   const clock = parseClock(label);
-  return dateValue(parsed.month, parsed.day, clock?.h ?? 0, clock?.m ?? 0);
+  const explicitYear = /^(\d{4})-\d{2}-\d{2}/.exec(label.trim()) ?? /^(\d{4})-\d{2}-\d{2}/.exec(sourceDate ?? '');
+  if (/^\d{4}-\d{2}-\d{2}T/.test(label)) {
+    const instant = Date.parse(label);
+    return Number.isFinite(instant) ? instant : undefined;
+  }
+  return explicitYear ? Date.UTC(Number(explicitYear[1]), parsed.month, parsed.day, clock?.h ?? 0, clock?.m ?? 0)
+    : dateValue(parsed.month, parsed.day, clock?.h ?? 0, clock?.m ?? 0);
 }
 
 function firstGameDate(games: Game[]) {
@@ -198,14 +205,14 @@ function mentionsSeason4(tx: Tx) {
 
 /** Assign a public transaction to a season from its date and the logged game windows. */
 export function seasonForTx(tx: Tx, seasons: Record<SeasonKey, SeasonData>): SeasonKey {
-  if (tx.player_id) return 's4';
+  // player_id identifies a player, not the season. Imported rows include S2 and S3.
+  if (tx.newsroom_id) return 's4';
   if (mentionsSeason4(tx)) return 's4';
   const s2Start = firstGameDate(seasons.s2.games);
   const s2End = lastGameDate(seasons.s2.games);
   const s3Start = firstGameDate(seasons.s3.games);
   const s3End = lastGameDate(seasons.s3.games);
   const s4Start = firstGameDate(seasons.s4.games);
-  if (/^(before|since)\b/i.test(tx.d.trim()) && (s3End || seasons.s3.final || seasons.s3.games.length)) return 's4';
   const parsed = parseLooseDate(tx.d);
   if (!parsed) {
     if (/before dec 14|since dec 10|dec 10/i.test(tx.d) && (s3End || seasons.s3.games.length)) return seasons.s4.games.length || s3End ? 's4' : 's3';
@@ -219,6 +226,41 @@ export function seasonForTx(tx: Tx, seasons: Record<SeasonKey, SeasonData>): Sea
   if (s3Start && t >= s3Start) return 's3';
   if (s2Start && t >= s2Start) return 's2';
   return seasons.s2.games.length || seasons.s1.games.length ? 's2' : 's1';
+}
+
+/**
+ * The v1 public snapshot includes imported historical rows and newly approved moves.
+ * Imported display text is a full "Team Type Player(s)" label, not a gamertag.
+ * Newly approved rows already carry a human-readable description from PactBot.
+ */
+export function newsroomMoves(fallback: Tx[], live?: LeagueSnapshot): Tx[] {
+  if (!live) return fallback;
+  const teams = new Map(live.teams.map(t => [t.id, t.name]));
+  const players = new Map([
+    ...live.contracts.filter(p => !p.player_id.startsWith('u') && !p.unresolved.includes('unverified_identity')),
+    ...live.free_agents.filter(p => !p.player_id.startsWith('u') && !p.unresolved.includes('unverified_identity')),
+  ].map(p => [p.player_id, p.gamertag]));
+  for (const t of live.teams) {
+    if (t.captain_player_id && t.captain_gamertag) players.set(t.captain_player_id, t.captain_gamertag);
+  }
+  const importedVerb = /^(Re-signed|Un-retired|Signed|Waived|Released|Trade|Cut|Retired|Returned|Ownership|Ruling|Option|Extension|Announced)(?: |$)/;
+  return live.transactions.map(m => {
+    const team = teams.get(m.team_id ?? '') ?? 'League';
+    const display = (m.display ?? '').trim();
+    const tail = display.startsWith(team + ' ') ? display.slice(team.length + 1) : '';
+    const imported = importedVerb.exec(tail);
+    const date = m.display_date ?? m.date ?? 'Undated';
+    if (imported) return {
+      d: date, team, type: imported[1], who: tail.slice(imported[0].length).split(',').map(n => n.trim()).filter(Boolean),
+      note: m.note ?? undefined, player_id: m.player_id, source_date: m.date ?? undefined,
+    };
+    const player = m.player_id && m.kind !== 'trade' ? players.get(m.player_id) : undefined;
+    return {
+      d: date, team, type: m.kind, who: player ? [player] : [],
+      note: m.note ?? undefined, player_id: m.player_id, source_date: m.date ?? undefined,
+      source_display: display || undefined, newsroom_id: m.id,
+    };
+  });
 }
 
 function madeThrees(tp: string) {
@@ -246,6 +288,7 @@ function isStandout(stats: ReturnType<typeof lineStats>, pts: number, reb: numbe
 function gameScoreline(game: Game) {
   const [a, b] = game.sides;
   if (!a || !b) return game.label;
+  if (a.pts === b.pts) return `${shortTeam(a.team)} and ${shortTeam(b.team)} finished ${a.pts}–${b.pts}`;
   const w = a.pts > b.pts ? a : b;
   const l = w === a ? b : a;
   return `${shortTeam(w.team)} ${w.pts}, ${shortTeam(l.team)} ${l.pts}`;
@@ -254,6 +297,7 @@ function gameScoreline(game: Game) {
 function gameHeadline(game: Game) {
   const [a, b] = game.sides;
   if (!a || !b) return game.label;
+  if (a.pts === b.pts) return `${shortTeam(a.team)} and ${shortTeam(b.team)} finished ${a.pts}–${b.pts}`;
   const w = a.pts > b.pts ? a : b;
   const l = w === a ? b : a;
   const result = `${shortTeam(w.team)} beat ${shortTeam(l.team)}, ${w.pts}–${l.pts}`;
@@ -279,11 +323,8 @@ function relatedTeams(team: string | undefined) {
 
 export function txDedupeKey(tx: Tx) {
   const who = tx.who.map((w) => lower(displayPlayerName(w))).sort().join(',');
-  const day = isExactDateLabel(tx.d) ? (() => {
-    const p = parseLooseDate(tx.d);
-    return p ? `${p.month}-${p.day}` : lower(tx.d);
-  })() : lower(tx.d);
-  return [lower(tx.team), lower(tx.type), who, day].join('|');
+  // A player can be moved more than once on one day. Only collapse identical recorded labels.
+  return tx.newsroom_id ? 'move|' + tx.newsroom_id : [lower(tx.team), lower(tx.type), who, lower(tx.d)].join('|');
 }
 
 export function dedupeTx(rows: Tx[]): Tx[] {
@@ -302,21 +343,25 @@ export function dedupeTx(rows: Tx[]): Tx[] {
   return [...best.values()];
 }
 
+function txTeams(tx: Tx) {
+  const teams = relatedTeams(tx.team);
+  if (!lower(tx.type).includes('trade')) return teams;
+  for (const match of (tx.note ?? '').matchAll(/\bTeam (Ahmad|Algorithm|Cut|EJ|Mace|Tone|Tre|Vee)\b/gi)) {
+    const name = 'Team ' + (match[1].toUpperCase() === 'EJ' ? 'EJ' : match[1][0].toUpperCase() + match[1].slice(1).toLowerCase());
+    if (!teams.some(t => lower(t) === lower(name))) teams.push(name);
+  }
+  return teams;
+}
+
 function tradeHeadline(tx: Tx) {
-  const note = tx.note ?? '';
-  const send = /sends?\s+(.+?)\s+to\s+(Team\s+\w+)\s+for\s+(.+?)(?:\.|$)/i.exec(note);
-  if (send) {
-    return `${shortTeam(tx.team)} sends ${displayPlayerName(send[1])} to ${shortTeam(send[2])} for ${displayPlayerName(send[3].replace(/\s*\([^)]*\)/g, '').trim())}.`;
-  }
-  const swap = /swap of .+?:\s*(.+?)\s+goes to\s+(Team\s+\w+),\s*(.+?)\s+to\s+(Team\s+\w+)/i.exec(note);
-  if (swap) {
-    return `${shortTeam(tx.team)} trades ${displayPlayerName(swap[1])} to ${shortTeam(swap[2])} for ${displayPlayerName(swap[3])}.`;
-  }
-  if (tx.who.length) return `${shortTeam(tx.team)} completes a trade involving ${listNames(tx.who)}.`;
-  return `${shortTeam(tx.team)} completes a trade.`;
+  const teams = txTeams(tx).map(shortTeam);
+  const who = listNames(tx.who);
+  if (teams.length === 2) return `${teams[0]} and ${teams[1]} complete a trade${who ? ' involving ' + who : ''}.`;
+  return `${shortTeam(tx.team)} completes a trade${who ? ' involving ' + who : ''}.`;
 }
 
 export function txHeadline(tx: Tx) {
+  if (tx.source_display) return /[.!?]$/.test(tx.source_display) ? tx.source_display : tx.source_display + '.';
   const type = lower(tx.type).replace(/_/g, '-');
   const who = listNames(tx.who);
   const team = shortTeam(tx.team);
@@ -364,6 +409,12 @@ function storyId(parts: string[]) {
   return parts.map(slug).filter(Boolean).join('-');
 }
 
+function stableSuffix(key: string) {
+  let hash = 2166136261;
+  for (let i = 0; i < key.length; i++) hash = Math.imul(hash ^ key.charCodeAt(i), 16777619);
+  return (hash >>> 0).toString(36);
+}
+
 function uniqueId(used: Set<string>, base: string) {
   let id = base || 'story';
   let n = 2;
@@ -391,7 +442,7 @@ function txStory(tx: Tx, season: SeasonKey, known: Set<string>, used: Set<string
   const publishedAt = isExactDateLabel(tx.d) ? tx.d : undefined;
   const headline = txHeadline(tx);
   return {
-    id: uniqueId(used, storyId(['tx', season, tx.team, tx.type, players.join('-'), publishedAt ?? 'undated'])),
+    id: uniqueId(used, tx.newsroom_id ? storyId(['tx', season, tx.newsroom_id]) : storyId(['tx', season, tx.team, tx.type, stableSuffix(txDedupeKey(tx))])),
     headline,
     summary: txSummary(tx),
     body: txBody(tx),
@@ -399,7 +450,7 @@ function txStory(tx: Tx, season: SeasonKey, known: Set<string>, used: Set<string
     season,
     publishedAt,
     relatedPlayers: players,
-    relatedTeams: relatedTeams(tx.team),
+    relatedTeams: txTeams(tx),
     relatedGames: [],
     supporting: {
       type: tx.type,
@@ -407,7 +458,7 @@ function txStory(tx: Tx, season: SeasonKey, known: Set<string>, used: Set<string
       date: tx.d,
       players: players.join(', '),
     },
-    sortTime: eventSortTime(tx.d),
+    sortTime: eventSortTime(tx.d, tx.source_date),
   };
 }
 
@@ -439,16 +490,21 @@ function seasonStories(
 
   const history = tagGames(seasons, seasonsThroughKey(season));
   const highs: Record<string, number> = {};
-  let teamHigh = 0;
+  const teamHighs: Record<string, number> = {};
   history.forEach((game, gi) => {
     if (game.sides.length < 2) return;
+    const phase = game.playoff ? 'playoff' : 'regular-season';
+    const teamHigh = teamHighs[phase] ?? 0;
+    const gameTeamHigh = Math.max(...game.sides.map(s => s.pts));
+    const gameStats = game.sides.flatMap(side => side.players.map(lineStats));
+    const maxima = Object.fromEntries(RECORD_STATS.map(rec => [rec.key, Math.max(...gameStats.map(stats => stats[rec.key]))]));
     for (const side of game.sides) {
-      if (side.pts > teamHigh && history.slice(0, gi).some((g) => g.sides.length >= 2)) {
+      if (side.pts === gameTeamHigh && side.pts > teamHigh && history.slice(0, gi).some((g) => g.sides.length >= 2 && g.playoff === game.playoff)) {
         if (game.season === season) {
           const opp = game.sides.find((s) => s.team !== side.team);
           stories.push({
             id: uniqueId(used, storyId(['record-team', game.season, game.key, side.team])),
-            headline: `${shortTeam(side.team)} set the team scoring record with ${side.pts} points.`,
+            headline: `${shortTeam(side.team)} set the all-time ${phase} team scoring record with ${side.pts} points.`,
             summary: `${side.team} scored ${side.pts} against ${opp?.team ?? 'the opponent'} in ${game.label}.`,
             body: `${side.team} scored ${side.pts} against ${opp?.team ?? 'the opponent'} in ${game.label}${game.date ? ` (${game.date})` : ''}.`,
             category: 'record',
@@ -462,19 +518,19 @@ function seasonStories(
           });
         }
       }
-      teamHigh = Math.max(teamHigh, side.pts);
       const opp = game.sides.find((s) => s !== side);
       for (const p of side.players) {
         const stats = lineStats(p);
         for (const rec of RECORD_STATS) {
-          const prev = highs[rec.key];
+          const recordKey = phase + ':' + rec.key;
+          const prev = highs[recordKey];
           const value = stats[rec.key];
-          if (prev != null && value > prev && game.season === season) {
+          if (prev != null && value === maxima[rec.key] && value > prev && game.season === season) {
             const shown = rec.key === 'gs' ? value.toFixed(1) : String(value);
             const prevShown = rec.key === 'gs' ? prev.toFixed(1) : String(prev);
             stories.push({
               id: uniqueId(used, storyId(['record', rec.key, game.season, game.key, p.p])),
-              headline: `${p.p} set the ${rec.label} record with ${shown}.`,
+              headline: `${p.p} set the all-time ${phase} ${rec.label} record with ${shown}.`,
               summary: `${p.p} posted ${p.pts} points, ${p.reb} rebounds, and ${p.ast} assists against ${shortTeam(opp?.team ?? '')} in ${game.label}. Previous high: ${prevShown}.`,
               body: `${p.p} posted ${p.pts} points, ${p.reb} rebounds, and ${p.ast} assists against ${shortTeam(opp?.team ?? '')} in ${game.label}${game.date ? ` (${game.date})` : ''}. Previous high: ${prevShown}.`,
               category: 'record',
@@ -487,9 +543,13 @@ function seasonStories(
               sortTime: eventSortTime(game.date),
             });
           }
-          highs[rec.key] = Math.max(prev ?? 0, value);
         }
       }
+    }
+    teamHighs[phase] = Math.max(teamHigh, gameTeamHigh);
+    if (gameStats.length) for (const rec of RECORD_STATS) {
+      const key = phase + ':' + rec.key;
+      highs[key] = Math.max(highs[key] ?? -Infinity, maxima[rec.key]);
     }
   });
 

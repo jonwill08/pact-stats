@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   buildNewsroom,
+  newsroomMoves,
   dealFromNote,
   dedupeTx,
   eventSortTime,
@@ -17,6 +18,7 @@ import {
   type Story,
 } from './newsroom.ts';
 import { normalizeSeason } from '../data/load.ts';
+import { parseSnapshot } from '../data/leagueSnapshot.ts';
 import type { Consts, Game, SeasonData, SeasonKey, Tx } from '../types.ts';
 
 const emptyConsts = { AW: [], AW2O: [], AW3O: [] } as Pick<Consts, 'AW' | 'AW2O' | 'AW3O'>;
@@ -56,7 +58,7 @@ test('transaction headlines use natural basketball language', () => {
   const waive: Tx = { d: 'Dec 14', team: 'Team Vee', type: 'Cut', who: ['Leek 2wavey'], note: 'Vee cuts Leek.' };
   assert.equal(txHeadline(waive), 'Vee cuts Leek 2wavey.');
   const trade: Tx = { d: 'Nov 7', team: 'Team Mace', type: 'Trade', who: ['CashoutAC', 'B Evans 4'], note: 'Mace sends CashoutAC to Team Vee for Casper (B Evans 4) and SLIMEMAL80.' };
-  assert.match(txHeadline(trade), /Mace sends CashoutAC to Vee/);
+  assert.match(txHeadline(trade), /Mace and Vee complete a trade involving CashoutAC/);
   assert.equal(/CUT SIGN|SIGNED CASHOUTAC/i.test(txHeadline(cut)), false);
   assert.match(txHeadline({ d: 'Dec 17', team: 'Team Algorithm', type: 'Trade', who: ['B Evans 4'], note: 'Casper joins.' }), /Algorithm completes a trade/);
 });
@@ -95,11 +97,12 @@ test('Season 4 transactions stay on Season 4 when that season has no games', () 
 
 test('duplicate transactions collapse to one story', () => {
   const a: Tx = { d: 'Dec 17 · 12:43 PM', team: 'Team Cut', type: 'Signed', who: ['CashoutAC'], note: '' };
-  const b: Tx = { d: 'Dec 17 · 1:00 PM', team: 'Team Cut', type: 'Signed', who: ['CashoutAC'], note: 'Cut signs CashoutAC to 2 years + a player option.' };
+  const b: Tx = { d: 'Dec 17 · 12:43 PM', team: 'Team Cut', type: 'Signed', who: ['CashoutAC'], note: 'Cut signs CashoutAC to 2 years + a player option.' };
   assert.equal(txDedupeKey(a), txDedupeKey(b));
   const kept = dedupeTx([a, b]);
   assert.equal(kept.length, 1);
   assert.equal(kept[0].note, b.note);
+  assert.equal(dedupeTx([a, {...b, d: 'Dec 17 · 1:00 PM'}]).length, 2);
   const seasons = league({
     s3: [game(2, 'Nov 29', 'Team Algorithm', 'Team EJ', 61, 50, [player('A', 20)], [player('B', 11)]), game(3, 'Dec 15', 'Team Algorithm', 'Team Vee', 55, 50, [player('A', 18)], [player('C', 12)])],
   });
@@ -120,7 +123,7 @@ test('stories sort by recorded timestamps and leave undated items after dated on
     s3: [game(2, 'Nov 29', 'Team Algorithm', 'Team EJ', 61, 50, [player('A', 20)], [player('B', 11)]), game(3, 'Dec 15', 'Team Algorithm', 'Team Vee', 55, 50, [player('A', 18)], [player('C', 12)])],
   });
   const feed = buildNewsroom('s4', seasons, [
-    { d: 'Before Dec 14', team: 'Team Algorithm', type: 'Signed', who: ['VenmoNote'], note: 'Date not given.' },
+    { d: 'Before Dec 14', team: 'Team Algorithm', type: 'Signed', who: ['VenmoNote'], note: 'Season 4 signing. Date not given.' },
     { d: 'Dec 17 · 1:58 PM', team: 'Team Tre', type: 'Signed', who: ['X-iEatBots-X'], note: 'Tre signs X-iEatBots-X (Leek 2wavey) to 1 year.' },
     { d: 'Dec 17 · 12:43 PM', team: 'Team Cut', type: 'Signed', who: ['CashoutAC'], note: 'Cut signs CashoutAC to 2 years + a player option.' },
   ], emptyConsts);
@@ -181,13 +184,13 @@ test('records break only after a later logged game beats the previous high', () 
     ],
   });
   const feed = buildNewsroom('s3', seasons, [], emptyConsts);
-  const records = feed.stories.filter((s) => s.category === 'record' && /Ace set the points record/.test(s.headline));
+  const records = feed.stories.filter((s) => s.category === 'record' && /Ace set the all-time regular-season points record/.test(s.headline));
   assert.deepEqual(records.map((s) => s.headline), [
-    'Ace set the points record with 31.',
-    'Ace set the points record with 22.',
+    'Ace set the all-time regular-season points record with 31.',
+    'Ace set the all-time regular-season points record with 22.',
   ]);
   const firstSeason = buildNewsroom('s2', seasons, [], emptyConsts);
-  assert.equal(firstSeason.stories.some((s) => s.category === 'record' && /Ace set the points record with 20/.test(s.headline)), false);
+  assert.equal(firstSeason.stories.some((s) => s.category === 'record' && /Ace set the all-time regular-season points record with 20/.test(s.headline)), false);
 });
 
 test('logged games become game stories with standout facts in the body, not extra cards', () => {
@@ -253,4 +256,64 @@ test('real Season 4 transaction log fills the empty-season newsroom', () => {
   assert.equal(cash?.headline, 'Cut lands CashoutAC on a two-year deal.');
   assert.ok(cash?.relatedPlayers.includes('CashoutAC'));
   assert.deepEqual(cash?.relatedTeams, ['Team Cut']);
+});
+
+test('actual public snapshot display labels produce the same headlines and shareable IDs as GitHub rows', () => {
+  const raw = JSON.parse(readFileSync(new URL('./fixtures/league_snapshot_s4.json', import.meta.url), 'utf8'));
+  raw.teams = [
+    {...raw.teams[0], id:'team-tone', name:'Team Tone'},
+    {...raw.teams[0], id:'team-cut', name:'Team Cut'},
+    {...raw.teams[0], id:'team-vee', name:'Team Vee'},
+  ];
+  raw.contracts = [{...raw.contracts[0], player_id:'p7065ad367fe8c829', gamertag:'CashoutAC', team_id:'team-cut'}];
+  raw.transactions = [
+    {id:'tx001', date:'2026-11-06', display_date:'Nov 6 · 11:50 PM', kind:'release', team_id:'team-tone', display:'Team Tone Waived CashoutAC', player_id:'p7065ad367fe8c829', note:'Tone waives AC.', unresolved:[]},
+    {id:'tx095', date:'2026-12-17', display_date:'Dec 17 · 12:43 PM', kind:'sign', team_id:'team-cut', display:'Team Cut Signed CashoutAC', player_id:'p7065ad367fe8c829', note:'Cut signs CashoutAC to 2 years + a player option.', unresolved:[]},
+    {id:'tx092', date:'2026-12-17', display_date:'Dec 17 · 1:07 PM', kind:'contract_change', team_id:'team-vee', display:'Team Vee Re-signed Sam_iwnl1', player_id:'pb464ea69f9245f85', note:'Vee re-signs Sam_iwnl1 for 2 years, guaranteed starter.', unresolved:[]},
+    {id:'tx098', date:'2027-01-02', display_date:'2027-01-02', kind:'contract_change', team_id:'team-cut', display:'Cut extends CashoutAC, 1 yr', player_id:'p7065ad367fe8c829', note:null, unresolved:[]},
+  ];
+  const rows = newsroomMoves([], parseSnapshot([raw]));
+  const seasons = league({
+    s2: [game(1,'Nov 8','Team Tone','Team Vee',55,45,[],[]),game(2,'Nov 26','Team Tone','Team Vee',50,48,[],[])],
+    s3: [game(3,'Nov 29','Team Cut','Team Tone',55,50,[],[]),game(4,'Dec 15','Team Cut','Team Vee',55,50,[],[])],
+  });
+  const feed = buildNewsroom('s4', seasons, rows, emptyConsts);
+  assert.equal(feed.stories.length, 3);
+  assert.equal(feed.stories[0].headline, 'Cut extends CashoutAC, 1 yr.');
+  assert.deepEqual(feed.stories[0].relatedPlayers, ['CashoutAC']);
+  assert.equal(feed.stories[1].headline, 'Vee re-signs Sam_iwnl1 on a two-year deal.');
+  const cash = feed.stories.find(story => story.headline === 'Cut lands CashoutAC on a two-year deal.');
+  assert.ok(cash);
+  assert.deepEqual(cash.relatedPlayers, ['CashoutAC']);
+  assert.equal(buildNewsroom('s2', seasons, rows, emptyConsts).stories.some(story => story.headline === 'Tone waives CashoutAC.'), true);
+  const archived = buildNewsroom('s4', seasons, [{d:'Dec 17 · 12:43 PM',team:'Team Cut',type:'Signed',who:['CashoutAC'],note:'Cut signs CashoutAC to 2 years + a player option.'}], emptyConsts);
+  assert.equal(cash.id, archived.stories[0].id);
+});
+
+test('ISO dates retain the recorded year and approximate dates stay undated', () => {
+  assert.equal(eventSortTime('2028-01-02'), Date.UTC(2028,0,2));
+  assert.equal(eventSortTime('Jan 2 · 3:00 PM','2028-01-02'), Date.UTC(2028,0,2,15));
+  assert.equal(eventSortTime('Before Dec 14','2026-12-14'), undefined);
+});
+
+test('regular season and playoff records are evaluated separately', () => {
+  const seasons = league({s3: [
+    game(1,'Dec 1','Team Cut','Team Vee',65,50,[player('Ace',36)],[player('B',8)]),
+    game(2,'Dec 14','Team Cut','Team Vee',55,45,[player('Ace',20)],[player('B',8)],{playoff:true}),
+    game(3,'Dec 15','Team Cut','Team Vee',60,45,[player('Ace',25)],[player('B',8)],{playoff:true}),
+  ]});
+  const records = buildNewsroom('s3', seasons, [], emptyConsts).stories.filter(s => s.category === 'record');
+  assert.ok(records.some(s => s.headline === 'Ace set the all-time playoff points record with 25.'));
+  assert.ok(!records.some(s => s.headline === 'Ace set the all-time regular-season points record with 25.'));
+});
+
+test('a record story names the actual highest performance in a game', () => {
+  const seasons = league({s3: [
+    game(1,'Dec 1','Team Cut','Team Vee',60,51,[player('Ace',26)],[player('B',10)]),
+    game(2,'Dec 2','Team Cut','Team Vee',70,75,[player('Ace',29)],[player('B',32)]),
+  ]});
+  const records = buildNewsroom('s3', seasons, [], emptyConsts).stories.filter(s => s.category === 'record');
+  assert.ok(records.some(s => s.headline === 'B set the all-time regular-season points record with 32.'));
+  assert.ok(!records.some(s => s.headline === 'Ace set the all-time regular-season points record with 29.'));
+  assert.ok(!records.some(s => s.headline === 'Cut set the all-time regular-season team scoring record with 70 points.'));
 });
