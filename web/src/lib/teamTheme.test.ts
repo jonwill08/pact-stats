@@ -17,11 +17,14 @@ import type { Consts } from '../types.ts';
 const html = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../index.html'), 'utf8');
 const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../index.css'), 'utf8');
 
-test('only Algorithm, Ahmad and Cut have palettes', () => {
+test('Algorithm, Ahmad, Cut and Tone have palettes', () => {
   assert.equal(paletteForTeam('Team Algorithm'), 'algorithm');
   assert.equal(paletteForTeam('Team Ahmad'), 'ahmad');
   assert.equal(paletteForTeam('Beasley Elite'), 'ahmad');
   assert.equal(paletteForTeam('Team Cut'), 'cut');
+  assert.equal(paletteForTeam('Team Tone'), 'tone');
+  assert.equal(paletteForTeam('Team Crashout'), 'tone');
+  assert.equal(datasetForTeam('Team Crashout'), 'tone');
   assert.equal(paletteForTeam('Team EJ'), '');
   assert.equal(paletteForTeam(''), '');
   assert.equal(datasetForTeam('Team EJ'), 'ej');
@@ -97,6 +100,8 @@ test('default scheme uses the logo navy, baby blue, gold, and white', () => {
   assert.match(css, /\[data-team='algorithm'\]/);
   assert.match(css, /\[data-team='ahmad'\]/);
   assert.match(css, /\[data-team='cut'\]/);
+  assert.match(css, /\[data-theme='light'\]\[data-team='tone'\]/);
+  assert.match(css, /\[data-theme='dark'\]\[data-team='tone'\]/);
   assert.match(css, /--bg:\s*#160b28/i);
   assert.match(css, /--bg:\s*#1a0c14/i);
   assert.doesNotMatch(css, /#081b38 48%/i);
@@ -107,6 +112,8 @@ test('header logo follows the selected team and falls back to the league mark', 
   assert.equal(headerLogoForTeam('Team EJ').src, 'images/pact-elite-logo.png');
   assert.equal(headerLogoForTeam('Team Algorithm').src, 'images/algorithm-logo.png');
   assert.equal(headerLogoForTeam('Team Cut').src, 'images/cut-logo.png');
+  assert.equal(headerLogoForTeam('Team Tone').src, 'images/tone-crashout-logo.webp');
+  assert.equal(headerLogoForTeam('Team Crashout').key, 'tone');
   assert.equal(headerLogoForTeam('Team Ahmad').src, 'images/beasley-elite-logo.png');
   assert.equal(headerLogoForTeam('Beasley Elite').src, 'images/beasley-elite-logo.png');
 });

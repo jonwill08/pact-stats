@@ -147,6 +147,51 @@
   --on-navy: #ffffff;
 }
 
+/* Tone / Team Crashout: ember orange, charcoal, and steel. */
+[data-theme='light'][data-team='tone'] {
+  --ice: #fff1e4;
+  --baby: #ffb477;
+  --gold: #eb7424;
+  --navy: #211710;
+  --bg: #fff5ec;
+  --elev: #fffdf9;
+  --panel: #ffffff;
+  --fg: #251912;
+  --muted: #654f40;
+  --line: #e9cdb8;
+  --accent: #a53e00;
+  --soft: #ffead8;
+  --ink: #ffffff;
+  --gold-ink: #944000;
+  --focus: #a53e00;
+  --head: #f8e1cf;
+  --head-fg: #251912;
+  --hero-fg: #251912;
+  --on-navy: #ffffff;
+}
+[data-theme='dark'][data-team='tone'] {
+  color-scheme: dark;
+  --ice: #fff0e4;
+  --baby: #ff882d;
+  --gold: #ffb36b;
+  --navy: #110d0a;
+  --bg: #100e0d;
+  --elev: #1a1613;
+  --panel: #211b17;
+  --fg: #fff6ee;
+  --muted: #d0bfb1;
+  --line: #62432d;
+  --accent: #ff9b4a;
+  --soft: #382419;
+  --ink: #100e0d;
+  --gold-ink: #ffb36b;
+  --focus: #ff9b4a;
+  --head: #100e0d;
+  --head-fg: #fff6ee;
+  --hero-fg: #fff6ee;
+  --on-navy: #ffffff;
+}
+
 html {
   scroll-padding-top: 5.5rem;
   /* Stop a wide child from widening the layout viewport. iOS Safari pans the
@@ -436,9 +481,14 @@ body {
   max-width: 6.75rem;
   object-fit: contain;
 }
-.pact-mark[data-logo='algorithm'] img {
+.pact-mark[data-logo='algorithm'] img,
+.pact-mark[data-logo='tone'] img {
   height: 3.15rem;
   max-width: 5.75rem;
+}
+.pact-mark[data-logo='tone'] img {
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
 }
 @media (max-width: 639px) {
   header .header-mark img {

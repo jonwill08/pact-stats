@@ -1,10 +1,11 @@
 export const THEME_KEY = 'pact-theme';
 export type ThemeName = 'light' | 'dark';
 
-function paletteKey(team: string | null | undefined): '' | 'algorithm' | 'ahmad' | 'cut' {
+function paletteKey(team: string | null | undefined): '' | 'algorithm' | 'ahmad' | 'cut' | 'tone' {
   const key = String(team || '').trim().toLowerCase();
   if (key === 'algorithm' || key === 'team algorithm') return 'algorithm';
   if (key === 'ahmad' || key === 'team ahmad' || key === 'beasley elite') return 'ahmad';
+  if (['tone', 'team tone', 'crashout', 'team crashout'].includes(key)) return 'tone';
   if (key === 'cut' || key === 'team cut') return 'cut';
   return '';
 }
@@ -18,9 +19,11 @@ export const THEME_COLOR: Record<string, string> = {
   'dark-ahmad': '#160B28',
   'light-cut': '#FFF5FA',
   'dark-cut': '#1A0C14',
+  'light-tone': '#FFF5EC',
+  'dark-tone': '#100E0D',
 };
 
-/** Algorithm, Ahmad, and Cut use a dark base. Every other visit starts light. */
+/** Algorithm, Ahmad, Cut, and Tone use a dark base. Every other visit starts light. */
 export function baseThemeForTeam(team: string | null | undefined): ThemeName {
   return paletteKey(team) ? 'dark' : 'light';
 }
