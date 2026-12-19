@@ -89,6 +89,7 @@ function goSeason(next: SeasonKey) {
   else if (r.kind === 'trophies') location.hash = trophyHash(next, r.name);
   else if (r.kind === 'team') location.hash = teamHash(next, r.team);
   else if (r.kind === 'game') location.hash = viewHash(next, 'games-scores');
+  else if (r.kind === 'story') location.hash = viewHash(next, 'league-news');
   else if (r.view === 'league-trade' && next !== 's4') location.hash = viewHash(next, next === 's1' ? 'league-rosters' : 'league-contracts');
   else if (r.view === 'home') location.hash = `#${next}-home`;
   else location.hash = viewHash(next, r.view || 'home');
@@ -111,7 +112,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const bareHome = route.kind === 'view' && route.view === 'home' && offseasonHome(route.raw, seasons.s4.games.length);
   const season = bareHome ? 's4' : route.season;
   const data = seasons[season];
-  const view = route.kind === 'view' ? route.view : (route.kind === 'player' || route.kind === 'trophies') ? 'players-stats' : route.kind === 'team' ? 'teams-stats' : 'games-scores';
+  const view = route.kind === 'view' ? route.view : (route.kind === 'player' || route.kind === 'trophies') ? 'players-stats' : route.kind === 'team' ? 'teams-stats' : route.kind === 'story' ? 'league-news' : 'games-scores';
   const tab = NAV.find((n) => n.pages.some((p) => p.id === view)) ?? NAV[0];
   const sub = tab.pages.filter(p => p.id !== 'league-trade' || season === 's4').filter((p) => season !== 's1' || (p.id !== 'league-contracts' && p.id !== 'league-moves' && p.id !== 'league-offseason'));
   const games = data.games.slice(-12).reverse();
@@ -263,7 +264,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <nav className="h-scroll border-t border-line" aria-label="Pages">
             <div className="mx-auto flex max-w-site overflow-x-auto gap-1 px-3">
             {sub.map((p) => {
-              const on = route.kind === 'view' && route.view === p.id;
+              const on = (route.kind === 'view' && route.view === p.id) || (route.kind === 'story' && p.id === 'league-news');
               return (
                 <a key={p.id} href={viewHash(season, p.id)} aria-current={on ? 'page' : undefined} className={cx('hit shrink-0 border-b-2 px-3 py-2 text-xs font-semibold uppercase tracking-wide', on ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg')}>
                   {p.label}

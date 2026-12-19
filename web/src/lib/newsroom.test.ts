@@ -1,7 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildNewsroom, filterStories, parseLooseDate, seasonForTx, storyMentionsUpcoming, txKind } from './newsroom.ts';
+import {
+  buildNewsroom,
+  dealFromNote,
+  dedupeTx,
+  eventSortTime,
+  filterStories,
+  layoutNewsroom,
+  parseLooseDate,
+  seasonForTx,
+  sortStories,
+  storyMentionsUpcoming,
+  txDedupeKey,
+  txHeadline,
+  type Story,
+} from './newsroom.ts';
 import { normalizeSeason } from '../data/load.ts';
 import type { Consts, Game, SeasonData, SeasonKey, Tx } from '../types.ts';
 
@@ -26,7 +40,7 @@ function season(games: Game[]): SeasonData {
   return normalizeSeason({ games });
 }
 
-function league( partial: Partial<Record<SeasonKey, Game[]>> ): Record<SeasonKey, SeasonData> {
+function league(partial: Partial<Record<SeasonKey, Game[]>>): Record<SeasonKey, SeasonData> {
   return {
     s1: season(partial.s1 ?? []),
     s2: season(partial.s2 ?? []),
@@ -35,11 +49,16 @@ function league( partial: Partial<Record<SeasonKey, Game[]>> ): Record<SeasonKey
   };
 }
 
-test('transaction kinds treat signings and trades as moves', () => {
-  assert.equal(txKind('Signed'), 'move');
-  assert.equal(txKind('Trade'), 'move');
-  assert.equal(txKind('sign'), 'move');
-  assert.equal(txKind('Waived'), 'note');
+test('transaction headlines use natural basketball language', () => {
+  const cut: Tx = { d: 'Dec 17 · 12:43 PM', team: 'Team Cut', type: 'Signed', who: ['CashoutAC'], note: 'Cut signs CashoutAC to 2 years + a player option.' };
+  assert.equal(txHeadline(cut), 'Cut lands CashoutAC on a two-year deal.');
+  assert.equal(dealFromNote(cut.note)?.years, 2);
+  const waive: Tx = { d: 'Dec 14', team: 'Team Vee', type: 'Cut', who: ['Leek 2wavey'], note: 'Vee cuts Leek.' };
+  assert.equal(txHeadline(waive), 'Vee cuts Leek 2wavey.');
+  const trade: Tx = { d: 'Nov 7', team: 'Team Mace', type: 'Trade', who: ['CashoutAC', 'B Evans 4'], note: 'Mace sends CashoutAC to Team Vee for Casper (B Evans 4) and SLIMEMAL80.' };
+  assert.match(txHeadline(trade), /Mace sends CashoutAC to Vee/);
+  assert.equal(/CUT SIGN|SIGNED CASHOUTAC/i.test(txHeadline(cut)), false);
+  assert.match(txHeadline({ d: 'Dec 17', team: 'Team Algorithm', type: 'Trade', who: ['B Evans 4'], note: 'Casper joins.' }), /Algorithm completes a trade/);
 });
 
 test('loose dates parse posted transaction labels', () => {
@@ -47,6 +66,16 @@ test('loose dates parse posted transaction labels', () => {
   assert.deepEqual(parseLooseDate('Dec 10–11'), { month: 11, day: 11 });
   assert.deepEqual(parseLooseDate('Since Dec 10'), { month: 11, day: 10 });
   assert.deepEqual(parseLooseDate('2026-12-19'), { month: 11, day: 19 });
+});
+
+test('event timestamps stay unset when the source date is missing or a bound', () => {
+  assert.equal(eventSortTime('Dec 17 · 12:43 PM') != null, true);
+  assert.equal(eventSortTime('Dec 17') != null, true);
+  assert.equal(eventSortTime('Before Dec 14'), undefined);
+  assert.equal(eventSortTime('Since Dec 10'), undefined);
+  assert.equal(eventSortTime('Dec 10–11'), undefined);
+  assert.equal(eventSortTime(''), undefined);
+  assert.equal(eventSortTime(undefined), undefined);
 });
 
 test('Season 4 transactions stay on Season 4 when that season has no games', () => {
@@ -64,6 +93,64 @@ test('Season 4 transactions stay on Season 4 when that season has no games', () 
   assert.equal(seasonForTx(labeled, seasons), 's4');
 });
 
+test('duplicate transactions collapse to one story', () => {
+  const a: Tx = { d: 'Dec 17 · 12:43 PM', team: 'Team Cut', type: 'Signed', who: ['CashoutAC'], note: '' };
+  const b: Tx = { d: 'Dec 17 · 1:00 PM', team: 'Team Cut', type: 'Signed', who: ['CashoutAC'], note: 'Cut signs CashoutAC to 2 years + a player option.' };
+  assert.equal(txDedupeKey(a), txDedupeKey(b));
+  const kept = dedupeTx([a, b]);
+  assert.equal(kept.length, 1);
+  assert.equal(kept[0].note, b.note);
+  const seasons = league({
+    s3: [game(2, 'Nov 29', 'Team Algorithm', 'Team EJ', 61, 50, [player('A', 20)], [player('B', 11)]), game(3, 'Dec 15', 'Team Algorithm', 'Team Vee', 55, 50, [player('A', 18)], [player('C', 12)])],
+  });
+  const feed = buildNewsroom('s4', seasons, [a, b, { ...b, d: 'Dec 17 · 12:43 PM' }], emptyConsts);
+  const hits = feed.stories.filter((s) => /CashoutAC/.test(s.headline));
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].headline, 'Cut lands CashoutAC on a two-year deal.');
+});
+
+test('stories sort by recorded timestamps and leave undated items after dated ones', () => {
+  const stories: Story[] = [
+    { id: 'b', headline: 'B', summary: '', body: '', category: 'transaction', season: 's4', relatedPlayers: [], relatedTeams: [], relatedGames: [], supporting: {}, sortTime: eventSortTime('Dec 17 · 12:12 PM') },
+    { id: 'u', headline: 'Undated', summary: '', body: '', category: 'transaction', season: 's4', relatedPlayers: [], relatedTeams: [], relatedGames: [], supporting: {} },
+    { id: 'a', headline: 'A', summary: '', body: '', category: 'transaction', season: 's4', relatedPlayers: [], relatedTeams: [], relatedGames: [], supporting: {}, sortTime: eventSortTime('Dec 17 · 1:58 PM') },
+  ];
+  assert.deepEqual(sortStories(stories).map((s) => s.id), ['a', 'b', 'u']);
+  const seasons = league({
+    s3: [game(2, 'Nov 29', 'Team Algorithm', 'Team EJ', 61, 50, [player('A', 20)], [player('B', 11)]), game(3, 'Dec 15', 'Team Algorithm', 'Team Vee', 55, 50, [player('A', 18)], [player('C', 12)])],
+  });
+  const feed = buildNewsroom('s4', seasons, [
+    { d: 'Before Dec 14', team: 'Team Algorithm', type: 'Signed', who: ['VenmoNote'], note: 'Date not given.' },
+    { d: 'Dec 17 · 1:58 PM', team: 'Team Tre', type: 'Signed', who: ['X-iEatBots-X'], note: 'Tre signs X-iEatBots-X (Leek 2wavey) to 1 year.' },
+    { d: 'Dec 17 · 12:43 PM', team: 'Team Cut', type: 'Signed', who: ['CashoutAC'], note: 'Cut signs CashoutAC to 2 years + a player option.' },
+  ], emptyConsts);
+  assert.match(feed.stories[0].headline, /X-iEatBots-X/);
+  assert.match(feed.stories[1].headline, /CashoutAC/);
+  const undated = feed.stories.find((s) => /VenmoNote/.test(s.headline));
+  assert.ok(undated);
+  assert.equal(undated?.publishedAt, undefined);
+  assert.equal(undated?.sortTime, undefined);
+  assert.equal(feed.stories.at(-1)?.id, undated?.id);
+});
+
+test('season filtering keeps Season 4 stories on Season 4', () => {
+  const seasons = league({
+    s3: [game(2, 'Nov 29', 'Team Algorithm', 'Team EJ', 61, 50, [player('JohnnyNoHands', 20)], [player('B', 11)]), game(3, 'Dec 15', 'Team Algorithm', 'Team Vee', 55, 50, [player('JohnnyNoHands', 18)], [player('C', 12)])],
+  });
+  const tx: Tx[] = [
+    { d: 'Dec 2', team: 'Team Cut', type: 'Trade', who: ['Cam'], note: 'Season 3 trade.' },
+    { d: 'Dec 17 · 12:42 PM', team: 'Team EJ', type: 'Signed', who: ['DeRay'], note: 'EJ signs DeRay to 2 years. New to the league.' },
+  ];
+  const s4 = buildNewsroom('s4', seasons, tx, emptyConsts);
+  const s3 = buildNewsroom('s3', seasons, tx, emptyConsts);
+  assert.ok(s4.stories.every((s) => s.season === 's4'));
+  assert.ok(s4.stories.some((s) => /DeRay/.test(s.headline)));
+  assert.equal(s4.stories.some((s) => /Cam/.test(s.headline) && s.category === 'transaction'), false);
+  assert.ok(s3.stories.some((s) => /Cam/.test(s.headline)));
+  assert.equal(filterStories(s4.stories, 'game').length, 0);
+  assert.ok(filterStories(s3.stories, 'game').length >= 1);
+});
+
 test('empty Season 4 feed uses transactions and earlier seasons, never upcoming games', () => {
   const seasons = league({
     s3: [game(10, 'Dec 15', 'Team Algorithm', 'Team EJ', 60, 50, [player('JohnnyNoHands', 28, { reb: 11, ast: 4 })], [player('StayPaidTwan', 18)])],
@@ -72,14 +159,15 @@ test('empty Season 4 feed uses transactions and earlier seasons, never upcoming 
   const tx: Tx[] = [
     { d: 'Dec 2', team: 'Team Cut', type: 'Trade', who: ['Cam'], note: 'Season 3 trade.' },
     { d: 'Dec 17 · 12:42 PM', team: 'Team EJ', type: 'Signed', who: ['DeRay'], note: 'EJ signs DeRay to 2 years. New to the league.' },
-    { d: 'Dec 17', team: 'Team EJ', type: 'Trade', who: ['IvFlight', 'IICertifiedII'], note: "Pre-Season 4 trade." },
+    { d: 'Dec 17', team: 'Team EJ', type: 'Trade', who: ['IvFlight', 'IICertifiedII'], note: 'Pre-Season 4 trade.' },
   ];
   const feed = buildNewsroom('s4', seasons, tx, emptyConsts);
   assert.equal(feed.emptyGames, true);
   assert.equal(feed.gamesLogged, 0);
-  assert.ok(feed.stories.some((s) => s.kind === 'move' && /DeRay/.test(s.title)));
-  assert.ok(feed.stories.some((s) => s.kind === 'move' && /Trade/.test(s.kicker)));
-  assert.equal(feed.stories.some((s) => s.kind === 'performance' || s.gameKey), false);
+  assert.equal(feed.phase, 'offseason');
+  assert.ok(feed.stories.some((s) => s.category === 'transaction' && /DeRay/.test(s.headline)));
+  assert.ok(feed.stories.some((s) => s.category === 'transaction' && /IvFlight|trade/i.test(s.headline)));
+  assert.equal(feed.stories.some((s) => s.category === 'game' || s.relatedGames.length), false);
   assert.ok(feed.earlier.some((s) => s.season === 's3'));
   for (const story of [...feed.stories, ...feed.earlier]) assert.equal(storyMentionsUpcoming(story), false);
 });
@@ -93,25 +181,58 @@ test('records break only after a later logged game beats the previous high', () 
     ],
   });
   const feed = buildNewsroom('s3', seasons, [], emptyConsts);
-  const records = feed.stories.filter((s) => s.kind === 'record' && /Ace set the points record/.test(s.title));
-  assert.deepEqual(records.map((s) => s.title), [
-    'Ace set the points record with 31',
-    'Ace set the points record with 22',
+  const records = feed.stories.filter((s) => s.category === 'record' && /Ace set the points record/.test(s.headline));
+  assert.deepEqual(records.map((s) => s.headline), [
+    'Ace set the points record with 31.',
+    'Ace set the points record with 22.',
   ]);
   const firstSeason = buildNewsroom('s2', seasons, [], emptyConsts);
-  assert.equal(firstSeason.stories.some((s) => s.kind === 'record' && /Ace set the points record with 20/.test(s.title)), false);
+  assert.equal(firstSeason.stories.some((s) => s.category === 'record' && /Ace set the points record with 20/.test(s.headline)), false);
 });
 
-test('standout performances come from logged games only', () => {
+test('logged games become game stories with standout facts in the body, not extra cards', () => {
   const seasons = league({
     s3: [game(4, 'Dec 1', 'Team Tone', 'Team Cut', 66, 50, [player('Star', 30, { reb: 12, ast: 11 })], [player('Quiet', 6)])],
   });
   const feed = buildNewsroom('s3', seasons, [], emptyConsts);
-  const perfs = filterStories(feed.stories, 'performance');
-  assert.equal(perfs.length, 1);
-  assert.equal(perfs[0].player, 'Star');
-  assert.ok(feed.stories.some((s) => s.kind === 'result' && s.gameKey === 'g4'));
-  assert.equal(feed.stories.some((s) => s.player === 'Quiet' && s.kind === 'performance'), false);
+  const games = filterStories(feed.stories, 'game');
+  assert.equal(games.length, 1);
+  assert.equal(games[0].relatedGames[0], 'g4');
+  assert.ok(games[0].relatedPlayers.includes('Star'));
+  assert.match(games[0].headline, /Tone beat Cut/);
+  assert.match(games[0].body, /Star had 30 points/);
+  assert.equal(games[0].body.includes(games[0].summary) && games[0].summary === games[0].body, false);
+  assert.equal(feed.stories.some((s) => s.relatedPlayers.includes('Quiet') && s.category === 'game' && s.relatedPlayers.length === 1 && s.relatedPlayers[0] === 'Quiet'), false);
+});
+
+test('playoff seasons put the champion story on top even without a finals date', () => {
+  const finals = game(9, undefined, 'Team Algorithm', 'Team EJ', 70, 50, [player('JohnnyNoHands', 28)], [player('StayPaidTwan', 18)], { playoff: true, label: 'Finals G1', recap: 'Algorithm closes it out.' });
+  const semi = game(8, 'Dec 14', 'Team Algorithm', 'Team Cut', 60, 50, [player('JohnnyNoHands', 22)], [player('Cam', 12)], { playoff: true, label: 'Semifinals G2' });
+  const seasons = league({ s3: [semi, finals] });
+  const feed = buildNewsroom('s3', seasons, [], emptyConsts);
+  assert.equal(feed.phase, 'playoffs');
+  const layout = layoutNewsroom(feed.stories, feed.phase);
+  assert.ok(layout.top);
+  assert.match(layout.top!.headline, /Algorithm won Season 3/);
+  const playoffGame = feed.stories.find((s) => s.category === 'game' && s.relatedGames[0] === 'g9');
+  assert.match(playoffGame!.headline, /Algorithm beat EJ, 70–50 in Finals G1/);
+});
+
+test('stories with only a headline and summary still have the required fields', () => {
+  const seasons = league({
+    s3: [game(2, 'Nov 29', 'Team Algorithm', 'Team EJ', 61, 50, [player('A', 20)], [player('B', 11)]), game(3, 'Dec 15', 'Team Algorithm', 'Team Vee', 55, 50, [player('A', 18)], [player('C', 12)])],
+  });
+  const feed = buildNewsroom('s4', seasons, [{ d: 'Dec 17', team: 'Team Cut', type: 'Signed', who: ['CashoutAC'] }], emptyConsts);
+  const story = feed.stories[0];
+  assert.ok(story.id);
+  assert.ok(story.headline);
+  assert.ok(story.summary);
+  assert.equal(story.body, '');
+  assert.equal(story.category, 'transaction');
+  assert.equal(story.season, 's4');
+  assert.ok(Array.isArray(story.relatedPlayers));
+  assert.ok(Array.isArray(story.relatedTeams));
+  assert.ok(Array.isArray(story.relatedGames));
 });
 
 test('real Season 4 transaction log fills the empty-season newsroom', () => {
@@ -123,7 +244,13 @@ test('real Season 4 transaction log fills the empty-season newsroom', () => {
   });
   const feed = buildNewsroom('s4', seasons, moves.TX, emptyConsts);
   assert.ok(feed.stories.length >= 8);
-  assert.ok(feed.stories.some((s) => /DeRay|StayPaidTwan|IvFlight|san1052/.test(s.title + s.body)));
+  assert.ok(feed.stories.some((s) => /DeRay|StayPaidTwan|IvFlight|san1052|CashoutAC/.test(s.headline + s.summary)));
   assert.ok(feed.stories.every((s) => s.season === 's4'));
-  assert.equal(feed.stories.some((s) => s.gameKey), false);
+  assert.equal(feed.stories.some((s) => s.relatedGames.length), false);
+  const ids = feed.stories.map((s) => s.id);
+  assert.equal(new Set(ids).size, ids.length);
+  const cash = feed.stories.find((s) => /CashoutAC/.test(s.headline));
+  assert.equal(cash?.headline, 'Cut lands CashoutAC on a two-year deal.');
+  assert.ok(cash?.relatedPlayers.includes('CashoutAC'));
+  assert.deepEqual(cash?.relatedTeams, ['Team Cut']);
 });

@@ -9,7 +9,8 @@ export type Route =
   | { kind: 'trophies'; season: SeasonKey; name: string; raw: string }
   | { kind: 'player'; season: SeasonKey; name: string; raw: string }
   | { kind: 'team'; season: SeasonKey; team: string; raw: string }
-  | { kind: 'game'; season: SeasonKey; key: string; raw: string };
+  | { kind: 'game'; season: SeasonKey; key: string; raw: string }
+  | { kind: 'story'; season: SeasonKey; id: string; raw: string };
 
 const ALIAS: Record<string, string> = {
   '': 'home',
@@ -47,6 +48,7 @@ export function parseRoute(hash: string): Route {
   h = h.replace(/^s\d+-?/, '');
   if (h.startsWith('league-trade/')) return { kind: 'view', season, view: 'league-trade', raw };
   if (h.startsWith('trophy-case/')) return { kind: 'trophies', season, name: decode(h.slice('trophy-case/'.length)), raw };
+  if (h.startsWith('story/')) return { kind: 'story', season, id: decode(h.slice('story/'.length)), raw };
   if (h.startsWith('p/')) return { kind: 'player', season, name: decode(h.slice(2)), raw };
   if (h.startsWith('t/')) return { kind: 'team', season, team: decode(h.slice(2)), raw };
   if (h.startsWith('game-')) return { kind: 'game', season, key: h.slice('game-'.length), raw };
@@ -73,4 +75,9 @@ export function gameHash(season: SeasonKey, key: string) {
 
 export function trophyHash(season: SeasonKey, name: string) {
   return viewHash(season, 'trophy-case/' + encodeURIComponent(name));
+}
+
+export function storyHash(season: SeasonKey, id: string) {
+  const p = 'story/' + encodeURIComponent(id);
+  return season === CURRENT ? `#${p}` : `#${season}-${p}`;
 }
