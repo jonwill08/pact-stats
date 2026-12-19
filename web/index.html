@@ -22,11 +22,12 @@
           : n === 'team ahmad' || n === 'ahmad' || n === 'beasley elite' ? 'ahmad'
           : n === 'team cut' || n === 'cut' ? 'cut'
           : ['tone', 'team tone', 'crashout', 'team crashout'].includes(n) ? 'tone'
+          : ['ej', 'team ej', 'wrist the syndicate', 'the syndicate'].includes(n) ? 'ej'
           : n.replace(/^team\s+/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
         if (key) document.documentElement.dataset.team = key;
         var saved = localStorage.getItem('pact-theme');
         var theme = saved === 'light' || saved === 'dark' ? saved
-          : (key === 'algorithm' || key === 'ahmad' || key === 'cut' || key === 'tone' ? 'dark' : 'light');
+          : (key === 'algorithm' || key === 'ahmad' || key === 'cut' || key === 'tone' || key === 'ej' ? 'dark' : 'light');
         document.documentElement.setAttribute('data-theme', theme);
         var colors = {
           light: '#FFFFFF',
@@ -38,10 +39,12 @@
           'light-cut': '#FFF5FA',
           'dark-cut': '#1A0C14',
           'light-tone': '#FFF5EC',
-          'dark-tone': '#100E0D'
+          'dark-tone': '#100E0D',
+          'light-ej': '#F1F7FB',
+          'dark-ej': '#060D17'
         };
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', colors[theme + (key === 'algorithm' || key === 'ahmad' || key === 'cut' || key === 'tone' ? '-' + key : '')] || colors[theme]);
+        if (meta) meta.setAttribute('content', colors[theme + (key === 'algorithm' || key === 'ahmad' || key === 'cut' || key === 'tone' || key === 'ej' ? '-' + key : '')] || colors[theme]);
       } catch (e) {}
     </script>
   </head>

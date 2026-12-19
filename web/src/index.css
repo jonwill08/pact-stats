@@ -192,6 +192,51 @@
   --on-navy: #ffffff;
 }
 
+/* EJ / Wrist The Syndicate: midnight, glacial blue, and polished silver. */
+[data-theme='light'][data-team='ej'] {
+  --ice: #e9f5ff;
+  --baby: #92c7ed;
+  --gold: #b1c4d4;
+  --navy: #14283e;
+  --bg: #f1f7fb;
+  --elev: #fcfeff;
+  --panel: #ffffff;
+  --fg: #13253a;
+  --muted: #405b73;
+  --line: #c7d9e7;
+  --accent: #164f7e;
+  --soft: #e3eff8;
+  --ink: #ffffff;
+  --gold-ink: #455c72;
+  --focus: #164f7e;
+  --head: #e0edf7;
+  --head-fg: #13253a;
+  --hero-fg: #13253a;
+  --on-navy: #ffffff;
+}
+[data-theme='dark'][data-team='ej'] {
+  color-scheme: dark;
+  --ice: #eaf6ff;
+  --baby: #72b9ef;
+  --gold: #c7d7e5;
+  --navy: #050b13;
+  --bg: #060d17;
+  --elev: #0d1928;
+  --panel: #102034;
+  --fg: #f1f8ff;
+  --muted: #adc5da;
+  --line: #304e68;
+  --accent: #96d4ff;
+  --soft: #192f45;
+  --ink: #060d17;
+  --gold-ink: #c7d7e5;
+  --focus: #96d4ff;
+  --head: #080f1b;
+  --head-fg: #f1f8ff;
+  --hero-fg: #f1f8ff;
+  --on-navy: #ffffff;
+}
+
 html {
   scroll-padding-top: 5.5rem;
   /* Stop a wide child from widening the layout viewport. iOS Safari pans the
@@ -482,11 +527,13 @@ body {
   object-fit: contain;
 }
 .pact-mark[data-logo='algorithm'] img,
-.pact-mark[data-logo='tone'] img {
+.pact-mark[data-logo='tone'] img,
+.pact-mark[data-logo='ej'] img {
   height: 3.15rem;
   max-width: 5.75rem;
 }
-.pact-mark[data-logo='tone'] img {
+.pact-mark[data-logo='tone'] img,
+.pact-mark[data-logo='ej'] img {
   border: 1px solid var(--line);
   border-radius: 0.35rem;
 }

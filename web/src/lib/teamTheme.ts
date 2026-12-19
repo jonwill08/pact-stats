@@ -7,7 +7,7 @@ import type { Consts } from '../types.ts';
 export const TEAM_THEME_KEY = 'pact.team';
 export const TEAM_THEME_EVENT = 'pact-team-theme';
 
-export type TeamPalette = 'algorithm' | 'ahmad' | 'cut' | 'tone' | '';
+export type TeamPalette = 'algorithm' | 'ahmad' | 'cut' | 'tone' | 'ej' | '';
 
 const PALETTE: Record<string, TeamPalette> = {
   algorithm: 'algorithm',
@@ -21,6 +21,10 @@ const PALETTE: Record<string, TeamPalette> = {
   'team tone': 'tone',
   crashout: 'tone',
   'team crashout': 'tone',
+  ej: 'ej',
+  'team ej': 'ej',
+  'wrist the syndicate': 'ej',
+  'the syndicate': 'ej',
 };
 
 export function paletteForTeam(team: string | null | undefined): TeamPalette {
@@ -28,12 +32,13 @@ export function paletteForTeam(team: string | null | undefined): TeamPalette {
   return PALETTE[key] ?? '';
 }
 
-export type HeaderLogo = { key: 'pact' | 'algorithm' | 'cut' | 'ahmad' | 'tone'; src: string; alt: string };
+export type HeaderLogo = { key: 'pact' | 'algorithm' | 'cut' | 'ahmad' | 'tone' | 'ej'; src: string; alt: string };
 
 /** Header mark follows the selected team. Teams without a logo keep the league mark. */
 export function headerLogoForTeam(team: string | null | undefined): HeaderLogo {
   const palette = paletteForTeam(team);
   if (palette === 'algorithm') return { key: 'algorithm', src: 'images/algorithm-logo.png', alt: 'Team Algorithm' };
+  if (palette === 'ej') return { key: 'ej', src: 'images/ej-wrist-syndicate-logo.webp', alt: 'Wrist The Syndicate (Team EJ)' };
   if (palette === 'tone') return { key: 'tone', src: 'images/tone-crashout-logo.webp', alt: 'Team Crashout (Team Tone)' };
   if (palette === 'cut') return { key: 'cut', src: 'images/cut-logo.png', alt: 'Team Cut' };
   if (palette === 'ahmad') return { key: 'ahmad', src: 'images/beasley-elite-logo.png', alt: 'Beasley Elite' };
