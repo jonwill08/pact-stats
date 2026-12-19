@@ -5,9 +5,10 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import shutil
 from pathlib import Path
 
-from .catalog import site_events
+from .catalog import site_events, canonical_data
 from .payloads import game_payload, ranking_payload, tx_payload
 from .templates import render_png, SIZES
 from .payloads import alt_text
@@ -80,32 +81,28 @@ def main(argv=None) -> int:
     p.add_argument("--site", action="store_true", help="Render the website catalog from league files")
     args = p.parse_args(argv)
     index = {"items": []}
-    payloads = sample_payloads()
-    names = ["championship", "signing", "trade", "power", "mvp", "dpoy", "stock", "fraud", "awards", "milestones"]
-    example_dir = args.examples
-    for name, payload in zip(names, payloads):
-        for size in SIZES:
-            dest = args.out / size / f"example-{name}.png"
-            write_png(dest, payload, size)
-            if example_dir:
-                write_png(example_dir / size / f"{name}.png", payload, size)
-        index["items"].append({"id": f"example-{name}", "kind": payload["kind"], "alt": alt_text(payload),
-                               "poster": f"graphics/poster/example-{name}.png",
-                               "preview": f"graphics/preview/example-{name}.png"})
-    if args.site:
-        for event in site_events(args.root):
-            payload = event["payload"]
+    if args.examples:
+        names = ["championship", "signing", "trade", "power", "mvp", "dpoy", "stock", "fraud", "awards", "milestones"]
+        for name, payload in zip(names, sample_payloads()):
             for size in SIZES:
-                write_png(args.out / size / f"{event['id']}.png", payload, size)
+                write_png(args.examples / size / f"{name}.png", payload, size)
+    if args.site:
+        for size in SIZES:
+            shutil.rmtree(args.out / size, ignore_errors=True)
+        canonical = canonical_data(args.root)
+        for event in site_events(args.root, canonical):
+            payload = event["payload"]
+            # The website only needs previews; Discord renders its own full-size posters.
+            write_png(args.out / "preview" / f"{event['id']}.png", payload, "preview")
             index["items"].append({
-                "id": event["id"],
-                "kind": payload["kind"],
-                "season": payload.get("season"),
-                "key": payload.get("key"),
-                "alt": alt_text(payload),
-                "poster": f"graphics/{ 'poster' }/{event['id']}.png",
+                "id": event["id"], "kind": payload["kind"], "season": payload.get("season"),
+                "key": payload.get("key"), "alt": alt_text(payload),
                 "preview": f"graphics/preview/{event['id']}.png",
             })
+        feed_path = args.root / "league.json"
+        feed = json.loads(feed_path.read_text())
+        feed["graphics_data"] = canonical
+        feed_path.write_text(json.dumps(feed, ensure_ascii=False, separators=(",", ":")) + "\n")
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "index.json").write_text(json.dumps(index, indent=2) + "\n")
     print(f"wrote {len(index['items'])} graphics to {args.out}", file=sys.stderr)

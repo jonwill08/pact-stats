@@ -33,12 +33,8 @@ export function storyGraphic(story: Story): GraphicRef | null {
     };
   }
   if (story.category === 'transaction') {
-    const type = String(story.supporting?.type || 'transaction').toLowerCase();
-    return {
-      src: file('preview', `tx-${type}`),
-      poster: file('poster', `tx-${type}`),
-      alt: story.headline,
-    };
+    if (story.kind === 'editorial' || !/^tx-[a-z0-9-]+$/.test(story.id)) return null;
+    return {src:file('preview', story.id), alt:story.headline};
   }
   return null;
 }
@@ -48,6 +44,6 @@ export function mediaGraphic(kind: 'power' | 'mvp' | 'dpoy' | 'stock' | 'fraud' 
   return {
     src: file('preview', id),
     poster: file('poster', id),
-    alt: `Pact Network ${kind} graphic for ${season}, ${gamesLogged} logged games. Unofficial reconstructed board.`,
+    alt: `Pact Network ${kind} graphic for ${season}${gamesLogged ? `, ${gamesLogged} logged games` : ''}. ${kind === 'awards' ? 'Official awards highlights.' : 'Unofficial reconstructed board.'}`,
   };
 }

@@ -200,6 +200,7 @@ export function StockDesk({ stock, season }: { stock: StockBoard; season: Season
       ) : (
         <p className="mt-3 text-sm text-muted">{stock.reason}</p>
       )}
+      {stock.ready && <LeagueGraphic graphic={mediaGraphic('stock', season, 0)} />}
       {stock.ready ? (
         <div className="mt-3 grid gap-6 sm:grid-cols-2">
           <StockList title="Stock Up" rows={stock.up} season={season} />
@@ -213,6 +214,7 @@ export function StockDesk({ stock, season }: { stock: StockBoard; season: Season
 export function FraudDesk({ fraud }: { fraud: FraudColumn }) {
   return (
     <section className="mt-8 rounded-lg border border-line bg-panel p-4">
+      {fraud.ready && <LeagueGraphic graphic={mediaGraphic('fraud', fraud.season, 0)} />}
       <div className="flex flex-wrap items-center gap-2">
         <JournalistMark id={fraud.authorId} className="h-10 w-10" />
         <div>

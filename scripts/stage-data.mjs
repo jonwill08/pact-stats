@@ -34,5 +34,6 @@ console.log('staged', Object.values(map).join(', '), '→ web/public/data');
 try {
   execFileSync('python3', ['-m', 'graphics', '--site', '--out', 'web/public/graphics'], { cwd: root, stdio: 'inherit' });
 } catch {
+  if (process.env.CI) throw new Error('Graphics generation failed');
   console.warn('graphics render skipped (install Pillow via requirements-graphics.txt to generate images)');
 }

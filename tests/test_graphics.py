@@ -68,7 +68,7 @@ def test_missing_team_logo_and_optional_stats():
 
 def test_transaction_kinds_use_confirmed_deal_only():
     sign = tx_payload({"type": "Signed", "team": "Team Cut", "who": ["CashoutAC"], "note": "2 years + a player option."}, season="4")
-    assert "two-year" in sign["deal"]
+    assert sign["deal"] == "" and "2 years" in sign["note"]
     trade = tx_payload({"type": "Trade", "team": "Team Mace", "who": ["A", "B"], "note": "Mace sends A to Team Vee for B."}, season="4")
     assert trade["deal"] == ""
     render_png(sign, "poster")
@@ -119,3 +119,21 @@ def test_site_catalog_from_verified_files():
     champs = [e for e in events if e["id"].startswith("champ-")]
     assert champs
     render_png(champs[0]["payload"], "preview")
+
+
+def test_catalog_graphics_match_real_games_and_story_ids():
+    from graphics.catalog import canonical_data,site_events
+    canonical=canonical_data(ROOT)
+    events=site_events(ROOT,canonical)
+    ids=[e["id"] for e in events]
+    assert len(set(ids))==len(ids)
+    for e in events:
+        p=e["payload"]
+        if e["id"].startswith("game-"):
+            assert p["kind"] != "championship"
+        if e["id"].startswith("tx-"):
+            tx=next(t for t in canonical[p["season"]]["transactions"] if t["id"]==e["id"])
+            assert p["who"]==tx["who"] and p["note"]==tx["note"]
+        if p["kind"] in ("mvp","dpoy","power"):
+            assert p["rows"]==canonical[p["season"]]["boards"][p["kind"]]["rows"]
+    assert not any(e["id"].startswith("example-") for e in events)

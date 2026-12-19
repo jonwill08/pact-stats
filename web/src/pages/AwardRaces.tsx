@@ -332,7 +332,7 @@ export function AwardRaces() {
       >
         <a href={newsHash(season, 'award')} className="hit rounded-md border border-line bg-soft px-3 py-1.5 text-sm font-semibold text-accent">Newsroom coverage →</a>
       </PageHead>
-      <LeagueGraphic graphic={mediaGraphic(focus === 'dpoy' ? 'dpoy' : 'mvp', season, races.gamesLogged)} />
+      {(focus === 'mvp' || focus === 'dpoy') && <LeagueGraphic graphic={mediaGraphic(focus, season, races.gamesLogged)} />}
 
       {races.boards[0] && (
         <div className="mb-4 overflow-x-auto">

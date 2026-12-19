@@ -31,8 +31,9 @@ test('story graphic maps games, championships, and transactions without a new ro
   assert.ok(game?.src.includes('game-s3-g31'));
   const champ = storyGraphic(story({ category: 'award', supporting: { champion: 'Team Algorithm' }, relatedGames: ['g31'] }));
   assert.equal(champ?.src, `graphics/preview/${champGraphicId('s3')}.png`);
-  const tx = storyGraphic(story({ category: 'transaction', relatedGames: [], supporting: { type: 'Signed' }, headline: 'Cut lands CashoutAC.' }));
+  const tx = storyGraphic(story({ id: 'tx-s4-cut-signed-cashout', category: 'transaction', relatedGames: [], supporting: { type: 'Signed' }, headline: 'Cut lands CashoutAC.' }));
   assert.ok(tx?.alt.includes('CashoutAC'));
+  assert.equal(tx?.src, 'graphics/preview/tx-s4-cut-signed-cashout.png');
   assert.equal(storyGraphic(story({ category: 'record', relatedGames: [] })), null);
 });
 
