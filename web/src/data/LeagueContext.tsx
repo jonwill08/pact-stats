@@ -1,3 +1,4 @@
+import { LiveLeague } from './LiveLeague';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { loadLeague, type LeagueData } from './load';
 
@@ -23,7 +24,7 @@ export function LeagueProvider({ children }: { children: ReactNode }) {
     );
   }
 
-  return <Ctx.Provider value={data}>{children}</Ctx.Provider>;
+  return <LiveLeague data={data} render={value => <Ctx.Provider value={value}>{children}</Ctx.Provider>} />;
 }
 
 export function useLeague() {

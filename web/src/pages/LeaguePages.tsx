@@ -255,9 +255,26 @@ function board<T extends { n: string; team: string; gp: number; seasons: SeasonK
 }
 
 export function Rosters() {
-  const { seasons, consts } = useLeague();
+  const { seasons, consts, live } = useLeague();
   const { season } = useRoute();
   const data = seasons[season];
+  if (season === 's4' && live) {
+    return <div>
+      <PageHead kicker="League" title="Season 4 rosters" sub="Current contract status by team" />
+      <div className="grid gap-3 md:grid-cols-2">
+        {live.teams.map(t => <Card key={t.id}>
+          <h2 className="font-display text-xl font-bold uppercase">{t.name}</h2>
+          {t.captain_gamertag && <p className="text-sm text-muted">Captain · {t.captain_gamertag}</p>}
+          <ul className="mt-2 divide-y divide-line">
+            {live.contracts.filter(c => c.team_id === t.id && c.player_id !== t.captain_player_id).map(c =>
+              <li className="flex justify-between gap-2 py-2 text-sm" key={c.player_id}>
+                <strong>{c.gamertag}</strong><span>{c.status}</span>
+              </li>)}
+          </ul>
+        </Card>)}
+      </div>
+    </div>;
+  }
   if (season !== 's1' && season !== 's2' && season !== 's3' && !data.games.length) {
     return <div><PageHead kicker="League" title="Rosters" /><Empty>No {SEASON_NAME[season]} games yet. Rosters fill in from the box scores once games are logged. <a className="text-accent" href={viewHash('s3', 'league-contracts')}>Season 3 contracts</a></Empty></div>;
   }
@@ -273,7 +290,7 @@ export function Rosters() {
             return (
               <Card key={c.team}>
                 <h2 className="font-display text-xl font-bold uppercase"><TeamLink team={c.team} /></h2>
-                <p className="text-xs text-muted">{c.note} · {c.used}/{c.cap} tokens</p>
+                <p className="text-xs text-muted">{c.note} · {c.used ?? '—'}/{c.cap ?? '—'} tokens</p>
                 <ul className="mt-2 space-y-1 text-sm">
                   {cap && <li><PlayerLink name={cap} /> <span className="text-xs text-muted">Captain</span></li>}
                   {names.filter((r) => r[1] !== cap).map((r) => (
@@ -322,7 +339,7 @@ function ContractBook({ book, season, linkTeams = true }: { book: Contract[]; se
         <Card key={c.team}>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="font-display text-xl font-bold uppercase">{linkTeams ? <TeamLink team={c.team} season={season} /> : c.team.replace(/^Team /, '')}</h2>
-            <span className="nums text-sm font-semibold">{c.used}/{c.cap} tokens</span>
+            <span className="nums text-sm font-semibold">{c.used ?? '—'}/{c.cap ?? '—'} tokens</span>
           </div>
           {c.note && <p className="text-xs text-muted">{c.note}</p>}
           <div className="scroll-table mt-2">
@@ -365,20 +382,20 @@ function ContractRules() {
 }
 
 export function Contracts() {
-  const { consts } = useLeague();
+  const { consts, live } = useLeague();
   const { season } = useRoute();
   if (season === 's1') return <div><PageHead kicker="League" title="Contracts" /><Empty>Contract posts start with the Season 2 offseason. Switch to S2 or S3.</Empty></div>;
   if (season !== 's2' && season !== 's3') {
     // Season 4 sheets come in team by team before the season starts. Teams that haven't posted yet are listed
     // with a link to the offseason projection, which works them out from the Season 3 book.
     const posted = consts.CONTRACTS4;
-    const waiting = consts.CONTRACTS3.map((c) => c.team).filter((t) => !posted.some((c) => c.team === t));
+    const waiting = live ? [] : consts.CONTRACTS3.map((c) => c.team).filter((t) => !posted.some((c) => c.team === t));
     return (
       <div>
         <PageHead
           kicker="League"
           title={SEASON_NAME[season] + ' contracts'}
-          sub={`Pre-season sheets as each team posts them, checked against the Season 3 book and the written rules. ${posted.length} of ${posted.length + waiting.length} teams have posted.`}
+          sub={live ? "Current terms and token usage by team" : `Pre-season sheets as each team posts them, checked against the Season 3 book and the written rules. ${posted.length} of ${posted.length + waiting.length} teams have posted.`}
         />
         {posted.length > 0 ? <ContractBook book={posted} season={season} linkTeams={false} /> : <Empty>No team has posted a Season 4 sheet yet.</Empty>}
         {waiting.length > 0 && (
@@ -405,7 +422,7 @@ export function Contracts() {
 }
 
 export function Transactions() {
-  const { consts } = useLeague();
+  const { consts, live } = useLeague();
   const { season } = useRoute();
   const [team, setTeam] = useState('All');
   if (season === 's1') return <div><PageHead kicker="League" title="Transactions" /><Empty>The transaction log starts in the Season 2 offseason.</Empty></div>;
@@ -413,7 +430,7 @@ export function Transactions() {
   const rows = consts.TX.slice().reverse().filter((t) => team === 'All' || t.team === team);
   return (
     <div>
-      <PageHead kicker="League" title="Transactions" sub="Offseason moves from the league Discord, newest first. Times are Eastern." />
+      <PageHead kicker="League" title="Transactions" sub={live ? "Season 4 moves, newest first." : "Offseason moves from the league Discord, newest first. Times are Eastern."} />
       <div className="mb-3 flex flex-wrap gap-2">
         {teams.map((t) => (
           <button key={t} type="button" className={`hit rounded-full border px-3 py-1 text-xs font-semibold ${team === t ? 'border-accent bg-accent text-ink' : 'border-line text-muted'}`} onClick={() => setTeam(t)}>{t === 'All' ? 'All' : shortTeam(t)}</button>
