@@ -13,7 +13,9 @@ import { Card, GameLink, PlayerLink, TeamLink, TeamMark } from '../components/ui
 import { buildBracket } from '../lib/bracket';
 import { gameHash, viewHash } from '../lib/hash';
 import { freeAgentRows } from '../lib/freeAgents';
-import { buildNewsroom, newsroomMoves } from '../lib/newsroom';
+import { buildNewsroom, mergeEditorial, newsroomMoves } from '../lib/newsroom';
+import { editorialToStory } from '../lib/editorial';
+import { usePublishedEditorial } from '../data/editorialFeed';
 import { LeagueStories } from './Newsroom';
 
 function Spark({ hist, lo, hi, maxLen }: { hist: number[]; lo: number; hi: number; maxLen: number }) {
@@ -56,9 +58,11 @@ function tokenBook(season: SeasonKey, consts: { CONTRACTS: Contract[]; CONTRACTS
 
 function LeagueStoriesRail({ season }: { season: SeasonKey }) {
   const { seasons, consts, live } = useLeague();
+  const editorial = usePublishedEditorial();
+  const extra = useMemo(() => editorial.map(editorialToStory), [editorial]);
   const stories = useMemo(
-    () => buildNewsroom(season, seasons, newsroomMoves(consts.TX, live), consts).stories.slice(0, 4),
-    [season, seasons, consts, live],
+    () => mergeEditorial(buildNewsroom(season, seasons, newsroomMoves(consts.TX, live), consts), extra).stories.slice(0, 4),
+    [season, seasons, consts, live, extra],
   );
   return <LeagueStories stories={stories} href={viewHash(season, 'league-news')} />;
 }
@@ -306,9 +310,11 @@ export function Home() {
   const newcomers = faRows.filter((r) => !r.played);
   const featuredFa = [...returning, ...newcomers].slice(0, 4);
   const books = tokenBook(champSeason, consts, offseason);
+  const editorial = usePublishedEditorial();
+  const extra = useMemo(() => editorial.map(editorialToStory), [editorial]);
   const stories = useMemo(
-    () => buildNewsroom(nextSeason ?? CURRENT, seasons, newsroomMoves(consts.TX, live), consts).stories.slice(0, 4),
-    [nextSeason, seasons, consts, live],
+    () => mergeEditorial(buildNewsroom(nextSeason ?? CURRENT, seasons, newsroomMoves(consts.TX, live), consts), extra).stories.slice(0, 4),
+    [nextSeason, seasons, consts, live, extra],
   );
   const moves = consts.TX.slice().reverse().slice(0, 5);
   const showFeature = !!(bareHome && champ);

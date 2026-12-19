@@ -32,6 +32,7 @@ jobs:
       - name: Build React app
         working-directory: web
         env:
+          VITE_PACT_BOT_URL: ${{ vars.VITE_PACT_BOT_URL }}
           VITE_PACT_AUTH: ${{ vars.VITE_PACT_AUTH || '1' }}
           # Stay off until the league writer switch. The published site keeps reading staged JSON.
           VITE_PACT_LIVE: ${{ vars.VITE_PACT_LIVE || '0' }}

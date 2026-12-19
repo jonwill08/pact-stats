@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CURRENT, SEASONS, setCurrentSeason, seasonsThroughKey, prevSeason } from '../types.ts';
-import { parseRoute, storyHash, viewHash } from './hash.ts';
+import { authorHash, parseRoute, storyHash, viewHash } from './hash.ts';
 import { hofFloor } from './eras.ts';
 import { normalizeSeason } from '../data/load.ts';
 import { buildBracket } from './bracket.ts';
@@ -26,6 +26,10 @@ test('s4 hashes route to Season 4, unknown seasons fall back to the current one'
     assert.equal(story.id, 'tx-s4-team-cut-signed-cashoutac');
   }
   assert.equal(storyHash('s4', 'tx-s4-team-cut-signed-cashoutac'), '#s4-story/tx-s4-team-cut-signed-cashoutac');
+  const author = parseRoute('#s4-author/reed-callaway');
+  assert.equal(author.kind, 'author');
+  if (author.kind === 'author') assert.equal(author.id, 'reed-callaway');
+  assert.equal(authorHash('s4', 'reed-callaway'), '#s4-author/reed-callaway');
   const p = parseRoute('#s4-p/VenmoNote');
   assert.equal(p.kind, 'player');
   assert.equal(p.season, 's4');

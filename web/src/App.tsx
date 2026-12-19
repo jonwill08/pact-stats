@@ -23,6 +23,7 @@ import { Offseason } from './pages/Offseason';
 import { FreeAgents } from './pages/FreeAgents';
 import { Awards, Contracts, Leaders, Rosters, Transactions } from './pages/LeaguePages';
 import { Newsroom, StoryPage } from './pages/Newsroom';
+import { AuthorPage } from './pages/AuthorPage';
 
 // Personal and front-office dashboards are separate entry points. Keep their
 // larger interactive components off the initial standings/home load.
@@ -38,6 +39,7 @@ function Router() {
   else if (route.kind === 'team') page = <TeamPage key={route.raw} team={route.team} />;
   else if (route.kind === 'game') page = <GamePage key={route.raw} gameKey={route.key} />;
   else if (route.kind === 'story') page = <StoryPage key={route.raw} id={route.id} />;
+  else if (route.kind === 'author') page = <AuthorPage key={route.raw} id={route.id} />;
   else {
     switch (route.view) {
       case 'my-pact': page = <MyPact />; break;

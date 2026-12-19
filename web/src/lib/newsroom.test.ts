@@ -9,6 +9,7 @@ import {
   eventSortTime,
   filterStories,
   layoutNewsroom,
+  mergeEditorial,
   parseLooseDate,
   seasonForTx,
   sortStories,
@@ -316,4 +317,37 @@ test('a record story names the actual highest performance in a game', () => {
   assert.ok(records.some(s => s.headline === 'B set the all-time regular-season points record with 32.'));
   assert.ok(!records.some(s => s.headline === 'Ace set the all-time regular-season points record with 29.'));
   assert.ok(!records.some(s => s.headline === 'Cut set the all-time regular-season team scoring record with 70 points.'));
+});
+
+test('editorial columns merge into the newsroom and wire stories survive an empty editorial feed', () => {
+  const seasons = league({
+    s4: [],
+    s3: [game(2, 'Nov 29', 'Team Algorithm', 'Team EJ', 61, 50, [player('JohnnyNoHands', 20)], [player('B', 11)])],
+  });
+  const tx: Tx[] = [{ d: 'Dec 17', team: 'Team EJ', type: 'Trade', who: ['IvFlight'], note: 'Posted trade.' }];
+  const wire = buildNewsroom('s4', seasons, tx, emptyConsts);
+  assert.ok(wire.stories.length > 0);
+  const column: Story = {
+    id: 'ed-s4-reed-callaway-ivflight',
+    headline: 'EJ and Vee complete the IvFlight trade.',
+    summary: 'Posted trade.',
+    body: 'Posted trade.',
+    category: 'transaction',
+    season: 's4',
+    relatedPlayers: ['IvFlight'],
+    relatedTeams: ['Team EJ', 'Team Vee'],
+    relatedGames: [],
+    supporting: { editorial: true },
+    kind: 'editorial',
+    author: 'Reed Callaway',
+    authorId: 'reed-callaway',
+    sortTime: Date.parse('2026-12-17T12:00:00-05:00'),
+  };
+  const merged = mergeEditorial(wire, [column]);
+  assert.ok(merged.stories.some((s) => s.id === column.id));
+  assert.ok(merged.stories.some((s) => s.kind !== 'editorial'));
+  assert.equal(filterStories(merged.stories, 'editorial').every((s) => s.kind === 'editorial'), true);
+  const layout = layoutNewsroom(merged.stories, 'offseason');
+  assert.equal(layout.top?.id, column.id);
+  assert.equal(mergeEditorial(wire, []).stories.length, wire.stories.length);
 });

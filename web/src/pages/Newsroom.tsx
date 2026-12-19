@@ -2,17 +2,22 @@ import { useMemo, useState } from 'react';
 import { SEASONS, SEASON_NAME } from '../types';
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
-import { gameHash, playerHash, storyHash, teamHash, viewHash } from '../lib/hash';
+import { authorHash, gameHash, playerHash, storyHash, teamHash, viewHash } from '../lib/hash';
 import {
   buildNewsroom,
   filterStories,
   layoutNewsroom,
   lookupStory,
+  mergeEditorial,
   newsroomMoves,
+  relatedStories,
   phaseCopy,
   type Story,
   type StoryFilter,
 } from '../lib/newsroom';
+import { editorialToStory, shareUrl } from '../lib/editorial';
+import { usePublishedEditorial, usePublishedEditorialState } from '../data/editorialFeed';
+import { JournalistMark } from '../components/JournalistMark';
 import { cx, shortTeam } from '../lib/format';
 import { Empty, PageHead, TeamMark } from '../components/ui';
 
@@ -22,6 +27,7 @@ const FILTERS: { id: StoryFilter; label: string }[] = [
   { id: 'game', label: 'Games' },
   { id: 'record', label: 'Records' },
   { id: 'award', label: 'Awards' },
+  { id: 'editorial', label: 'Columns' },
 ];
 
 const CATEGORY_LABEL: Record<Story['category'], string> = {
@@ -32,8 +38,44 @@ const CATEGORY_LABEL: Record<Story['category'], string> = {
 };
 
 function metaLine(story: Story) {
-  const bits = [story.publishedAt, CATEGORY_LABEL[story.category], SEASON_NAME[story.season]].filter(Boolean);
+  const bits = [
+    story.publishedAt,
+    story.kind === 'editorial' ? (story.authorColumn || 'Column') : CATEGORY_LABEL[story.category],
+    SEASON_NAME[story.season],
+  ].filter(Boolean);
   return bits.join(' · ');
+}
+
+function CopyLink({ hash }: { hash: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      className="hit mt-4 text-sm font-semibold text-accent"
+      onClick={() => {
+        void navigator.clipboard.writeText(shareUrl(hash)).then(() => {
+          setCopied(true);
+          window.setTimeout(() => setCopied(false), 1500);
+        });
+      }}
+    >
+      {copied ? 'Copied' : 'Copy link'}
+    </button>
+  );
+}
+
+function Byline({ story }: { story: Story }) {
+  if (!story.authorId && !story.author) return null;
+  return (
+    <div className="mt-2 flex items-center gap-2 text-sm">
+      {story.authorId && <JournalistMark id={story.authorId} className="h-8 w-8" />}
+      {story.authorId
+        ? <a className="hit font-semibold text-accent" href={authorHash(story.season, story.authorId)}>{story.author}</a>
+        : <span className="font-semibold">{story.author}</span>}
+      {story.authorColumn && <span className="text-muted">{story.authorColumn}</span>}
+      {story.kind === "editorial" && <span className="text-xs text-muted">AI columnist</span>}
+    </div>
+  );
 }
 
 export function StoryLinks({ story }: { story: Story }) {
@@ -53,6 +95,13 @@ export function StoryLinks({ story }: { story: Story }) {
     }
     return null;
   }
+  const eventGames = (story.sourceEventIds ?? []).flatMap(event => {
+    const match = /^game:s?(\d+):(\d+)$/.exec(event);
+    if (!match || `s${match[1]}` !== story.season) return [];
+    const found = seasons[story.season].games.find(game => Number(game.id) === Number(match[2]));
+    return found ? [found.key] : [];
+  });
+  const gameKeys = [...new Set([...story.relatedGames, ...eventGames])];
   return (
     <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold">
       {story.relatedPlayers.map((name) => {
@@ -63,7 +112,7 @@ export function StoryLinks({ story }: { story: Story }) {
       {story.relatedTeams.map((team) => (
         <a key={'t-' + team} className="hit text-accent" href={teamHash(story.season, team)}>{shortTeam(team)}</a>
       ))}
-      {story.relatedGames.map((key) => (
+      {gameKeys.map((key) => (
         <a key={'g-' + key} className="hit text-accent" href={gameHash(story.season, key)}>Box score</a>
       ))}
     </div>
@@ -90,6 +139,7 @@ function TopStory({ story }: { story: Story }) {
           <h2 className="font-display text-[1.65rem] font-extrabold leading-[1.12] tracking-tight sm:text-4xl">
             <StoryHeadline story={story} />
           </h2>
+          <Byline story={story} />
           {story.summary && <p className="mt-2 text-sm leading-relaxed text-muted">{story.summary}</p>}
           <StoryLinks story={story} />
         </div>
@@ -107,6 +157,7 @@ function BreakingRow({ story }: { story: Story }) {
       <h3 className="mt-0.5 font-display text-lg font-extrabold leading-snug tracking-tight">
         <StoryHeadline story={story} />
       </h3>
+      {story.author && <div className="text-xs text-muted">{story.author}</div>}
     </article>
   );
 }
@@ -119,6 +170,7 @@ function AroundItem({ story }: { story: Story }) {
         <h3 className="font-semibold leading-snug">
           <StoryHeadline story={story} />
         </h3>
+        {story.author && <div className="text-[11px] text-muted">{story.author}</div>}
         {story.publishedAt && <div className="text-[11px] text-muted">{story.publishedAt}</div>}
       </div>
     </li>
@@ -131,7 +183,7 @@ function LatestRow({ story }: { story: Story }) {
       <h3 className="font-display text-base font-bold leading-snug tracking-tight">
         <StoryHeadline story={story} />
       </h3>
-      <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-muted">{story.publishedAt || CATEGORY_LABEL[story.category]}</span>
+      <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-muted">{story.author || story.publishedAt || CATEGORY_LABEL[story.category]}</span>
     </article>
   );
 }
@@ -151,6 +203,7 @@ export function LeagueStories({ stories, href, title = 'League stories' }: { sto
             <h3 className="mt-0.5 font-display text-lg font-extrabold leading-snug tracking-tight">
               <StoryHeadline story={story} />
             </h3>
+            {story.author && <div className="mt-0.5 text-xs text-muted">{story.author}{story.authorColumn ? ` · ${story.authorColumn}` : ''}</div>}
             {story.summary && <p className="mt-1 text-sm leading-relaxed text-muted">{story.summary}</p>}
           </li>
         ))}
@@ -162,26 +215,57 @@ export function LeagueStories({ stories, href, title = 'League stories' }: { sto
 export function StoryPage({ id }: { id: string }) {
   const { seasons, consts, live } = useLeague();
   const { season } = useRoute();
-  const story = useMemo(() => lookupStory(id, season, seasons, newsroomMoves(consts.TX, live), consts), [id, season, seasons, consts, live]);
+  const { articles: editorial, loading } = usePublishedEditorialState();
+  const extra = useMemo(() => editorial.map(editorialToStory), [editorial]);
+  const story = useMemo(() => lookupStory(id, season, seasons, newsroomMoves(consts.TX, live), consts, extra), [id, season, seasons, consts, live, extra]);
+  const related = useMemo(() => {
+    if (!story) return [];
+    const feed = mergeEditorial(buildNewsroom(story.season, seasons, newsroomMoves(consts.TX, live), consts), extra);
+    return relatedStories(story, feed.stories);
+  }, [story, seasons, consts, live, extra]);
   if (!story) {
+    if (loading) return <p role="status" className="p-4 text-sm text-muted">Loading story…</p>;
     return (
       <Empty>
         That story isn’t here. <a className="text-accent" href={viewHash(season, 'league-news')}>Back to the Newsroom</a>
       </Empty>
     );
   }
+  const blocks = story.paragraphs?.length ? story.paragraphs : story.body && story.body !== story.summary ? [{ kind: 'fact' as const, text: story.body }] : [];
   return (
     <article className="mx-auto max-w-2xl">
       <a href={viewHash(story.season, 'league-news')} className="hit text-sm font-semibold text-accent">← Newsroom</a>
       <div className="mt-3 text-[11px] font-semibold uppercase tracking-wider text-muted">{metaLine(story)}</div>
       <h1 className="mt-2 font-display text-3xl font-extrabold leading-[1.12] tracking-tight sm:text-5xl">{story.headline}</h1>
-      {story.author && <p className="mt-2 text-sm text-muted">{story.author}</p>}
+      <Byline story={story} />
       {story.artwork && (
         <img className="mt-4 w-full rounded-lg border border-line object-cover" src={story.artwork} alt="" />
       )}
       {story.summary && <p className="mt-4 text-base leading-relaxed">{story.summary}</p>}
-      {story.body && story.body !== story.summary && <p className="mt-3 text-sm leading-relaxed text-muted">{story.body}</p>}
+      {blocks.map((p, i) => (
+        <p key={i} className={cx('mt-3 text-sm leading-relaxed', p.kind === 'opinion' ? 'border-l-2 border-accent pl-3 text-fg' : 'text-muted')}>
+          {p.kind === 'opinion' && <span className="mr-2 text-[10px] font-bold uppercase tracking-wider text-accent">Opinion</span>}
+          {p.kind === 'fact' && story.kind === 'editorial' && <span className="mr-2 text-[10px] font-bold uppercase tracking-wider text-muted">Fact</span>}
+          {p.text}
+        </p>
+      ))}
+      {story.sampleSize && <p className="mt-4 text-xs text-muted">Sample: {story.sampleSize}</p>}
+      {story.leagueRevision != null && <p className="text-xs text-muted">Source: league revision {story.leagueRevision}</p>}
       <StoryLinks story={story} />
+      <CopyLink hash={storyHash(story.season, story.id)} />
+      {related.length > 0 && (
+        <section className="mt-8 border-t border-line pt-4">
+          <h2 className="font-display text-xl font-extrabold uppercase italic tracking-wide">Related stories</h2>
+          <ul className="mt-2 divide-y divide-line">
+            {related.map((item) => (
+              <li key={item.id} className="py-2">
+                <a className="hit font-semibold hover:text-accent" href={storyHash(item.season, item.id)}>{item.headline}</a>
+                <div className="text-[11px] text-muted">{metaLine(item)}</div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </article>
   );
 }
@@ -190,7 +274,9 @@ export function Newsroom() {
   const { seasons, consts, live } = useLeague();
   const { season } = useRoute();
   const [kind, setKind] = useState<StoryFilter>('all');
-  const feed = useMemo(() => buildNewsroom(season, seasons, newsroomMoves(consts.TX, live), consts), [season, seasons, consts, live]);
+  const editorial = usePublishedEditorial();
+  const extra = useMemo(() => editorial.map(editorialToStory), [editorial]);
+  const feed = useMemo(() => mergeEditorial(buildNewsroom(season, seasons, newsroomMoves(consts.TX, live), consts), extra), [season, seasons, consts, live, extra]);
   const stories = filterStories(feed.stories, kind);
   const earlier = filterStories(feed.earlier, kind);
   const layout = layoutNewsroom(stories, feed.phase);
