@@ -1,10 +1,10 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
-import { parseAccount, type AccountProfile, type PreferencePatch } from '../lib/myPactAccount';
+import { parseAccount, parseLinkRequest, validateGamertag, type AccountProfile, type PreferencePatch, type LinkRequest } from '../lib/myPactAccount';
 
 type Status = 'disabled'|'loading'|'signed-out'|'signed-in'|'error';
-type State = {status:Status;profile:AccountProfile|null;authenticated:boolean;error:string};
-type Value = State & {busy:boolean;signIn:()=>Promise<void>;signOut:()=>Promise<void>;refresh:()=>Promise<void>;save:(patch:PreferencePatch)=>Promise<boolean>};
+type State = {status:Status;profile:AccountProfile|null;authenticated:boolean;error:string;linkRequest?:LinkRequest|null;linkLoading?:boolean;linkError?:string};
+type Value = State & {busy:boolean;signIn:()=>Promise<void>;signOut:()=>Promise<void>;refresh:()=>Promise<void>;save:(patch:PreferencePatch)=>Promise<boolean>;requestLink:(tag:string)=>Promise<boolean>};
 const enabled=import.meta.env.VITE_PACT_AUTH==='1';
 const initial:State={status:enabled?'loading':'disabled',profile:null,authenticated:false,error:''};
 const Ctx=createContext<Value|null>(null);
@@ -34,7 +34,17 @@ export function MyPactAuthProvider({children}:{children:ReactNode}) {
       const {data,error}=await client.rpc('my_pact_session');
       if(error)throw error;
       const profile=parseAccount(data,session.user.id);
-      if(mounted.current&&ticket===generation.current)setState({status:'signed-in',profile,authenticated:true,error:''});
+      if(mounted.current&&ticket===generation.current)setState({status:'signed-in',profile,authenticated:true,error:'',linkLoading:!profile.linked});
+      if(!profile.linked&&mounted.current&&ticket===generation.current){
+        try {
+          const {data,error}=await client.rpc('my_pact_link_request');
+          if(error)throw error;
+          const linkRequest=parseLinkRequest(data);
+          if(mounted.current&&ticket===generation.current)setState(old=>({...old,linkRequest,linkLoading:false,linkError:''}));
+        }catch{
+          if(mounted.current&&ticket===generation.current)setState(old=>({...old,linkLoading:false,linkError:'Could not load your link request. Refresh account to retry.'}));
+        }
+      }
       return profile;
     }catch{
       if(mounted.current&&ticket===generation.current)setState({status:'error',profile:null,authenticated:true,error:'Could not load your account. Try refreshing.'});
@@ -119,12 +129,32 @@ export function MyPactAuthProvider({children}:{children:ReactNode}) {
       if(error)throw error;
       const profile=parseAccount(data,uid);
       if(!mounted.current||ticket!==generation.current||sessionRef.current?.user.id!==uid)return false;
-      setState({status:'signed-in',profile,authenticated:true,error:''});return true;
+      setState(old=>({...old,status:'signed-in',profile,authenticated:true,error:''}));return true;
     }catch{
       if(mounted.current&&ticket===generation.current)setState(old=>({...old,error:'Preferences could not be saved. Please try again.'}));
       return false;
     }finally{pending.current=false;setBusy(false);}
   }
-  return <Ctx.Provider value={{...state,busy,signIn,signOut,refresh,save}}>{children}</Ctx.Provider>;
+  async function requestLink(input:string){
+    if(pending.current||state.status!=='signed-in'||!state.profile||state.profile.linked||state.linkLoading)return false;
+    let tag:string;
+    try{tag=validateGamertag(input)}catch{setState(old=>({...old,linkError:'Enter a valid gamertag.'}));return false;}
+    pending.current=true;setBusy(true);
+    const ticket=generation.current, uid=state.profile.user_id;
+    try {
+      const client=await getClient();
+      const {data,error}=await client.rpc('request_my_pact_link',{p_gamertag:tag});
+      if(error)throw error;
+      const linkRequest=parseLinkRequest(data);
+      if(!linkRequest)throw Error('Missing request');
+      if(!mounted.current||ticket!==generation.current||sessionRef.current?.user.id!==uid)return false;
+      setState(old=>({...old,linkRequest,linkLoading:false,linkError:''}));
+      return true;
+    }catch{
+      if(mounted.current&&ticket===generation.current)setState(old=>({...old,linkError:'Could not submit your gamertag. Refresh your account and try again.'}));
+      return false;
+    }finally{pending.current=false;setBusy(false)}
+  }
+  return <Ctx.Provider value={{...state,busy,signIn,signOut,refresh,save,requestLink}}>{children}</Ctx.Provider>;
 }
 export function useMyPactAuth(){const ctx=useContext(Ctx);if(!ctx)throw Error('Missing My Pact session provider');return ctx}
