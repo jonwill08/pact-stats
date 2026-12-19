@@ -6,7 +6,7 @@ import { type ReactNode } from 'react';
 import { CURRENT, SEASON_NAME, SEASONS, type SeasonKey } from '../types';
 import { useLeague } from '../data/LeagueContext';
 import { cx, shortTeam } from '../lib/format';
-import { authorHash, gameHash, parseRoute, playerHash, teamHash, trophyHash, viewHash } from '../lib/hash';
+import { authorHash, gameHash, newsHash, parseRoute, playerHash, teamHash, trophyHash, viewHash } from '../lib/hash';
 import { useRoute } from '../lib/useRoute';
 import { PactMark } from './ui';
 import { buildBracket } from '../lib/bracket';
@@ -89,10 +89,11 @@ function goSeason(next: SeasonKey) {
   else if (r.kind === 'trophies') location.hash = trophyHash(next, r.name);
   else if (r.kind === 'team') location.hash = teamHash(next, r.team);
   else if (r.kind === 'game') location.hash = viewHash(next, 'games-scores');
-  else if (r.kind === 'story') location.hash = viewHash(next, 'league-news');
+  else if (r.kind === 'story') location.hash = newsHash(next);
   else if (r.kind === 'author') location.hash = authorHash(next, r.id);
   else if (r.view === 'league-trade' && next !== 's4') location.hash = viewHash(next, next === 's1' ? 'league-rosters' : 'league-contracts');
   else if (r.view === 'home') location.hash = `#${next}-home`;
+  else if (r.view === 'league-news') location.hash = newsHash(next, r.filter ?? 'all');
   else location.hash = viewHash(next, r.view || 'home');
 }
 
@@ -177,18 +178,18 @@ export function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-40 border-b border-line bg-elev/95 backdrop-blur">
-        <div className="mx-auto flex max-w-site flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3">
-          <a href={viewHash(season, 'home')} className="hit flex items-center gap-3">
+        <div className="mx-auto flex max-w-site flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2">
+          <a href={viewHash(season, 'home')} className="hit flex min-w-0 items-center gap-2">
+            <PactMark className="header-mark" team={themeTeam} />
             <div>
-              <div className="font-display text-[1.75rem] font-extrabold uppercase italic leading-none tracking-wide">
+              <div className="font-display text-xl font-extrabold uppercase italic leading-none tracking-wide sm:text-[1.75rem]">
                 Pact Elite
               </div>
               <div className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">NBA 2K27 crew league</div>
             </div>
           </a>
-          <a href={viewHash(account.profile?.preferences.default_season || season, "my-pact")} aria-current={view === "my-pact" ? "page" : undefined} className={cx("hit ml-auto rounded-md border px-2 py-2 text-xs font-bold hover:underline", view === "my-pact" ? "border-accent bg-baby text-navy" : "border-line bg-soft text-accent")}>{themeTeam ? `My Pact · ${shortTeam(themeTeam)}` : 'My Pact'}</a>
-          <span className="sm:hidden"><PactMark team={themeTeam} /></span>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+            <a href={viewHash(account.profile?.preferences.default_season || season, "my-pact")} aria-current={view === "my-pact" ? "page" : undefined} className={cx("hit rounded-md border px-2 py-1.5 text-xs font-bold hover:underline", view === "my-pact" ? "border-accent bg-baby text-navy" : "border-line bg-soft text-accent")}>{themeTeam ? `My Pact · ${shortTeam(themeTeam)}` : 'My Pact'}</a>
             <div className="inline-flex rounded-md border border-line bg-soft p-0.5" role="group" aria-label="Season">
               {SEASONS.slice().reverse().map((s) => (
                 <button key={s} type="button" className={cx('hit rounded px-2.5 py-1 text-sm font-semibold', s === season ? 'bg-accent text-ink' : 'text-muted hover:text-fg')} aria-pressed={s === season} onClick={() => goSeason(s)}>
@@ -200,7 +201,7 @@ export function Layout({ children }: { children: ReactNode }) {
               {theme === 'dark' ? 'Light' : 'Dark'}
             </button>
           </div>
-          <div ref={box} className="relative w-full min-w-0 sm:w-72" role="search">
+          <div ref={box} className="relative w-full min-w-0 sm:ml-auto sm:w-72" role="search">
             <input
               ref={input}
               value={q}
@@ -247,7 +248,6 @@ export function Layout({ children }: { children: ReactNode }) {
               </ul>
             )}
           </div>
-          <span className="ml-auto hidden sm:inline-flex"><PactMark team={themeTeam} /></span>
         </div>
         <nav className="hidden h-scroll md:block" aria-label="Sections">
           <div className="mx-auto flex max-w-site overflow-x-auto gap-1 px-3">

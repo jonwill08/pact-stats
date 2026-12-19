@@ -440,6 +440,12 @@ body {
   height: 3.15rem;
   max-width: 5.75rem;
 }
+@media (max-width: 639px) {
+  header .header-mark img {
+    height: 1.85rem;
+    max-width: 4.25rem;
+  }
+}
 /* Navy league mark would otherwise vanish on dark surfaces. */
 [data-theme='dark'] .pact-mark[data-logo='pact'] {
   background: #ffffff;

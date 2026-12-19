@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
-import { SEASONS, SEASON_NAME } from '../types';
+import { useEffect, useMemo, useState } from 'react';
+import { SEASONS, SEASON_NAME, prevSeason } from '../types';
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
-import { authorHash, gameHash, playerHash, storyHash, teamHash, viewHash } from '../lib/hash';
+import { authorHash, gameHash, newsHash, playerHash, storyHash, teamHash, type NewsFilter } from '../lib/hash';
 import {
   buildNewsroom,
+  extraBody,
   filterStories,
   layoutNewsroom,
   lookupStory,
@@ -36,6 +37,8 @@ const CATEGORY_LABEL: Record<Story['category'], string> = {
   record: 'Record',
   award: 'Award',
 };
+
+const PAGE = 16;
 
 function metaLine(story: Story) {
   const bits = [
@@ -171,7 +174,7 @@ function AroundItem({ story }: { story: Story }) {
           <StoryHeadline story={story} />
         </h3>
         {story.author && <div className="text-[11px] text-muted">{story.author}</div>}
-        {story.publishedAt && <div className="text-[11px] text-muted">{story.publishedAt}</div>}
+        <div className="text-[11px] text-muted">{story.publishedAt ? `${story.publishedAt} · ${SEASON_NAME[story.season]}` : SEASON_NAME[story.season]}</div>
       </div>
     </li>
   );
@@ -183,7 +186,10 @@ function LatestRow({ story }: { story: Story }) {
       <h3 className="font-display text-base font-bold leading-snug tracking-tight">
         <StoryHeadline story={story} />
       </h3>
-      <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-muted">{story.author || story.publishedAt || CATEGORY_LABEL[story.category]}</span>
+      <span className="shrink-0 text-right text-[11px] font-semibold uppercase tracking-wider text-muted">
+        {story.author || story.publishedAt || (story.kind === 'editorial' ? (story.authorColumn || 'Column') : CATEGORY_LABEL[story.category])}
+        <span className="mt-0.5 block font-medium normal-case tracking-normal">{SEASON_NAME[story.season]}</span>
+      </span>
     </article>
   );
 }
@@ -227,14 +233,15 @@ export function StoryPage({ id }: { id: string }) {
     if (loading) return <p role="status" className="p-4 text-sm text-muted">Loading story…</p>;
     return (
       <Empty>
-        That story isn’t here. <a className="text-accent" href={viewHash(season, 'league-news')}>Back to the Newsroom</a>
+        That story isn’t here. <a className="text-accent" href={newsHash(season)}>Back to the Newsroom</a>
       </Empty>
     );
   }
-  const blocks = story.paragraphs?.length ? story.paragraphs : story.body && story.body !== story.summary ? [{ kind: 'fact' as const, text: story.body }] : [];
+  const leftover = extraBody(story.summary, story.body);
+  const blocks = story.paragraphs?.length ? story.paragraphs : leftover ? [{ kind: 'fact' as const, text: leftover }] : [];
   return (
     <article className="mx-auto max-w-2xl">
-      <a href={viewHash(story.season, 'league-news')} className="hit text-sm font-semibold text-accent">← Newsroom</a>
+      <a href={newsHash(story.season)} className="hit text-sm font-semibold text-accent">← Newsroom</a>
       <div className="mt-3 text-[11px] font-semibold uppercase tracking-wider text-muted">{metaLine(story)}</div>
       <h1 className="mt-2 font-display text-3xl font-extrabold leading-[1.12] tracking-tight sm:text-5xl">{story.headline}</h1>
       <Byline story={story} />
@@ -272,8 +279,9 @@ export function StoryPage({ id }: { id: string }) {
 
 export function Newsroom() {
   const { seasons, consts, live } = useLeague();
-  const { season } = useRoute();
-  const [kind, setKind] = useState<StoryFilter>('all');
+  const route = useRoute();
+  const season = route.season;
+  const kind: StoryFilter = route.kind === 'view' ? (route.filter ?? 'all') : 'all';
   const editorial = usePublishedEditorial();
   const extra = useMemo(() => editorial.map(editorialToStory), [editorial]);
   const feed = useMemo(() => mergeEditorial(buildNewsroom(season, seasons, newsroomMoves(consts.TX, live), consts), extra), [season, seasons, consts, live, extra]);
@@ -282,28 +290,36 @@ export function Newsroom() {
   const layout = layoutNewsroom(stories, feed.phase);
   const copy = phaseCopy(feed.phase, season, feed.emptyGames);
   const showEmptyFilter = !stories.length;
+  const [shown, setShown] = useState(PAGE);
+  useEffect(() => { setShown(PAGE); }, [kind, season]);
+  const more = layout.latest.length - shown;
+  const prior = prevSeason(season);
+  const archiveHref = prior ? newsHash(prior, kind as NewsFilter) : newsHash(season);
 
   return (
     <div>
       <PageHead kicker="Pact Network" title="Newsroom" sub={copy.sub} />
       <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-muted">{copy.kicker}</p>
-      <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1">
+      <nav className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1" aria-label="Story type">
         {FILTERS.map((f) => (
-          <button
+          <a
             key={f.id}
-            type="button"
+            href={newsHash(season, f.id)}
             className={cx('hit shrink-0 rounded-full border px-3 py-1 text-xs font-semibold', kind === f.id ? 'border-accent bg-accent text-ink' : 'border-line text-muted')}
-            aria-pressed={kind === f.id}
-            onClick={() => setKind(f.id)}
+            aria-current={kind === f.id ? 'page' : undefined}
           >
             {f.label}
-          </button>
+          </a>
         ))}
-      </div>
+      </nav>
+
+      {feed.emptyGames && kind === 'all' && (
+        <p className="mb-4 text-sm text-muted">No {SEASON_NAME[season]} games logged yet. Transactions below are from the recorded league log.</p>
+      )}
 
       {showEmptyFilter && (
         <Empty>
-          {feed.emptyGames && kind !== 'all' && kind !== 'transaction'
+          {feed.emptyGames && kind !== 'all' && kind !== 'transaction' && kind !== 'editorial'
             ? `No ${FILTERS.find((f) => f.id === kind)?.label.toLowerCase()} stories for ${SEASON_NAME[season]} until games are logged.`
             : `No ${kind === 'all' ? '' : FILTERS.find((f) => f.id === kind)?.label.toLowerCase() + ' '}stories for ${SEASON_NAME[season]} yet.`}
         </Empty>
@@ -335,23 +351,25 @@ export function Newsroom() {
         <section className="mt-6">
           <h2 className="font-display text-xl font-extrabold uppercase italic tracking-wide">Latest stories</h2>
           <div className="mt-1">
-            {layout.latest.slice(0, 16).map((story) => <LatestRow key={story.id} story={story} />)}
+            {layout.latest.slice(0, shown).map((story) => <LatestRow key={story.id} story={story} />)}
           </div>
-          {layout.latest.length > 16 && (
-            <details className="mt-3">
-              <summary className="hit cursor-pointer text-sm font-semibold text-accent">Show {layout.latest.length - 16} older stories</summary>
-              {layout.latest.slice(16).map((story) => <LatestRow key={story.id} story={story} />)}
-            </details>
+          {more > 0 && (
+            <button type="button" className="hit mt-3 rounded-md border border-line px-3 py-1.5 text-sm font-semibold" onClick={() => setShown((n) => n + PAGE)}>
+              Load {Math.min(PAGE, more)} more · {more} remaining
+            </button>
           )}
         </section>
       )}
 
-      {feed.emptyGames && kind === 'all' && earlier.length > 0 && (
-        <section className="mt-8">
+      {feed.emptyGames && earlier.length > 0 && (
+        <section className="mt-8 rounded-lg border border-line bg-soft px-3 py-4">
           <h2 className="font-display text-xl font-extrabold uppercase italic tracking-wide">From earlier seasons</h2>
-          <p className="mt-1 text-sm text-muted">Champions, records, and logged games from seasons that already have results.</p>
+          <p className="mt-1 text-sm text-muted">
+            Not {SEASON_NAME[season]}. These {kind === 'all' ? 'stories' : FILTERS.find((f) => f.id === kind)?.label.toLowerCase()} are from seasons that already have logged results.
+            {prior ? <> <a className="hit font-semibold text-accent" href={archiveHref}>Open the {SEASON_NAME[prior]} Newsroom</a> to read them in that season.</> : null}
+          </p>
           <div className="mt-2">
-            {earlier.map((story) => <LatestRow key={'earlier-' + story.id} story={story} />)}
+            {earlier.slice(0, 8).map((story) => <LatestRow key={'earlier-' + story.id} story={story} />)}
           </div>
         </section>
       )}

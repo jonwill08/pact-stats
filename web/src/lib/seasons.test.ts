@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CURRENT, SEASONS, setCurrentSeason, seasonsThroughKey, prevSeason } from '../types.ts';
-import { authorHash, parseRoute, storyHash, viewHash } from './hash.ts';
+import { authorHash, newsHash, parseRoute, storyHash, viewHash } from './hash.ts';
 import { hofFloor } from './eras.ts';
 import { normalizeSeason } from '../data/load.ts';
 import { buildBracket } from './bracket.ts';
@@ -19,6 +19,18 @@ test('s4 hashes route to Season 4, unknown seasons fall back to the current one'
   assert.equal(parseRoute('#s4-games-bracket').season, 's4');
   assert.equal(parseRoute('#s4-league-news').view, 'league-news');
   assert.equal(parseRoute('#news').view, 'league-news');
+  assert.equal(newsHash('s4', 'game'), '#s4-league-news/games');
+  assert.equal(newsHash('s4', 'transaction'), '#s4-league-news/transactions');
+  assert.equal(newsHash('s4', 'editorial'), '#s4-league-news/columns');
+  const gamesFilter = parseRoute('#s4-league-news/games');
+  assert.equal(gamesFilter.kind, 'view');
+  if (gamesFilter.kind === 'view') {
+    assert.equal(gamesFilter.view, 'league-news');
+    assert.equal(gamesFilter.filter, 'game');
+  }
+  const columnsFilter = parseRoute('#s4-league-news/columns');
+  assert.equal(columnsFilter.kind, 'view');
+  if (columnsFilter.kind === 'view') assert.equal(columnsFilter.filter, 'editorial');
   const story = parseRoute('#s4-story/tx-s4-team-cut-signed-cashoutac');
   assert.equal(story.kind, 'story');
   if (story.kind === 'story') {
@@ -61,4 +73,17 @@ test('an empty or missing Season 4 file normalizes to empty lists', () => {
 test('Hall of Fame floor: 21 through Season 3, 31 in Season 4', () => {
   assert.equal(hofFloor(3), 21);
   assert.equal(hofFloor(4), 31);
+});
+
+
+test('Newsroom filter links pin the season even after the current season advances', () => {
+  setCurrentSeason('s3');
+  const link = newsHash('s3', 'award');
+  assert.equal(link, '#s3-league-news/awards');
+  setCurrentSeason('s4');
+  assert.equal(parseRoute(link).season, 's3');
+  const invalid = parseRoute('#s4-league-news/constructor');
+  assert.equal(invalid.kind, 'view');
+  if (invalid.kind === 'view') assert.equal(invalid.filter, 'all');
+  setCurrentSeason('s3');
 });
