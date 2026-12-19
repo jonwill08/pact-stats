@@ -42,6 +42,7 @@ export function parseRoute(hash: string): Route {
   // An unknown season (e.g. #s9-home) falls back to the current season.
   const season = (m && isSeasonKey(m[1]) ? m[1] : CURRENT) as SeasonKey;
   h = h.replace(/^s\d+-?/, '');
+  if (h.startsWith('league-trade/')) return { kind: 'view', season, view: 'league-trade', raw };
   if (h.startsWith('p/')) return { kind: 'player', season, name: decode(h.slice(2)), raw };
   if (h.startsWith('t/')) return { kind: 'team', season, team: decode(h.slice(2)), raw };
   if (h.startsWith('game-')) return { kind: 'game', season, key: h.slice('game-'.length), raw };
