@@ -11,6 +11,8 @@ import { buildOutlook, OUTLOOK_DISCLAIMER, type OutlookBoard } from '../lib/outl
 import { Card, Empty, TeamLink, TeamMark } from '../components/ui';
 import { MoveMark, RankSpark } from './AwardRaces';
 import { JournalistMark } from '../components/JournalistMark';
+import { LeagueGraphic } from '../components/LeagueGraphic';
+import { mediaGraphic } from '../lib/graphics';
 
 type PowerCoverage = { board: ReturnType<typeof buildPowerBoard>; stock: StockBoard; fraud: FraudColumn; outlook: OutlookBoard };
 const coverageCache = new WeakMap<Record<SeasonKey, SeasonData>, Map<SeasonKey, PowerCoverage>>();
@@ -83,6 +85,7 @@ export function PowerRankingsBoard({ season }: { season: SeasonKey }) {
         </div>
       </div>
       <p className="mb-3 text-sm text-muted">{board.disclaimer} {board.historyNote}</p>
+      {board.started && <LeagueGraphic graphic={mediaGraphic('power', season, board.gamesLogged)} />}
       <div className="overflow-hidden rounded-lg border border-line bg-panel">
         {board.rows.map((row, i) => <RankRow key={row.team} row={row} season={season} open={i === 0} />)}
       </div>

@@ -6,7 +6,11 @@ tplconsts.json
 league.json
 _site/
 __pycache__/
+.pytest_cache/
 web/node_modules/
 web/dist/
 web/public/data/
+web/public/graphics/poster/
+web/public/graphics/preview/
+web/public/graphics/index.json
 data_s4.json

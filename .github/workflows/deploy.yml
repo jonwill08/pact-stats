@@ -29,6 +29,8 @@ jobs:
           python compute2.py s3
           node extract.js
           python export_bot.py league.json
+          pip install -r requirements-graphics.txt
+          python -m graphics --site --out web/public/graphics
       - name: Build React app
         working-directory: web
         env:

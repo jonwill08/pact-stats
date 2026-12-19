@@ -30,3 +30,9 @@ for (const [src, dest] of Object.entries(map)) {
   copyFileSync(from, join(out, dest));
 }
 console.log('staged', Object.values(map).join(', '), '→ web/public/data');
+
+try {
+  execFileSync('python3', ['-m', 'graphics', '--site', '--out', 'web/public/graphics'], { cwd: root, stdio: 'inherit' });
+} catch {
+  console.warn('graphics render skipped (install Pillow via requirements-graphics.txt to generate images)');
+}
