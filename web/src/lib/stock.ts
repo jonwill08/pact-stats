@@ -3,18 +3,16 @@ import { SEASON_NAME } from '../types.ts';
 import { gameLines } from './analytics.ts';
 import { regularSeasonGames } from './awardRaces.ts';
 import { gameScore, shortTeam } from './format.ts';
-import { buildPowerBoard, rankPrefix, type PowerBoard } from './powerRankings.ts';
+import { buildPowerBoard, type PowerBoard } from './powerRankings.ts';
 
 /** Last-N vs prior-N. One logged game is never a trend. */
 export const STOCK_WINDOW = 3;
 export const STOCK_PRIOR = 3;
 export const STOCK_MIN_GAMES = STOCK_WINDOW + STOCK_PRIOR;
 export const PLAYER_GS_DELTA = 3.5;
-export const TEAM_SCORE_DELTA = 0.22;
-export const TEAM_RANK_SPOTS = 2;
 
 export const STOCK_RULES =
-  `Stock Up and Stock Down need ${STOCK_MIN_GAMES}+ logged regular-season games for a team or player. The last ${STOCK_WINDOW} games are compared with the ${STOCK_PRIOR} before that. A one-game spike is not a trend.`;
+  `Stock Up and Stock Down need ${STOCK_MIN_GAMES}+ logged regular-season games for a team or player. The last ${STOCK_WINDOW} games are compared with the ${STOCK_PRIOR} before that. At least two recent games must move in the same direction versus the prior average. Teams use margin (5+ point change); players use Game Score (3.5+).`;
 
 export type StockDirection = 'up' | 'down';
 
@@ -57,37 +55,12 @@ function playerGames(games: Game[], name: string) {
   return out;
 }
 
-function playerMover(recent: ReturnType<typeof playerGames>, prior: ReturnType<typeof playerGames>) {
-  const keys = [
-    { id: 'gs' as const, label: 'Game Score' },
-    { id: 'pts' as const, label: 'points' },
-    { id: 'reb' as const, label: 'rebounds' },
-    { id: 'ast' as const, label: 'assists' },
-  ];
-  return keys
-    .map((k) => {
-      const from = mean(prior.map((x) => x[k.id]));
-      const to = mean(recent.map((x) => x[k.id]));
-      return { ...k, from, to, delta: to - from };
-    })
-    .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))[0];
-}
-
-function teamMover(
-  row: { rank: number; score: number; form: string; record: string; components: { net: number; margin: number } },
-  prev: { rank: number; score: number; form: string; components: { net: number; margin: number } },
-) {
-  const bits = [
-    { label: 'reconstructed rank', from: String(prev.rank), to: String(row.rank), abs: Math.abs(prev.rank - row.rank) },
-    { label: 'ranking score', from: prev.score.toFixed(2), to: row.score.toFixed(2), abs: Math.abs(row.score - prev.score) },
-    { label: 'net rating', from: prev.components.net.toFixed(1), to: row.components.net.toFixed(1), abs: Math.abs(row.components.net - prev.components.net) },
-    { label: 'point differential', from: prev.components.margin.toFixed(1), to: row.components.margin.toFixed(1), abs: Math.abs(row.components.margin - prev.components.margin) },
-  ];
-  return bits.sort((a, b) => b.abs - a.abs)[0];
-}
-
 function mean(xs: number[]) {
   return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0;
+}
+
+function sustained(recent: number[], baseline: number, delta: number) {
+  return recent.filter(v => (v - baseline) * delta > 0).length >= 2;
 }
 
 function playerNote(
@@ -127,36 +100,23 @@ export function buildStockBoard(season: SeasonKey, seasons: Record<SeasonKey, Se
     };
   }
 
-  const before = rankPrefix(seasons, season, reg.slice(0, -STOCK_WINDOW));
-  const midBoard = rankPrefix(seasons, season, reg.slice(0, -1));
-  const now = power.rows;
   const teamEntries: StockEntry[] = [];
-  for (const row of now) {
-    if (row.gp < STOCK_MIN_GAMES) continue;
-    const prev = before.find((p) => p.team === row.team);
-    if (!prev) continue;
-    const rankDelta = (prev.rank ?? row.rank) - row.rank;
-    const scoreDelta = row.score - prev.score;
-    const trendRank = Math.abs(rankDelta) >= TEAM_RANK_SPOTS;
-    const trendScore = Math.abs(scoreDelta) >= TEAM_SCORE_DELTA;
-    if (!trendRank && !trendScore) continue;
-    const mid = midBoard.find((p) => p.team === row.team);
-    const oneGame = mid ? row.score - mid.score : scoreDelta;
-    if (Math.abs(scoreDelta) > 1e-9 && Math.abs(oneGame) / Math.abs(scoreDelta) >= 0.9 && Math.abs(rankDelta) < TEAM_RANK_SPOTS) {
-      continue;
-    }
-    const direction: StockDirection = rankDelta > 0 || (rankDelta === 0 && scoreDelta > 0) ? 'up' : 'down';
-    if (direction === 'up' && scoreDelta < 0 && rankDelta <= 0) continue;
-    if (direction === 'down' && scoreDelta > 0 && rankDelta >= 0) continue;
-    const moved = teamMover(row, prev);
-    const verb = direction === 'up' ? 'jumped' : 'slipped';
+  for (const row of power.rows) {
+    const log = reg.flatMap(g => {
+      const i = g.sides.findIndex(s => s.team === row.team);
+      return i < 0 || g.sides.length !== 2 ? [] : [g.sides[i].pts - g.sides[1-i].pts];
+    });
+    if (log.length < STOCK_MIN_GAMES) continue;
+    const recent = log.slice(-3);
+    const prior = log.slice(-6, -3);
+    const from = mean(prior), to = mean(recent), delta = to - from;
+    if (Math.abs(delta) < 5 || !sustained(recent, from, delta)) continue;
+    const direction = delta > 0 ? 'up' : 'down';
     teamEntries.push({
-      kind: 'team',
-      name: row.team,
-      direction,
-      sample: `${STOCK_WINDOW} games vs prior ${STOCK_PRIOR} · ${row.gp} GP`,
-      note: `${shortTeam(row.team)} ${verb} because ${moved.label} moved ${moved.from} → ${moved.to} (${row.record}, last ${STOCK_WINDOW} ${row.form}).`,
-      delta: scoreDelta,
+      kind: 'team', name: row.team, direction,
+      sample: `3 games vs prior 3 · ${log.length} GP`,
+      note: `${shortTeam(row.team)}'s point differential moved ${from.toFixed(1)} → ${to.toFixed(1)} per game over its last 3 games vs the 3 before that.`,
+      delta,
     });
   }
 
@@ -170,9 +130,9 @@ export function buildStockBoard(season: SeasonKey, seasons: Record<SeasonKey, Se
     const recent = log.slice(-STOCK_WINDOW);
     const prior = log.slice(-STOCK_MIN_GAMES, -STOCK_WINDOW);
     const delta = mean(recent.map((x) => x.gs)) - mean(prior.map((x) => x.gs));
-    if (Math.abs(delta) < PLAYER_GS_DELTA) continue;
+    if (Math.abs(delta) < PLAYER_GS_DELTA || !sustained(recent.map(x => x.gs), mean(prior.map(x => x.gs)), delta)) continue;
     const direction: StockDirection = delta > 0 ? 'up' : 'down';
-    const moved = playerMover(recent, prior);
+    const moved = { id: "gs" as const, label: "Game Score", from: mean(prior.map(x => x.gs)), to: mean(recent.map(x => x.gs)) };
     playerEntries.push({
       kind: 'player',
       name,
@@ -185,10 +145,8 @@ export function buildStockBoard(season: SeasonKey, seasons: Record<SeasonKey, Se
   }
 
   const pick = (dir: StockDirection) =>
-    [...teamEntries, ...playerEntries]
-      .filter((e) => e.direction === dir)
-      .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))
-      .slice(0, 6);
+    [teamEntries, playerEntries].flatMap(entries => entries.filter(e => e.direction === dir)
+      .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)).slice(0, 3));
 
   return {
     season,

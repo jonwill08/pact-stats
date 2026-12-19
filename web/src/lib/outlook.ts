@@ -141,11 +141,14 @@ export function outlookGate(season: SeasonKey, data: SeasonData): { ok: boolean;
   if (reg.length === 0) {
     return { ok: false, reason: `${SEASON_NAME[season]} does not have enough logged games for a championship outlook.` };
   }
-  if (seeds.length !== 8) {
+  if (seeds.length !== 8 || new Set(seeds).size !== 8) {
     return {
       ok: false,
       reason: `${SEASON_NAME[season]} has no posted eight-team playoff seeding. Pact Network will not invent a bracket or a schedule.`,
     };
+  }
+  if (seeds.some(team => reg.filter(g => g.sides.some(side => side.team === team)).length < 5)) {
+    return { ok: false, reason: 'Outlook requires at least five logged regular-season games for every seeded team.' };
   }
   if (!data.final && !data.games.some((g) => g.playoff)) {
     return {
@@ -153,13 +156,17 @@ export function outlookGate(season: SeasonKey, data: SeasonData): { ok: boolean;
       reason: `${SEASON_NAME[season]} regular season is not marked final, so remaining games would have to be invented. Outlook waits.`,
     };
   }
+  if (season === 's4' && !data.series.length) return { ok: false, reason: 'Season 4 playoff bracket has not been recorded. Outlook waits.' };
+  const initial = data.series.filter(s => /^round 1\b/i.test(s.round));
+  if (season === 's4' && (initial.length !== 4 || ROUND1.some(([a,b]) => !initial.some(s => [s.a,s.b].includes(seeds[a]) && [s.a,s.b].includes(seeds[b]))))) return { ok: false, reason: 'Outlook requires a confirmed eight-team bracket with the supported seed pairings.' };
   return { ok: true, reason: '' };
 }
 
 export function buildOutlook(season: SeasonKey, seasons: Record<SeasonKey, SeasonData>): OutlookBoard {
   const data = seasons[season];
   const gate = outlookGate(season, data);
-  const actualChampion = CHAMPION[season] || null;
+  const final = data.series.find(s => /^final\b/i.test(s.round) && (s.wa >= SERIES_WINS || s.wb >= SERIES_WINS));
+  const actualChampion = CHAMPION[season] || (final ? (final.wa >= SERIES_WINS ? final.a : final.b) : null);
   if (!gate.ok) {
     return {
       season,

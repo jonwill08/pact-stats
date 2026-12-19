@@ -149,10 +149,14 @@ test('outlook defers without seeds or a closed regular season', () => {
   const open = buildOutlook('s4', league({ s4: mismatchGames() }, { s4: { seeds: TEAMS } }));
   assert.equal(open.available, false);
   const closed = buildOutlook('s4', league({ s4: mismatchGames() }, { s4: { seeds: TEAMS, final: true } }));
-  assert.equal(closed.available, true);
-  assert.equal(Number(displayedShareSum(closed.rows.map((r) => r.pct)).toFixed(1)), 100);
-  assert.equal(closed.rows.length, 8);
-  assert.equal(closed.reconstructed, true);
+  assert.equal(closed.available, false);
+  const games = TEAMS.flatMap((a, i) => TEAMS.slice(i+1).map((b, j) => game(i*8+j+1, a, b, 70, 60)));
+  const series = [[0,7],[3,4],[1,6],[2,5]].map(([a,b]) => ({round: 'Round 1', a: TEAMS[a], b: TEAMS[b], wa:0, wb:0, keys:[]}));
+  const confirmed = buildOutlook('s4', league({ s4: games }, { s4: { seeds: TEAMS, final: true, series } }));
+  assert.equal(confirmed.available, true);
+  assert.equal(Number(displayedShareSum(confirmed.rows.map((r) => r.pct)).toFixed(1)), 100);
+  assert.equal(confirmed.rows.length, 8);
+  assert.equal(confirmed.reconstructed, true);
 });
 
 test('displayed championship percents always sum to 100.0', () => {
@@ -218,4 +222,25 @@ test('Season 3 reconstructed board ranks eight clubs off the logged file', () =>
   assert.equal(outlook.available, true);
   assert.equal(outlook.rows.length, 8);
   assert.equal(Number(displayedShareSum(outlook.rows.map((r) => r.pct)).toFixed(1)), 100);
+});
+
+test('stock compares each subject’s own three games and rejects a one-game spike', () => {
+  const games = [60,60,60,60,60,100].map((pts,i) => game(i+1, 'Team A', 'Team B', pts, 50));
+  const col = buildStockBoard('s4', league({s4: games}));
+  assert.equal(col.up.some(x => x.name === 'Team A'), false);
+  const steady = [60,60,60,80,80,80].map((pts,i) => game(i+1, 'Team A', 'Team B', pts, 50));
+  const board = buildStockBoard('s4', league({s4:steady}));
+  assert.ok(board.up.some(x => x.name === 'Team A'));
+  assert.ok(board.down.some(x => x.name === 'Team B'));
+});
+test('fraud watch flags worse power rank, never better', () => {
+  const games = mismatchGames();
+  const seasons = league({s4:games});
+  const power = buildPowerBoard('s4',seasons);
+  const ordered = standingsOrder(games,power.rows.map(r=>r.team));
+  for (const item of buildFraudWatch('s4',seasons,power).items) {
+    if (item.charge === 'Record is doing some heavy lifting') {
+      assert.ok(power.rows.find(r=>r.team===item.subject)!.rank > ordered.indexOf(item.subject)+1);
+    }
+  }
 });
