@@ -371,9 +371,16 @@ function txTeams(tx: Tx) {
 }
 
 function tradeHeadline(tx: Tx) {
-  const teams = txTeams(tx).map(shortTeam);
+  const note = tx.note ?? '';
+  const send = /sends?\s+(.+?)\s+to\s+(Team\s+\w+)\s+for\s+(.+?)(?:\.|$)/i.exec(note);
+  if (send) {
+    return `${shortTeam(tx.team)} sends ${displayPlayerName(send[1])} to ${shortTeam(send[2])} for ${displayPlayerName(send[3].replace(/\s*\([^)]*\)/g, '').trim())}.`;
+  }
+  const swap = /swap of .+?:\s*(.+?)\s+goes to\s+(Team\s+\w+),\s*(.+?)\s+to\s+(Team\s+\w+)/i.exec(note);
+  if (swap) {
+    return `${shortTeam(tx.team)} trades ${displayPlayerName(swap[1])} to ${shortTeam(swap[2])} for ${displayPlayerName(swap[3])}.`;
+  }
   const who = listNames(tx.who);
-  if (teams.length === 2) return `${teams[0]} and ${teams[1]} complete a trade${who ? ' involving ' + who : ''}.`;
   return `${shortTeam(tx.team)} completes a trade${who ? ' involving ' + who : ''}.`;
 }
 
@@ -411,15 +418,27 @@ export function txHeadline(tx: Tx) {
   return `${team}: ${tx.type.toLowerCase()}.`;
 }
 
-function txSummary(tx: Tx) {
-  const note = (tx.note || tx.note2 || '').trim();
-  if (note) return note;
-  return txHeadline(tx);
+/** Drop Discord posting tails when the deal itself is already in the note. Never add facts. */
+export function cleanPublicNote(note: string) {
+  return note
+    .replace(/\s*Shown (?:on|in) [^.]*\./gi, '')
+    .replace(/\s*Date not given\.?/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
-function txBody(tx: Tx) {
-  const parts = [tx.note, tx.note2].map((p) => (p ?? '').trim()).filter(Boolean);
-  return parts.join(' ');
+export function extraBody(summary: string, body: string) {
+  const s = summary.trim();
+  const b = body.trim();
+  if (!b || b === s) return '';
+  if (s && b.startsWith(s)) return b.slice(s.length).replace(/^[\s.]+/, '').trim();
+  return b;
+}
+
+function txCopy(tx: Tx, headline: string) {
+  const cleaned = cleanPublicNote([tx.note, tx.note2].map((p) => (p ?? '').trim()).filter(Boolean).join(' '));
+  const summary = cleaned || headline;
+  return { summary, body: extraBody(summary, cleaned) };
 }
 
 function storyId(parts: string[]) {
@@ -458,11 +477,12 @@ function txStory(tx: Tx, season: SeasonKey, known: Set<string>, used: Set<string
   const players = tx.who.map((w) => resolvePlayerName(w, known));
   const publishedAt = isExactDateLabel(tx.d) ? tx.d : undefined;
   const headline = txHeadline(tx);
+  const copy = txCopy(tx, headline);
   return {
     id: uniqueId(used, tx.newsroom_id ? storyId(['tx', season, tx.newsroom_id]) : storyId(['tx', season, tx.team, tx.type, stableSuffix(txDedupeKey(tx))])),
     headline,
-    summary: txSummary(tx),
-    body: txBody(tx),
+    summary: copy.summary,
+    body: copy.body,
     category: 'transaction',
     season,
     publishedAt,
@@ -523,7 +543,10 @@ function seasonStories(
             id: uniqueId(used, storyId(['record-team', game.season, game.key, side.team])),
             headline: `${shortTeam(side.team)} set the all-time ${phase} team scoring record with ${side.pts} points.`,
             summary: `${side.team} scored ${side.pts} against ${opp?.team ?? 'the opponent'} in ${game.label}.`,
-            body: `${side.team} scored ${side.pts} against ${opp?.team ?? 'the opponent'} in ${game.label}${game.date ? ` (${game.date})` : ''}.`,
+            body: extraBody(
+              `${side.team} scored ${side.pts} against ${opp?.team ?? 'the opponent'} in ${game.label}.`,
+              `${side.team} scored ${side.pts} against ${opp?.team ?? 'the opponent'} in ${game.label}${game.date ? ` (${game.date})` : ''}.`,
+            ),
             category: 'record',
             season: game.season,
             publishedAt: game.date && isExactDateLabel(game.date) ? game.date : undefined,
@@ -549,7 +572,10 @@ function seasonStories(
               id: uniqueId(used, storyId(['record', rec.key, game.season, game.key, p.p])),
               headline: `${p.p} set the all-time ${phase} ${rec.label} record with ${shown}.`,
               summary: `${p.p} posted ${p.pts} points, ${p.reb} rebounds, and ${p.ast} assists against ${shortTeam(opp?.team ?? '')} in ${game.label}. Previous high: ${prevShown}.`,
-              body: `${p.p} posted ${p.pts} points, ${p.reb} rebounds, and ${p.ast} assists against ${shortTeam(opp?.team ?? '')} in ${game.label}${game.date ? ` (${game.date})` : ''}. Previous high: ${prevShown}.`,
+              body: extraBody(
+              `${p.p} posted ${p.pts} points, ${p.reb} rebounds, and ${p.ast} assists against ${shortTeam(opp?.team ?? '')} in ${game.label}. Previous high: ${prevShown}.`,
+              `${p.p} posted ${p.pts} points, ${p.reb} rebounds, and ${p.ast} assists against ${shortTeam(opp?.team ?? '')} in ${game.label}${game.date ? ` (${game.date})` : ''}. Previous high: ${prevShown}.`,
+            ),
               category: 'record',
               season: game.season,
               publishedAt: game.date && isExactDateLabel(game.date) ? game.date : undefined,
@@ -576,7 +602,7 @@ function seasonStories(
     const notes = standoutLine(game);
     const recap = game.recap?.trim() ?? '';
     const summary = recap || `${gameScoreline(game)} in ${game.label}.`;
-    const body = notes.join(' ');
+    const body = extraBody(summary, [recap, ...notes].filter(Boolean).join(' '));
     stories.push({
       id: uniqueId(used, storyId(['game', season, game.key])),
       headline: gameHeadline(game),
@@ -621,7 +647,7 @@ function seasonStories(
       id: uniqueId(used, storyId(['award', season, award.name])),
       headline: `${listNames(award.winners)} named ${SEASON_NAME[season]} ${award.name}.`,
       summary: `Official ${SEASON_NAME[season]} ${award.name}.`,
-      body: `Official ${SEASON_NAME[season]} ${award.name}: ${listNames(award.winners)}.`,
+      body: extraBody(`Official ${SEASON_NAME[season]} ${award.name}.`, `Official ${SEASON_NAME[season]} ${award.name}: ${listNames(award.winners)}.`),
       category: 'award',
       season,
       relatedPlayers: award.winners.map((w) => resolvePlayerName(w, known)),

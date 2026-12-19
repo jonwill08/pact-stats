@@ -4,14 +4,50 @@ function isSeasonKey(s: string): s is SeasonKey {
   return (SEASONS as string[]).includes(s);
 }
 
+export type NewsFilter = 'all' | 'transaction' | 'game' | 'record' | 'award' | 'editorial';
+
 export type Route =
-  | { kind: 'view'; season: SeasonKey; view: string; raw: string }
+  | { kind: 'view'; season: SeasonKey; view: string; raw: string; filter?: NewsFilter }
   | { kind: 'trophies'; season: SeasonKey; name: string; raw: string }
   | { kind: 'player'; season: SeasonKey; name: string; raw: string }
   | { kind: 'team'; season: SeasonKey; team: string; raw: string }
   | { kind: 'game'; season: SeasonKey; key: string; raw: string }
   | { kind: 'story'; season: SeasonKey; id: string; raw: string }
   | { kind: 'author'; season: SeasonKey; id: string; raw: string };
+
+const NEWS_FILTER_TOKEN: Record<string, NewsFilter> = {
+  all: 'all',
+  transaction: 'transaction',
+  transactions: 'transaction',
+  moves: 'transaction',
+  game: 'game',
+  games: 'game',
+  record: 'record',
+  records: 'record',
+  award: 'award',
+  awards: 'award',
+  editorial: 'editorial',
+  column: 'editorial',
+  columns: 'editorial',
+};
+
+export function parseNewsFilter(token: string | undefined): NewsFilter {
+  if (!token) return 'all';
+  return NEWS_FILTER_TOKEN[token.toLowerCase()] ?? 'all';
+}
+
+export function newsFilterPath(filter: NewsFilter) {
+  if (filter === 'all') return 'league-news';
+  if (filter === 'transaction') return 'league-news/transactions';
+  if (filter === 'game') return 'league-news/games';
+  if (filter === 'record') return 'league-news/records';
+  if (filter === 'award') return 'league-news/awards';
+  return 'league-news/columns';
+}
+
+export function newsHash(season: SeasonKey, filter: NewsFilter = 'all') {
+  return viewHash(season, newsFilterPath(filter));
+}
 
 const ALIAS: Record<string, string> = {
   '': 'home',
@@ -54,6 +90,8 @@ export function parseRoute(hash: string): Route {
   if (h.startsWith('p/')) return { kind: 'player', season, name: decode(h.slice(2)), raw };
   if (h.startsWith('t/')) return { kind: 'team', season, team: decode(h.slice(2)), raw };
   if (h.startsWith('game-')) return { kind: 'game', season, key: h.slice('game-'.length), raw };
+  const news = /^(?:league-news|news|newsroom)(?:\/([\w-]+))?$/.exec(h);
+  if (news) return { kind: 'view', season, view: 'league-news', filter: parseNewsFilter(news[1]), raw };
   return { kind: 'view', season, view: ALIAS[h] ?? h, raw };
 }
 
