@@ -6,6 +6,7 @@ import { fmt, gameScore, shot, shortTeam, signed } from '../lib/format';
 import { gameHash, playerHash, trophyHash, viewHash } from '../lib/hash';
 import { qualifyMin } from '../lib/standings';
 import { playsLike, qualifiedIn, simPool } from '../lib/similar';
+import { archetype, rivalries, scoutReport } from '../lib/profiles';
 import { CHAMPION } from '../lib/awards';
 import { Card, Empty, PageHead, PlayerLink, StatCell, TeamLink, placeLabel } from '../components/ui';
 import { GameLog, type LogRow } from '../components/GameLog';
@@ -95,6 +96,7 @@ export function PlayerPage({ name }: { name: string }) {
         <PlayerMilestoneLine name={name} />
         <PlayerStreakLine name={name} />
         <LegacyCard name={name} />
+        <ProfileCards name={name} season={played[played.length - 1] || season} />
         <TeammateCard name={name} />
       </div>
     );
@@ -203,6 +205,7 @@ export function PlayerPage({ name }: { name: string }) {
       </div>
 
       <LegacyCard name={name} />
+      <ProfileCards name={name} season={season} />
 
       {reg && (
         <Card>
@@ -349,6 +352,66 @@ export function PlayerPage({ name }: { name: string }) {
       )}
       {CHAMPION[season] && p.team === CHAMPION[season] && <p className="text-xs text-gold">Played for the {SEASON_NAME[season]} champions.</p>}
     </div>
+  );
+}
+
+function ProfileCards({ name, season }: { name: string; season: (typeof SEASONS)[number] }) {
+  const { seasons } = useLeague();
+  const data = seasons[season];
+  const reg = data?.players.find((player) => player.player === name);
+  const games = SEASONS.flatMap((key) => (seasons[key]?.games || []).map((game) => ({ season: key, game })));
+  const rivals = rivalries(games, name);
+  if (!reg && !rivals.length) return null;
+  const qm = data ? qualifyMin(data) : 5;
+  const qualified = (data?.players || []).filter((player) => player.gp >= qm);
+  const field = reg && !qualified.some((player) => player.player === name) ? [...qualified, reg] : qualified;
+  const role = reg ? archetype(reg, field) : null;
+  const notes = reg ? scoutReport(reg, field) : [];
+  return (
+    <>
+      {role && (
+        <Card>
+          <div className="kicker">Archetype</div>
+          <h2 className="mt-1 font-display text-2xl font-extrabold uppercase">{role.name}</h2>
+          <p className="mt-2 text-sm text-muted">{role.why}</p>
+        </Card>
+      )}
+      {notes.length > 0 && (
+        <Card>
+          <h2 className="mb-3 font-display text-xl font-bold uppercase">Scouting report</h2>
+          <ul className="grid gap-2">
+            {notes.map((note) => (
+              <li key={note.label} className="flex items-baseline justify-between gap-3 border-t border-line pt-2 text-sm">
+                <span className="font-semibold">{note.label}</span>
+                <span className="text-right text-muted">{note.detail}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-muted">Ranks use qualified players from {season.replace('s', 'Season ')}.</p>
+        </Card>
+      )}
+      {rivals.length > 0 && (
+        <Card>
+          <h2 className="mb-3 font-display text-xl font-bold uppercase">Rivalries</h2>
+          <div className="scroll-table">
+            <table>
+              <thead><tr><th>Player</th><th>GP</th><th>W–L</th><th>PTS</th></tr></thead>
+              <tbody>
+                {rivals.map((rival) => (
+                  <tr key={rival.player}>
+                    <td><PlayerLink name={rival.player} season={season} /></td>
+                    <td>{rival.games}</td>
+                    <td>{rival.wins}–{rival.losses}</td>
+                    <td>{fmt(rival.pts)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-2 text-xs text-muted">Opponents faced at least twice on the other side. Points are that opponent’s average in those games.</p>
+        </Card>
+      )}
+    </>
   );
 }
 
