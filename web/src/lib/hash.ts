@@ -26,6 +26,8 @@ const ALIAS: Record<string, string> = {
   league: 'league-awards',
   'free-agents': 'league-free-agents',
   fa: 'league-free-agents',
+  news: 'league-news',
+  newsroom: 'league-news',
 };
 
 function decode(s: string) {
