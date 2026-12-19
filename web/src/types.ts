@@ -223,6 +223,10 @@ export interface Contract {
 }
 
 export interface Tx {
+  /** Newsroom-only metadata derived from the public move projection. */
+  newsroom_id?: string;
+  source_date?: string;
+  source_display?: string;
   /** Canonical public league player ID, present only on live move projection. */
   player_id?: string | null;
   d: string;

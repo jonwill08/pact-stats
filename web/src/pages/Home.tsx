@@ -13,6 +13,8 @@ import { Card, GameLink, PlayerLink, TeamLink, TeamMark } from '../components/ui
 import { buildBracket } from '../lib/bracket';
 import { gameHash, viewHash } from '../lib/hash';
 import { freeAgentRows } from '../lib/freeAgents';
+import { buildNewsroom, newsroomMoves } from '../lib/newsroom';
+import { LeagueStories } from './Newsroom';
 
 function Spark({ hist, lo, hi, maxLen }: { hist: number[]; lo: number; hi: number; maxLen: number }) {
   const W = 112;
@@ -52,7 +54,16 @@ function tokenBook(season: SeasonKey, consts: { CONTRACTS: Contract[]; CONTRACTS
   return { season, book: [] as Contract[], label: 'Contracts' };
 }
 
-function SeasonBoard({ season }: { season: SeasonKey }) {
+function LeagueStoriesRail({ season }: { season: SeasonKey }) {
+  const { seasons, consts, live } = useLeague();
+  const stories = useMemo(
+    () => buildNewsroom(season, seasons, newsroomMoves(consts.TX, live), consts).stories.slice(0, 4),
+    [season, seasons, consts, live],
+  );
+  return <LeagueStories stories={stories} href={viewHash(season, 'league-news')} />;
+}
+
+function SeasonBoard({ season, showStories = true }: { season: SeasonKey; showStories?: boolean }) {
   const { seasons } = useLeague();
   const data = seasons[season];
   const live = isLive(season, data);
@@ -136,6 +147,8 @@ function SeasonBoard({ season }: { season: SeasonKey }) {
           )}
         </div>
       </section>
+
+      {showStories && <LeagueStoriesRail season={season} />}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
@@ -275,7 +288,7 @@ function SeasonBoard({ season }: { season: SeasonKey }) {
 }
 
 export function Home() {
-  const { seasons, consts } = useLeague();
+  const { seasons, consts, live } = useLeague();
   const route = useRoute();
   const season = route.season;
   const data = seasons[season];
@@ -293,7 +306,10 @@ export function Home() {
   const newcomers = faRows.filter((r) => !r.played);
   const featuredFa = [...returning, ...newcomers].slice(0, 4);
   const books = tokenBook(champSeason, consts, offseason);
-  const stories = consts.TX.slice().reverse().filter((t) => t.note).slice(0, 3);
+  const stories = useMemo(
+    () => buildNewsroom(nextSeason ?? CURRENT, seasons, newsroomMoves(consts.TX, live), consts).stories.slice(0, 4),
+    [nextSeason, seasons, consts, live],
+  );
   const moves = consts.TX.slice().reverse().slice(0, 5);
   const showFeature = !!(bareHome && champ);
 
@@ -467,26 +483,7 @@ export function Home() {
 
         <div className="grid gap-4 lg:grid-cols-2">
           <section className="rounded-xl border border-line bg-panel p-4 shadow-card">
-            <div className="flex items-end justify-between gap-2">
-              <h2 className="font-display text-2xl font-extrabold uppercase italic tracking-wide">League stories</h2>
-              <a href={viewHash(nextSeason ?? CURRENT, 'league-news')} className="hit text-sm font-semibold text-accent">Newsroom →</a>
-            </div>
-            <ol className="mt-3 space-y-3">
-              {finalsGame?.recap && (
-                <li>
-                  <a href={viewHash(champSeason, 'games-bracket')} className="hit block">
-                    <div className="kicker">{SEASON_NAME[champSeason]} Finals</div>
-                    <p className="mt-1 text-sm leading-relaxed">{finalsGame.recap}</p>
-                  </a>
-                </li>
-              )}
-              {stories.map((t, i) => (
-                <li key={t.d + i}>
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">{t.d} · {t.team}</div>
-                  <p className="mt-1 text-sm leading-relaxed">{t.note}</p>
-                </li>
-              ))}
-            </ol>
+            <LeagueStories stories={stories} href={viewHash(nextSeason ?? CURRENT, 'league-news')} />
           </section>
           <section className="rounded-xl border border-line bg-panel p-4 shadow-card">
             <div className="flex items-end justify-between gap-2">
@@ -508,7 +505,7 @@ export function Home() {
           </section>
         </div>
 
-        <SeasonBoard season={champSeason} />
+        <SeasonBoard season={champSeason} showStories={false} />
       </div>
     </div>
   );
