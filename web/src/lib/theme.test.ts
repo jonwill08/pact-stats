@@ -16,11 +16,14 @@ test('first visits with no team default to light', () => {
   assert.equal(baseThemeForTeam('Team EJ'), 'light');
 });
 
-test('Algorithm, Ahmad, and Cut start dark unless the visitor overrides', () => {
+test('Algorithm, Ahmad, Cut and Tone start dark unless the visitor overrides', () => {
   assert.equal(baseThemeForTeam('Team Algorithm'), 'dark');
   assert.equal(baseThemeForTeam('Team Ahmad'), 'dark');
   assert.equal(baseThemeForTeam('Beasley Elite'), 'dark');
   assert.equal(baseThemeForTeam('Team Cut'), 'dark');
+  assert.equal(baseThemeForTeam('Team Tone'), 'dark');
+  assert.equal(baseThemeForTeam('Team Crashout'), 'dark');
+  assert.equal(resolveTheme('light', 'Team Tone'), 'light');
   assert.equal(resolveTheme(null, 'Team Algorithm'), 'dark');
   assert.equal(resolveTheme('light', 'Team Cut'), 'light');
 });
@@ -35,6 +38,8 @@ test('theme-color follows the active scheme', () => {
   assert.equal(themeColorFor('light'), '#FFFFFF');
   assert.equal(themeColorFor('dark', 'Team Algorithm'), '#160B28');
   assert.equal(themeColorFor('dark', 'Team Cut'), '#1A0C14');
+  assert.equal(themeColorFor('dark', 'Team Tone'), '#100E0D');
+  assert.equal(themeColorFor('light', 'Team Crashout'), '#FFF5EC');
 });
 
 test('index.html starts light and follows a saved team or theme choice', () => {

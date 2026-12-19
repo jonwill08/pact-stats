@@ -18,7 +18,7 @@ export function PactMark({ className, team }: { className?: string; team?: strin
 const TEAM_MARK: Record<string, { bg: string; fg: string }> = {
   'Team EJ': { bg: '#0B3A6E', fg: '#F4D56A' },
   'Team Vee': { bg: '#7A1F2B', fg: '#F7E7C1' },
-  'Team Tone': { bg: '#1F4D3A', fg: '#E7F6C8' },
+  'Team Tone': { bg: '#211710', fg: '#FF9B4A' },
   'Team Ahmad': { bg: '#3B2A6E', fg: '#E4D7FF' },
   'Team Cut': { bg: '#8A3B12', fg: '#FFE2C4' },
   'Team Mace': { bg: '#1A1A1A', fg: '#89CFF0' },
@@ -30,13 +30,14 @@ export function TeamMark({ team, className }: { team: string; className?: string
   const short = shortTeam(team);
   const tone = TEAM_MARK[team] ?? { bg: '#081B38', fg: '#F4D56A' };
   const letters = short.slice(0, 2).toUpperCase();
+  const logo = headerLogoForTeam(team);
   return (
     <span
       className={cx('inline-flex shrink-0 items-center justify-center rounded-md font-display text-[11px] font-extrabold uppercase tracking-wide', className)}
       style={{ background: tone.bg, color: tone.fg }}
       aria-hidden="true"
     >
-      {letters}
+      {logo.key === 'tone' ? <img className="h-full w-full rounded-md object-contain" src={import.meta.env.BASE_URL + logo.src} alt="" loading="lazy" /> : letters}
     </span>
   );
 }
