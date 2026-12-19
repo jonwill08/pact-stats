@@ -190,7 +190,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-40 border-b border-line bg-elev/95 backdrop-blur">
         <div className="mx-auto flex max-w-site flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3">
           <a href={viewHash(season, 'home')} className="hit flex items-center gap-3">
-            <Logo className="h-10 w-10" />
+            <Logo className="h-14 w-[60px] shrink-0" />
             <div>
               <div className="font-display text-[1.75rem] font-extrabold uppercase italic leading-none tracking-wide">
                 Pact Elite

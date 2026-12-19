@@ -5,21 +5,11 @@ import { gameHash, playerHash, teamHash } from '../lib/hash';
 import { useRoute } from '../lib/useRoute';
 import { useLeague } from '../data/LeagueContext';
 
-/** Interlocking P and E: the E stem sits inside the P bowl so the letters share one mark. */
 export function Logo({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 48 48" aria-hidden="true">
-      <rect x="1.5" y="1.5" width="45" height="45" rx="11" fill="var(--navy)" />
-      <rect x="3.2" y="3.2" width="41.6" height="41.6" rx="9.4" fill="none" stroke="var(--gold)" strokeWidth="1.5" />
-      <path
-        fill="var(--gold)"
-        d="M11.2 35.2V12.8h10.1c5.1 0 8.2 2.8 8.2 7.1 0 4.4-3.2 7.2-8.4 7.2h-5.3v8.1H11.2Zm4.6-12.4h4.8c2.4 0 3.8-1.2 3.8-3.1s-1.4-3.1-3.8-3.1h-4.8v6.2Z"
-      />
-      <path
-        fill="#F6DC7A"
-        d="M22.4 12.8h14.6v3.7H27.1v5.1h8.7v3.6h-8.7v6.3H37v3.7H22.4V12.8Z"
-      />
-    </svg>
+    <span className={cx('league-logo', className)} aria-hidden="true">
+      <img src={import.meta.env.BASE_URL + 'images/pact-wolf.webp'} alt="" />
+    </span>
   );
 }
 
