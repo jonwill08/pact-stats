@@ -1,3 +1,4 @@
+import rules from '../data/rules.json' with { type: 'json' };
 /** Offseason projection, Season 3 -> Season 4.
  *
  *  The site reads the projection that offseason.py computes (web/public/data/offseason.json, staged at build
@@ -10,7 +11,7 @@
  */
 
 /** Roster size from Season 4 on: 4 to 6 players, not counting the captain (admin ruling, Dec 17). Same as offseason.py. */
-export const ROSTER_MAX = 6;
+export const ROSTER_MAX = rules.rosterMax;
 
 export type ContractRow = [string, string | null, string, string | null, string, string];
 export interface MovesTeam { team: string; used: number | null; cap: number | null; note?: string; rows: ContractRow[]; fix?: string }

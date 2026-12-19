@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "season": "s4",
+  "baseCap": 12,
+  "tokensPerTitle": 1,
+  "tokensPerGuaranteedYear": 1,
+  "rosterMin": 4,
+  "rosterMax": 6,
+  "starterMax": 3,
+  "noTradeMax": 2,
+  "playerOptionMax": 2,
+  "teamOptionMax": 1,
+  "teamOptionYears": 1,
+  "reserveMax": 2,
+  "resignMax": 1,
+  "confirmedBenchRefund": true
+}
