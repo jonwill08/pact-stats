@@ -9,7 +9,7 @@ const enabled=import.meta.env.VITE_PACT_AUTH==='1';
 const initial:State={status:enabled?'loading':'disabled',profile:null,authenticated:false,error:''};
 const Ctx=createContext<Value|null>(null);
 let clientPromise:Promise<SupabaseClient>|undefined;
-function getClient() {
+export function getMyPactClient() {
   if(!clientPromise)clientPromise=(async()=>{
     const origin=new URL(import.meta.env.VITE_PACT_SUPABASE_URL||'');
     const key=String(import.meta.env.VITE_PACT_PUBLISHABLE_KEY||'');
@@ -53,7 +53,7 @@ export function MyPactAuthProvider({children}:{children:ReactNode}) {
   async function refresh() {
     if(!enabled)return;
     try {
-      const client=await getClient();
+      const client=await getMyPactClient();
       const {data,error}=await client.auth.getSession();
       if(error)throw error;
       await resolveProfile(client,data.session);
@@ -69,7 +69,7 @@ export function MyPactAuthProvider({children}:{children:ReactNode}) {
     const failedCallback=callback&&new URL(location.href).searchParams.has('error');
     async function start(){
       try {
-        const client=await getClient();
+        const client=await getMyPactClient();
         if(stopped)return;
         const listener=client.auth.onAuthStateChange((_event,session)=>{
           // Exit the auth callback before invoking the RPC, which uses the client lock.
@@ -103,7 +103,7 @@ export function MyPactAuthProvider({children}:{children:ReactNode}) {
     if(!enabled||pending.current)return;
     pending.current=true;setBusy(true);
     try{
-      const client=await getClient();
+      const client=await getMyPactClient();
       const {error}=await client.auth.signInWithOAuth({provider:'discord',options:{redirectTo:returnUrl()}});
       if(error)throw error;
     }catch{setState(old=>({...old,error:'Discord sign-in unavailable. Please try again.'}));}
@@ -113,7 +113,7 @@ export function MyPactAuthProvider({children}:{children:ReactNode}) {
     if(pending.current)return;
     pending.current=true;setBusy(true);
     try {
-      const client=await getClient();
+      const client=await getMyPactClient();
       const {error}=await client.auth.signOut({scope:'local'});
       if(error)throw error;
       await resolveProfile(client,null);
@@ -124,7 +124,7 @@ export function MyPactAuthProvider({children}:{children:ReactNode}) {
     if(pending.current||state.status!=='signed-in'||!state.profile)return false;
     pending.current=true;setBusy(true);const ticket=generation.current;const uid=state.profile.user_id;
     try{
-      const client=await getClient();
+      const client=await getMyPactClient();
       const {data,error}=await client.rpc('save_my_pact_preferences',{preferences:patch});
       if(error)throw error;
       const profile=parseAccount(data,uid);
@@ -142,7 +142,7 @@ export function MyPactAuthProvider({children}:{children:ReactNode}) {
     pending.current=true;setBusy(true);
     const ticket=generation.current, uid=state.profile.user_id;
     try {
-      const client=await getClient();
+      const client=await getMyPactClient();
       const {data,error}=await client.rpc('request_my_pact_link',{p_gamertag:tag});
       if(error)throw error;
       const linkRequest=parseLinkRequest(data);

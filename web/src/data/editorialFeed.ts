@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { parseEditorialList, type EditorialArticle } from '../lib/editorial.ts';
-import samples from './editorialSamples.json';
 
 function config() {
   const origin = import.meta.env.VITE_PACT_SUPABASE_URL || '';
@@ -14,8 +13,9 @@ function config() {
   }
 }
 
-function previewSamples() {
-  if (import.meta.env.VITE_EDITORIAL_PREVIEW !== '1') return [];
+async function previewSamples() {
+  if (!import.meta.env.DEV || import.meta.env.VITE_EDITORIAL_PREVIEW !== '1') return [];
+  const samples = (await import('./editorialSamples.json')).default;
   return parseEditorialList(samples).map((row) => ({
     ...row,
     status: 'published' as const,
@@ -37,21 +37,47 @@ export async function loadPublishedEditorial(signal?: AbortSignal): Promise<Edit
       body: JSON.stringify({ p_season: null }),
     });
     if (!res.ok) return previewSamples();
-    const rows = parseEditorialList(await res.json()).filter((row) => row.status === 'published');
+    const rows = parseEditorialList(await res.json()).filter((row) => row.status === 'published' && !!row.published_at);
     return rows.length ? rows : previewSamples();
   } catch {
     return previewSamples();
   }
 }
 
-export function usePublishedEditorial() {
+export function usePublishedEditorialState() {
   const [articles, setArticles] = useState<EditorialArticle[]>([]);
+  const [loading, setLoading] = useState(true);
   useEffect(() => {
     const controller = new AbortController();
-    loadPublishedEditorial(controller.signal).then(setArticles).catch(() => {
-      if (!controller.signal.aborted) setArticles(previewSamples());
-    });
-    return () => controller.abort();
+    let running = false;
+    async function refresh() {
+      if (running || controller.signal.aborted) return;
+      running = true;
+      try {
+        const rows = await loadPublishedEditorial(controller.signal);
+        if (!controller.signal.aborted) setArticles(rows);
+      } finally {
+        running = false;
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+    const wake = () => { if (!document.hidden) void refresh(); };
+    void refresh();
+    const timer = window.setInterval(wake, 30000);
+    window.addEventListener('focus', wake);
+    window.addEventListener('pact-editorial-updated', wake);
+    document.addEventListener('visibilitychange', wake);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+      window.removeEventListener('focus', wake);
+      window.removeEventListener('pact-editorial-updated', wake);
+      document.removeEventListener('visibilitychange', wake);
+    };
   }, []);
-  return articles;
+  return { articles, loading };
+}
+
+export function usePublishedEditorial() {
+  return usePublishedEditorialState().articles;
 }

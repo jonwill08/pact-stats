@@ -40,3 +40,10 @@ test('related stories share a player or team', () => {
   const related = relatedStories(a, pool, 3);
   assert.ok(related.every((s) => s.id !== a.id));
 });
+
+test('editorial rows require an explicit status, and admin-only evidence is retained for review', () => {
+  const raw = JSON.parse(readFileSync(new URL('../data/editorialSamples.json', import.meta.url), 'utf8'))[0];
+  assert.equal(parseEditorialList([{ ...raw, status: undefined }]).length, 0);
+  const evidence = { source: 'verified transaction', revision: 2 };
+  assert.deepEqual(parseEditorialList([{ ...raw, status: 'review', grounding: evidence }])[0]?.grounding, evidence);
+});

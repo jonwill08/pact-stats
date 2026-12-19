@@ -33,7 +33,7 @@ export function AuthorPage({ id }: { id: string }) {
         <JournalistMark id={journalist.id} className="h-16 w-16 text-base" />
         <PageHead kicker={journalist.column} title={journalist.name} sub={journalist.bio} />
       </div>
-      <p className="mt-2 text-sm text-muted">{journalist.title} · basketball coverage only · gamertags only</p>
+      <p className="mt-2 text-sm text-muted">{journalist.title} · AI columnist · basketball coverage only</p>
       {!stories.length && <p className="mt-6 text-sm text-muted">No published columns yet. Wire stories still run if generation is down.</p>}
       <ol className="mt-6 divide-y divide-line">
         {stories.map((story) => (

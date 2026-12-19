@@ -16,7 +16,7 @@ import {
   type StoryFilter,
 } from '../lib/newsroom';
 import { editorialToStory, shareUrl } from '../lib/editorial';
-import { usePublishedEditorial } from '../data/editorialFeed';
+import { usePublishedEditorial, usePublishedEditorialState } from '../data/editorialFeed';
 import { JournalistMark } from '../components/JournalistMark';
 import { cx, shortTeam } from '../lib/format';
 import { Empty, PageHead, TeamMark } from '../components/ui';
@@ -73,6 +73,7 @@ function Byline({ story }: { story: Story }) {
         ? <a className="hit font-semibold text-accent" href={authorHash(story.season, story.authorId)}>{story.author}</a>
         : <span className="font-semibold">{story.author}</span>}
       {story.authorColumn && <span className="text-muted">{story.authorColumn}</span>}
+      {story.kind === "editorial" && <span className="text-xs text-muted">AI columnist</span>}
     </div>
   );
 }
@@ -94,6 +95,13 @@ export function StoryLinks({ story }: { story: Story }) {
     }
     return null;
   }
+  const eventGames = (story.sourceEventIds ?? []).flatMap(event => {
+    const match = /^game:s?(\d+):(\d+)$/.exec(event);
+    if (!match || `s${match[1]}` !== story.season) return [];
+    const found = seasons[story.season].games.find(game => Number(game.id) === Number(match[2]));
+    return found ? [found.key] : [];
+  });
+  const gameKeys = [...new Set([...story.relatedGames, ...eventGames])];
   return (
     <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold">
       {story.relatedPlayers.map((name) => {
@@ -104,7 +112,7 @@ export function StoryLinks({ story }: { story: Story }) {
       {story.relatedTeams.map((team) => (
         <a key={'t-' + team} className="hit text-accent" href={teamHash(story.season, team)}>{shortTeam(team)}</a>
       ))}
-      {story.relatedGames.map((key) => (
+      {gameKeys.map((key) => (
         <a key={'g-' + key} className="hit text-accent" href={gameHash(story.season, key)}>Box score</a>
       ))}
     </div>
@@ -207,7 +215,7 @@ export function LeagueStories({ stories, href, title = 'League stories' }: { sto
 export function StoryPage({ id }: { id: string }) {
   const { seasons, consts, live } = useLeague();
   const { season } = useRoute();
-  const editorial = usePublishedEditorial();
+  const { articles: editorial, loading } = usePublishedEditorialState();
   const extra = useMemo(() => editorial.map(editorialToStory), [editorial]);
   const story = useMemo(() => lookupStory(id, season, seasons, newsroomMoves(consts.TX, live), consts, extra), [id, season, seasons, consts, live, extra]);
   const related = useMemo(() => {
@@ -216,6 +224,7 @@ export function StoryPage({ id }: { id: string }) {
     return relatedStories(story, feed.stories);
   }, [story, seasons, consts, live, extra]);
   if (!story) {
+    if (loading) return <p role="status" className="p-4 text-sm text-muted">Loading story…</p>;
     return (
       <Empty>
         That story isn’t here. <a className="text-accent" href={viewHash(season, 'league-news')}>Back to the Newsroom</a>
@@ -241,6 +250,7 @@ export function StoryPage({ id }: { id: string }) {
         </p>
       ))}
       {story.sampleSize && <p className="mt-4 text-xs text-muted">Sample: {story.sampleSize}</p>}
+      {story.leagueRevision != null && <p className="text-xs text-muted">Source: league revision {story.leagueRevision}</p>}
       <StoryLinks story={story} />
       <CopyLink hash={storyHash(story.season, story.id)} />
       {related.length > 0 && (
