@@ -22,6 +22,8 @@ import { JournalistMark } from '../components/JournalistMark';
 import { cx, shortTeam } from '../lib/format';
 import { Empty, PageHead, TeamMark } from '../components/ui';
 import { AnalysisDesk, ColumnistArchives, NewsroomRankTeaser, PowerRankingsBoard } from './PowerRankings';
+import { LeagueGraphic } from '../components/LeagueGraphic';
+import { storyGraphic } from '../lib/graphics';
 
 const FILTERS: { id: StoryFilter; label: string }[] = [
   { id: 'all', label: 'Latest Stories' },
@@ -132,9 +134,15 @@ function StoryHeadline({ story, className }: { story: Story; className?: string 
 }
 
 function TopStory({ story }: { story: Story }) {
+  const graphic = !story.artwork ? storyGraphic(story) : null;
   return (
     <article className="flex flex-col overflow-hidden rounded-xl border border-line bg-panel shadow-sm">
       {story.artwork && <a href={storyHash(story.season, story.id)} tabIndex={-1} aria-hidden="true"><img className="aspect-[16/8] w-full object-cover" src={story.artwork} alt="" /></a>}
+      {!story.artwork && graphic && (
+        <a href={storyHash(story.season, story.id)} tabIndex={-1}>
+          <LeagueGraphic graphic={graphic} className="aspect-[1200/630] w-full object-cover" />
+        </a>
+      )}
       <div className={cx('flex flex-1 flex-col p-4 sm:p-6', !story.artwork && 'bg-soft')}>
       <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">Top story · {metaLine(story)}</div>
       <div className="mt-2 flex gap-3">
@@ -249,6 +257,7 @@ export function StoryPage({ id }: { id: string }) {
       {story.artwork && (
         <img className="mt-4 w-full rounded-lg border border-line object-cover" src={story.artwork} alt="" />
       )}
+      {!story.artwork && <LeagueGraphic graphic={storyGraphic(story)} />}
       {story.summary && <p className="mt-4 text-base leading-relaxed">{story.summary}</p>}
       {blocks.map((p, i) => (
         <p key={i} className={cx('mt-3 text-sm leading-relaxed', p.kind === 'opinion' ? 'border-l-2 border-accent pl-3 text-fg' : 'text-muted')}>

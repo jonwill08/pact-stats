@@ -17,6 +17,8 @@ import {
 import type { RankMove } from '../lib/rankMove';
 import { Card, Empty, PageHead, PlayerLink } from '../components/ui';
 import { cx, fmt } from '../lib/format';
+import { LeagueGraphic } from '../components/LeagueGraphic';
+import { mediaGraphic } from '../lib/graphics';
 
 export function MoveMark({ move }: { move: RankMove }) {
   if (move.kind === 'new') {
@@ -330,6 +332,7 @@ export function AwardRaces() {
       >
         <a href={newsHash(season, 'award')} className="hit rounded-md border border-line bg-soft px-3 py-1.5 text-sm font-semibold text-accent">Newsroom coverage →</a>
       </PageHead>
+      {(focus === 'mvp' || focus === 'dpoy') && <LeagueGraphic graphic={mediaGraphic(focus, season, races.gamesLogged)} />}
 
       {races.boards[0] && (
         <div className="mb-4 overflow-x-auto">

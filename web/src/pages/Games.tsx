@@ -10,6 +10,8 @@ import { CHAMPION } from '../lib/awards';
 import { Card, Empty, GameLink, PageHead, PlayerLink, TeamLink, teamPillClass } from '../components/ui';
 import { useThemeTeam } from '../data/TeamTheme';
 import { CURRENT, SEASONS, prevSeason, type Game, type SeasonKey } from '../types';
+import { LeagueGraphic } from '../components/LeagueGraphic';
+import { gameGraphic } from '../lib/graphics';
 
 export function Games() {
   const { seasons } = useLeague();
@@ -208,6 +210,7 @@ export function GamePage({ gameKey }: { gameKey: string }) {
         })}
       </div>
       {g.recap && <p className="mt-4 border-l-4 border-accent bg-panel px-4 py-3 text-sm leading-relaxed">{g.recap}</p>}
+      <LeagueGraphic graphic={gameGraphic(season, g.key, `${g.label}: ${a?.team ?? ''} ${a?.pts ?? ''}–${b?.pts ?? ''} ${b?.team ?? ''}`.trim())} />
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         {g.sides.map((s) => <Box key={s.team} side={s} season={season} />)}
       </div>
