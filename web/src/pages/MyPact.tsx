@@ -1,81 +1,216 @@
-import { useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
 import { SEASONS, SEASON_NAME } from '../types';
 import { gameHash, playerHash, teamHash, viewHash } from '../lib/hash';
-import { preferences, preferenceKey, recentGames } from '../lib/myPact';
-import { shortTeam } from '../lib/format';
-import { tradeBook } from '../lib/trades';
+import { preferences, preferenceKey, recentGames, latestStats, playerMembership, qualifiedRank, performanceGames } from '../lib/myPact';
+import { fmt, shortTeam } from '../lib/format';
+import { career, tagGames } from '../lib/career';
+import { careerMilestones } from '../lib/milestones';
+import { qualifyMin, sortedStandings, teamResults, lastN } from '../lib/standings';
+import { useEraViews } from './Legacy';
+import { TeamMark } from '../components/ui';
 
-const card = 'min-w-0 rounded-xl border border-line bg-panel p-5';
-const title = 'mt-2 break-words font-display text-3xl font-extrabold uppercase italic';
-const link = 'inline-block py-2 font-bold text-accent hover:underline';
+const panel = 'min-w-0 rounded-xl border border-line bg-panel p-4 sm:p-5';
+const heading = 'font-display text-2xl font-extrabold uppercase italic leading-tight';
+const action = 'hit inline-flex items-center gap-1 text-sm font-bold text-accent hover:underline';
+const tabular = 'font-display font-extrabold nums';
+const button = 'hit rounded-lg border border-line bg-panel px-3 py-2 text-sm font-bold hover:text-accent';
+
+function PanelHead({title, sub, children}: {title:string;sub?:string;children?:ReactNode}) {
+  return <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
+    <div><h2 className={heading}>{title}</h2>{sub && <p className="mt-1 text-xs text-muted">{sub}</p>}</div>{children}
+  </div>;
+}
+function Meter({value, label}: {value:number;label:string}) {
+  return <div className="h-2 overflow-hidden rounded-full bg-soft" role="progressbar" aria-label={label} aria-valuenow={Math.round(Math.max(0,Math.min(1,value))*100)} aria-valuemin={0} aria-valuemax={100}>
+    <div className="h-full rounded-full bg-baby" style={{width:Math.max(0,Math.min(100,100*value))+'%'}}/>
+  </div>;
+}
+function EmptyText({children}: {children:ReactNode}) { return <p className="rounded-lg bg-soft p-4 text-sm text-muted">{children}</p>; }
 
 export function MyPact() {
   const { seasons, consts } = useLeague();
   const { season } = useRoute();
   const data = seasons[season];
-  const book = tradeBook(consts.CONTRACTS4, consts.CAPT3);
-  const players = [...new Set([...SEASONS.flatMap(k => [...seasons[k].players, ...seasons[k].po_players].map(p => p.player)),
-    ...book.flatMap(t => t.contracts.map(c => c.gamertag || ''))].filter(p => p && !consts.HIDDEN[p]))].sort((a,b) => a.localeCompare(b));
-  const teams = [...new Set([...SEASONS.flatMap(k => seasons[k].standings.map(t => t.team)), ...book.map(t => t.team)])].sort();
-  const [prefs, setPrefs] = useState(() => {
-    try { return preferences(localStorage.getItem(preferenceKey), players, teams); }
-    catch { return preferences(null, players, teams); }
+  // Local preview only. An authenticated session can replace these preferences
+  // once backend account linking ships. Membership below is public league data,
+  // never authorization for an account or captain action.
+  const players = useMemo(()=>[...new Set([
+    ...SEASONS.flatMap(k=>[...seasons[k].players,...seasons[k].po_players].map(p=>p.player)),
+    ...consts.CONTRACTS4.flatMap(t=>t.rows.map(r=>r[1]||'')),
+    ...Object.values(consts.CAPT3), ...consts.FREE_AGENTS.map(r=>r[1]||''),
+  ].filter(p=>p&&!consts.HIDDEN[p]))].sort((a,b)=>a.localeCompare(b)),[seasons,consts]);
+  const teams = useMemo(()=>[...new Set([...SEASONS.flatMap(k=>seasons[k].standings.map(t=>t.team)),...consts.CONTRACTS4.map(t=>t.team)])].sort(),[seasons,consts]);
+  const [prefs, setPrefs] = useState(()=>{
+    try {return preferences(localStorage.getItem(preferenceKey),players,teams);}
+    catch {return preferences(null,players,teams);}
   });
-  const [failed, setFailed] = useState(false);
-  function update(next: typeof prefs) {
+  const [editing,setEditing] = useState(!prefs.player&&!prefs.team);
+  const [failed,setFailed] = useState(false);
+  const [chartStat,setChartStat] = useState<'pts'|'reb'|'ast'>('pts');
+  function save(next:typeof prefs) {
     setPrefs(next);
     try {
-      if (next.player || next.team) localStorage.setItem(preferenceKey, JSON.stringify(next));
+      if(next.player||next.team) localStorage.setItem(preferenceKey,JSON.stringify(next));
       else localStorage.removeItem(preferenceKey);
       setFailed(false);
-    } catch { setFailed(true); }
+    } catch {setFailed(true);}
   }
-  const { player, team } = prefs;
-  const stats = data.players.find(p => p.player === player);
-  const standing = data.standings.find(t => t.team === team);
-  const games = recentGames(data.games, player, team);
-  const sheet = season === 's4' ? book.find(t => t.team === team) : undefined;
-  const previous = SEASONS.slice(0, SEASONS.indexOf(season)).reverse().find(k => seasons[k].players.some(p => p.player === player));
+  const {player,team:followed} = prefs;
+  const member = playerMembership(consts,player);
+  const snapshot = latestStats(seasons,season,player);
+  const stats = snapshot?.row;
+  const statSeason = snapshot?.season ?? season;
+  const recent = performanceGames(seasons[statSeason],player);
+  const max = Math.max(1,...recent.map(x=>x.line[chartStat]));
+  const team = followed || (season==='s4' ? member.team : data.players.find(p=>p.player===player)?.team || '');
+  const standing = data.standings.find(t=>t.team===team);
+  const place = sortedStandings(data,season).filter(t=>t.gp>0).findIndex(t=>t.team===team)+1;
+  const sheet = season==='s4' ? consts.CONTRACTS4.find(t=>t.team===team) : undefined;
+  const roster = sheet?.rows.filter(r=>!/^(gone|cut|released|waived)$/i.test(r[0].trim())) || [];
+  const historical = data.players.filter(p=>p.team===team);
+  const games = recentGames(data.games,player,team);
+  const careerRow = useMemo(()=>career(tagGames(seasons,SEASONS).filter(g=>!g.playoff)).find(p=>p.n===player),[seasons,player]);
+  const marks = useMemo(()=>careerMilestones(SEASONS.map(season=>({season,games:seasons[season].games}))),[seasons]);
+  const goals = marks.next.filter(x=>x.player===player).slice(0,3);
+  const legacy = useEraViews().find(x=>x.era.seasons.includes(statSeason));
+  const legacyRow = legacy?.rows.find(x=>x.player===player);
+  const honors = [
+    ...([['s3',consts.S3CHAMPS],['s2',consts.S2CHAMPS],['s1',consts.S1CHAMPS]] as const).filter(([,tags])=>tags.includes(player)).map(([s])=>({s,name:'Champion'})),
+    ...consts.AW3O.filter(a=>!a.pending&&a.w?.includes(player)).map(a=>({s:'s3',name:a.name})),
+    ...consts.AW2O.filter(a=>!a.pending&&a.w?.includes(player)).map(a=>({s:'s2',name:a.name})),
+    ...consts.AW.filter(a=>!a.team&&a.players.some(x=>x[0]===player)).map(a=>({s:'s1',name:a.name})),
+  ].sort((a,b)=>b.s.localeCompare(a.s));
+  const activity = consts.TX.filter(tx=>(player&&tx.who.includes(player))||(team&&tx.team===team)).slice(-5).reverse();
+  const hasPicks = !!(player||team);
   return <div className="grid gap-5">
-    <div><p className="kicker">{SEASON_NAME[season]} · Favorites</p>
-      <h1 className="font-display text-5xl font-extrabold uppercase italic">My Pact</h1>
-      <p className="mt-2 text-sm text-muted" role="status">{failed ? 'Storage unavailable. Picks may reset when you leave this page.' : 'Follow a player, a team or both. Picks save automatically in this browser.'}</p>
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <div><p className="kicker">{SEASON_NAME[season]} · Player hub</p><h1 className="font-display text-4xl font-extrabold uppercase italic sm:text-5xl">My Pact</h1></div>
+      <button className={button} onClick={()=>setEditing(!editing)} aria-expanded={editing}>{editing?'Close settings':'Personalize'}</button>
     </div>
-    <div className="flex flex-wrap items-end gap-4 rounded-xl border border-line bg-soft p-4">
-      {(['player','team'] as const).map(key => <label key={key} className="min-w-0 flex-[1_1_14rem] text-sm font-bold">
-        {key === 'player' ? 'Favorite player' : 'Favorite team'}
-        <select className="mt-2 block w-full rounded-md border border-line bg-panel p-3 text-base text-fg" value={prefs[key]} onChange={e => update({...prefs,[key]:e.target.value})}>
-          <option value="">Choose a {key}</option>
-          {(key === 'player' ? players : teams).map(name => <option key={name}>{name}</option>)}
-        </select>
-      </label>)}
-      <button className="hit p-3 text-sm font-bold disabled:opacity-50" disabled={!player && !team} onClick={() => update({player:'',team:''})}>Clear picks</button>
-    </div>
-    {(player || team) && <>
-      <div className={player && team ? 'grid gap-4 md:grid-cols-2' : 'grid'}>
-        {player && <section className={card}><p className="kicker">Player · Regular season</p><h2 className={title}>{player}</h2>
-          {stats ? <><p className="my-3 font-semibold">{stats.pts} PPG · {stats.reb} RPG · {stats.ast} APG</p>
-            <a className={link} href={playerHash(season,player)}>Player profile →</a></> :
-            <><p className="mt-2">No regular-season stats yet.</p>{previous && <a className={link} href={playerHash(previous,player)}>{SEASON_NAME[previous]} profile →</a>}</>}
-        </section>}
-        {team && <section className={card}><p className="kicker">Team · Regular season</p><h2 className={title}>{team}</h2>
-          {standing?.gp ? <><p className="my-3 font-semibold">{standing.w} wins · {standing.l} losses</p><a className={link} href={teamHash(season,team)}>Team stats →</a></> : <p className="mt-2">No regular-season games yet.</p>}
-          {sheet && <div>{sheet.used != null && sheet.cap != null && <p className="mt-2">{sheet.used} of {sheet.cap} tokens used</p>}<a className={link} href={viewHash(season,'league-contracts')}>Contract books →</a></div>}
-        </section>}
+    {editing && <section className="rounded-xl border border-line bg-soft p-4 sm:p-5">
+      <PanelHead title="Your dashboard" sub="Choose a gamertag and optionally follow a team. Picks are saved on this device until Discord sign-in ships.">
+        <span className="rounded-full border border-line bg-panel px-3 py-1 text-xs font-semibold">Local preview</span>
+      </PanelHead>
+      <div className="flex flex-wrap items-end gap-3">
+        {(['player','team'] as const).map(key=><label key={key} className="min-w-0 flex-[1_1_14rem] text-sm font-bold">
+          {key==='player'?'Favorite player':'Favorite team'}
+          <select className="mt-2 block w-full rounded-lg border border-line bg-panel p-3 text-base text-fg" value={prefs[key]} onChange={e=>save({...prefs,[key]:e.target.value})}>
+            <option value="">{key==='player'?'Choose a gamertag':'Auto / choose a team'}</option>
+            {(key==='player'?players:teams).map(name=><option key={name}>{name}</option>)}
+          </select>
+        </label>)}
+        <button className={button} disabled={!prefs.player&&!prefs.team} onClick={()=>{save({player:'',team:''});setEditing(true);}}>Clear picks</button>
+        <button className="hit rounded-lg bg-navy px-4 py-3 text-sm font-bold text-white" onClick={()=>setEditing(false)}>Done</button>
       </div>
-      <section className={card}><p className="kicker">{SEASON_NAME[season]} · Box scores</p><h2 className={title}>Recent games</h2>
-        {!games.length && <p className="mt-3 text-muted">Games involving your picks will appear here when posted.</p>}
-        {games.map(g => {
-          const line = player && g.sides.flatMap(s => s.players).find(p => p.p === player);
-          return <a key={g.key} href={gameHash(season,g.key)} className="mt-3 block border-t border-line pt-3 hover:text-accent">
-            <div className="text-xs text-muted">{g.label || 'Game '+g.id}</div>
-            <div className="font-bold">{g.sides.map(s => shortTeam(s.team)+' '+s.pts).join('  ·  ')} →</div>
-            {line && <div className="break-words text-sm">{player} · {line.pts} PTS · {line.reb} REB · {line.ast} AST</div>}
-          </a>;
-        })}
+    </section>}
+    {failed && <p role="status" className="text-sm text-bad">Browser storage unavailable. Your picks may reset when you leave.</p>}
+    {!hasPicks && <section className="mp-hero p-6 sm:p-10"><p className="mp-eyebrow">Your story starts here</p><h2 className="mp-name">Make Pact yours.</h2><p className="mt-3 max-w-md text-sm text-white/80">Follow your career, track league milestones and keep up with the roster you care about.</p>{!editing&&<button className="mt-4 rounded-lg bg-baby px-4 py-2 font-bold text-navy" onClick={()=>setEditing(true)}>Choose your player</button>}</section>}
+    {hasPicks && <>
+      <section className="mp-hero p-5 sm:p-8">
+        <div className="mp-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL+'images/pact-wolf.webp'} alt=""/></div>
+        <div className="relative z-10 min-w-0">
+          <div className="flex flex-wrap items-center gap-2"><span className="mp-eyebrow">{player?'Career dashboard':'Team dashboard'}</span><span className="rounded-full border border-white/20 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white/80">Local preview</span></div>
+          <h2 className="mp-name mt-3 break-words">{player||team}</h2>
+          <p className="mt-2 flex flex-wrap items-center gap-2 text-sm font-semibold text-white/85">{member.team&&<TeamMark team={member.team} className="h-7 w-7"/>}
+            {player ? (member.conflict?'Contract sheets need review':member.team?member.team+(member.captain?' · Captain':' · Season 4 roster'):member.freeAgent?'Free agent':'No verified Season 4 team') : 'Following '+team}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {player&&stats&&<a href={playerHash(statSeason,player)} className="hit rounded-lg bg-baby px-4 py-2 text-sm font-bold text-navy">Player profile →</a>}
+            {team&&<a href={viewHash(season, season==='s4'?'league-contracts':'league-rosters')} className="hit rounded-lg border border-white/30 px-4 py-2 text-sm font-bold text-white">League roster →</a>}
+          </div>
+        </div>
+        {(stats||player)&&<div className="relative z-10 mt-7">
+          <div className="mb-2 flex flex-wrap justify-between gap-1 text-xs font-semibold text-white/75"><span>{stats?SEASON_NAME[statSeason]+' · Regular season averages':SEASON_NAME[season]+' · Regular season'}</span>{snapshot&&statSeason!==season&&<span>Most recent season with stats</span>}</div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {([['PPG','pts'],['RPG','reb'],['APG','ast'],['Game Score','gs']] as const).map(([label,key])=>{
+              const rank=stats?qualifiedRank(seasons[statSeason].players,player,key,qualifyMin(seasons[statSeason])):null;
+              return <div key={key} className="mp-stat"><div className="text-[11px] font-bold uppercase tracking-wide text-white/70">{label}</div><div className="font-display text-4xl font-extrabold nums text-white sm:text-5xl">{fmt(stats?.[key])}</div><div className="mt-1 text-xs font-semibold text-[#ffa4dc]">{rank!=null?'#'+rank+' in league':stats?'Unranked':'Awaiting games'}</div></div>;
+            })}
+          </div>
+        </div>}
       </section>
+
+      {player && <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+        {[
+          ['Career games',careerRow?.gp??0,'Regular season'],
+          ['Career points',careerRow?.pts??0,'Regular season'],
+          ['Legacy score',legacyRow ? fmt(legacyRow.total) : '–',legacyRow?'#'+legacyRow.rank+' · '+legacy?.era.name:'No Legacy rank'],
+          ['Honors',honors.length,'Career awards & titles'],
+        ].map(([label,value,sub])=><div key={label} className="rounded-xl border border-line bg-panel p-3 sm:p-4"><p className="text-xs font-bold uppercase tracking-wide text-muted">{label}</p><p className={tabular+' text-3xl leading-tight sm:text-4xl'}>{value}</p><p className="text-xs text-muted">{sub}</p></div>)}
+      </div>}
+
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="grid min-w-0 gap-5">
+          {player&&<section className={panel}>
+            <PanelHead title="Performance" sub={SEASON_NAME[statSeason]+' · Last '+recent.length+' complete appearances (including playoffs)'}>
+              <div className="flex rounded-lg border border-line bg-soft p-0.5" aria-label="Chart stat">
+                {([['pts','PTS'],['reb','REB'],['ast','AST']] as const).map(([id,label])=><button className={'hit rounded-md px-3 py-1.5 text-xs font-bold '+(chartStat===id?'bg-navy text-white':'text-muted')} key={id} aria-pressed={chartStat===id} onClick={()=>setChartStat(id)}>{label}</button>)}
+              </div>
+            </PanelHead>
+            {recent.length?<div className="grid grid-flow-col auto-cols-fr gap-1.5 sm:gap-3">{recent.map(({g,line,opponent,side})=><a key={g.key} href={gameHash(statSeason,g.key)} className="group min-w-0 text-center" aria-label={g.label+', '+line[chartStat]+' '+chartStat+' vs '+opponent?.team}>
+              <div className="flex h-32 flex-col justify-end sm:h-44"><div className={tabular+' text-lg'}>{line[chartStat]}</div><div className="rounded-t-md bg-baby group-hover:opacity-70" style={{height:Math.max(2,line[chartStat]/max*80)+'%'}}/></div>
+              <div className="mt-1 truncate text-[10px] font-bold text-muted">{shortTeam(opponent?.team||'')}</div><div className={'text-[10px] font-bold '+(side.pts>(opponent?.pts??0)?'text-good':'text-bad')}>{side.pts>(opponent?.pts??0)?'W':'L'}{g.playoff?' · PO':''}</div>
+            </a>)}</div>:<EmptyText>Game trends will appear after complete box scores are posted.</EmptyText>}
+            {stats && <div className="mt-4 grid grid-cols-3 divide-x divide-line border-t border-line pt-4 text-center">
+              {[['FG%',stats.fg],['3P%',stats.tp],['TS%',stats.ts]].map(([label,value])=><div key={label}><p className="text-xs text-muted">{label}</p><p className={tabular+' text-2xl'}>{typeof value==='number'?fmt(value)+'%':'–'}</p></div>)}
+            </div>}
+          </section>}
+
+          <section className={panel}>
+            <PanelHead title="Recent games" sub={SEASON_NAME[season]+' · Your player and followed team'}><a className={action} href={viewHash(season,'games-scores')}>All games →</a></PanelHead>
+            {games.length?games.map(g=>{
+              const line=player&&g.sides.flatMap(s=>s.players).find(p=>p.p===player);
+              return <a key={g.key} href={gameHash(season,g.key)} className="hit grid gap-1 border-t border-line py-3 first:border-t-0 hover:text-accent">
+                <div className="text-xs text-muted">{g.label||'Game '+g.id}</div><div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="flex min-w-0 flex-wrap items-center gap-2 font-bold">{g.sides.map((s,i)=><span key={s.team} className="flex items-center gap-1.5">{i>0&&<span className="text-muted">–</span>}<TeamMark team={s.team} className="h-6 w-6"/>{shortTeam(s.team)} <b className="nums">{s.pts}</b></span>)}</span><span className="text-accent">→</span></div>
+                {line&&<span className="text-xs text-muted">{line.note==='Graded out'?'Graded out · ':''}{line.pts} PTS · {line.reb} REB · {line.ast} AST</span>}
+              </a>;
+            }):<EmptyText>No games for your picks in {SEASON_NAME[season]} yet. {statSeason!==season&&<a className={action} href={viewHash(statSeason,'my-pact')}>View {SEASON_NAME[statSeason]} →</a>}</EmptyText>}
+          </section>
+
+          {player&&<section className={panel}>
+            <PanelHead title="Career history" sub="Regular season · By season"/>
+            {SEASONS.some(s=>seasons[s].players.some(p=>p.player===player))?<div className="overflow-x-auto"><table className="w-full text-left text-sm nums"><thead className="text-xs text-muted"><tr>{['Season','GP','PTS','REB','AST','GMSC'].map(x=><th className="px-1 py-2 sm:px-2" key={x}>{x}</th>)}</tr></thead><tbody>{SEASONS.slice().reverse().map(s=>{
+              const row=seasons[s].players.find(p=>p.player===player);
+              return row?<tr className="border-t border-line" key={s}><td className="px-1 py-3 sm:px-2"><a className="font-bold text-accent" href={playerHash(s,player)}>S{s.slice(1)}</a></td>{[row.gp,fmt(row.pts),fmt(row.reb),fmt(row.ast),fmt(row.gs)].map((v,i)=><td className="px-1 py-3 sm:px-2" key={i}>{v}</td>)}</tr>:null;
+            })}</tbody></table></div>:<EmptyText>Career history begins with your first game.</EmptyText>}
+          </section>}
+          {player&&<section className={panel}>
+            <PanelHead title="Milestone chase" sub="Career · Regular season & playoffs"><a href={viewHash(season,'records-milestones')} className={action}>All →</a></PanelHead>
+            {goals.length?goals.map(g=><div key={g.stat} className="mb-3 last:mb-0"><div className="mb-1 flex justify-between text-sm"><b>{g.mark} {g.label}</b><span className="nums text-muted">{g.total}/{g.mark}</span></div><Meter label={g.label+' milestone'} value={g.total/g.mark}/><p className="mt-1 text-xs text-muted">{g.mark-g.total} to go</p></div>):<EmptyText>{careerRow?'No remaining tracked milestone for this player.':'Play games to start tracking career totals.'}</EmptyText>}
+          </section>}
+        </div>
+        <div className="grid min-w-0 gap-5">
+          {player&&<section className={panel}>
+            <PanelHead title="My contract" sub="Season 4 · Posted contract books"><a className={action} href="#s4-league-contracts">Books →</a></PanelHead>
+            {member.conflict?<EmptyText>Multiple active entries found. A commissioner needs to verify the sheet.</EmptyText>:member.deal?<div className="rounded-lg bg-soft p-4">
+              <div className="flex items-center justify-between gap-2"><span className="font-bold">{member.deal.sheet.team}</span><span className="text-xs font-semibold text-muted">{member.deal.row[4]==='ok'?'Posted':'Check sheet'}</span></div>
+              <div className="mt-2 font-display text-4xl font-extrabold">{member.deal.row[3]||'–'}</div><p className="text-xs uppercase tracking-wide text-muted">Remaining</p><p className="mt-2 break-words text-sm font-semibold">{member.deal.row[2]}</p>
+            </div>:<EmptyText>{member.captain?'You are listed as a captain.':member.freeAgent?'Listed as a free agent.':'No verified active contract on the current sheets.'}</EmptyText>}
+          </section>}
+
+          {team&&<section className={panel}>
+            <PanelHead title={team} sub={SEASON_NAME[season]+(followed?' · Following':' · Team overview')}><TeamMark team={team} className="h-10 w-10"/></PanelHead>
+            {standing?.gp?<div className="mb-4 grid grid-cols-3 gap-2 rounded-lg bg-soft p-3 text-center">{[['Record',standing.w+'–'+standing.l],['Rank',place?'#'+place:'–'],['Last 5',lastN(teamResults(data,team))]].map(([l,v])=><div key={l}><p className="text-xs text-muted">{l}</p><p className={tabular+' text-xl'}>{v}</p></div>)}</div>:<p className="mb-4 text-xs text-muted">No regular-season record yet.</p>}
+            {sheet&&sheet.used!=null&&sheet.cap!=null&&<div className="mb-4"><div className="mb-2 flex justify-between text-sm font-semibold"><span>Token budget</span><span>{sheet.used}/{sheet.cap}</span></div><Meter value={sheet.cap?sheet.used/sheet.cap:0} label="Tokens used"/><p className="mt-1 text-xs text-muted">{sheet.cap-sheet.used} tokens remaining · Posted sheet</p></div>}
+            <div className="space-y-2">
+              {sheet?roster.map((r,i)=><div className="flex justify-between gap-3 text-sm" key={i}>{r[1]?<span className="min-w-0 break-words font-semibold">{r[1]}</span>:<span className="text-muted">Unverified player</span>}<span className="shrink-0 text-muted">{r[3]||'–'}</span></div>):historical.slice(0,8).map(p=><a className="block break-words text-sm font-semibold hover:text-accent" key={p.player} href={playerHash(season,p.player)}>{p.player}</a>)}
+            </div>
+            <a className={action+' mt-4'} href={standing?.gp?teamHash(season,team):viewHash(season,'league-rosters')}>Full team view →</a>
+            {member.captain&&team===member.team&&season==='s4'&&<div className="mt-4 border-t border-line pt-3"><p className="mb-2 text-xs font-bold uppercase text-muted">Captain planning</p><a className={action} href="#s4-league-trade">Trade Machine →</a></div>}
+          </section>}
+          {player&&<section className={panel}>
+            <PanelHead title="Trophy case" sub={honors.length+' recorded honors'}><a href={viewHash(season,'records-legacy')} className={action}>Legacy →</a></PanelHead>
+            {honors.length?<div className="space-y-2">{honors.slice(0,6).map((a,i)=><div className="flex justify-between gap-2 rounded-lg border border-line bg-soft px-3 py-2" key={i}><span className="font-semibold text-sm">{a.name}</span><span className="shrink-0 text-xs font-bold text-accent">{a.s.toUpperCase()}</span></div>)}{honors.length>6&&<p className="text-xs text-muted">+{honors.length-6} more on the player profile</p>}</div>:<EmptyText>No recorded awards or titles yet.</EmptyText>}
+          </section>}
+          <section className={panel}>
+            <PanelHead title="League activity" sub="Recent published moves · All seasons"><a className={action} href={viewHash('s4','league-moves')}>All →</a></PanelHead>
+            {activity.length?activity.map((tx,i)=><div className="border-t border-line py-2 text-sm" key={i}><p className="text-xs text-muted">{tx.d}</p><p className="mt-1 font-bold">{tx.team} · {tx.type}</p><p className="break-words text-xs text-muted">{tx.who.filter(p=>players.includes(p)).join(' · ')}</p></div>):<EmptyText>No matching transactions recorded.</EmptyText>}
+          </section>
+        </div>
+      </div>
     </>}
   </div>;
 }
