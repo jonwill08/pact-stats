@@ -22,7 +22,6 @@ import { PlayoffRuns } from './pages/PlayoffRuns';
 import { Offseason } from './pages/Offseason';
 import { FreeAgents } from './pages/FreeAgents';
 import { Awards, Contracts, Leaders, Rosters, Transactions } from './pages/LeaguePages';
-import { AwardRaces } from './pages/AwardRaces';
 import { Newsroom, StoryPage } from './pages/Newsroom';
 import { AuthorPage } from './pages/AuthorPage';
 
@@ -103,9 +102,6 @@ function Router() {
         break;
       case 'league-awards':
         page = <Awards />;
-        break;
-      case 'network-races':
-        page = <AwardRaces />;
         break;
       case 'league-leaders':
         page = <Leaders />;

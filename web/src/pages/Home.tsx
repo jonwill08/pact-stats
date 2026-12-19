@@ -348,7 +348,7 @@ export function Home() {
             <a className="hit font-semibold text-accent" href={viewHash(nextSeason ?? CURRENT, 'league-free-agents')}>Free agents</a>
             <a className="hit font-semibold text-accent" href={viewHash(offseason ? 's4' : champSeason, 'league-contracts')}>Contracts</a>
             <a className="hit font-semibold text-accent" href={viewHash(nextSeason ?? CURRENT, 'league-news')}>Newsroom</a>
-            <a className="hit font-semibold text-accent" href={viewHash(champSeason, 'network-races')}>Award Races</a>
+            <a className="hit font-semibold text-accent" href={viewHash(champSeason, 'league-awards/races')}>Award Races</a>
             <a className="hit font-semibold text-accent" href={viewHash(nextSeason ?? CURRENT, 'league-moves')}>Transactions</a>
           </span>
         </div>
@@ -492,7 +492,6 @@ export function Home() {
         )}
 
         <AwardRaceFrontrunners season={champSeason} />
-        {nextSeason && <AwardRaceFrontrunners season={nextSeason} />}
 
         <div className="grid gap-4 lg:grid-cols-2">
           <section className="rounded-xl border border-line bg-panel p-4 shadow-card">

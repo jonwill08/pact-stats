@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
-import { CURRENT, SEASONS, SEASON_NAME, type Contract, type SeasonKey, type TaggedGame } from '../types';
+import { CURRENT, SEASONS, SEASON_NAME, prevSeason, type Contract, type SeasonKey, type TaggedGame } from '../types';
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
-import { viewHash } from '../lib/hash';
+import { awardsHash, newsHash, trophyHash, viewHash, type AwardTab } from '../lib/hash';
+import { AwardRaces } from './AwardRaces';
+import { awardHonorLeaders, defaultAwardTab } from '../lib/awardRaces';
 import { CHAMPION } from '../lib/awards';
 import { career, tagGames } from '../lib/career';
 import { cx, fmt, shortTeam } from '../lib/format';
@@ -10,25 +12,48 @@ import { SeasonRosterCard } from '../components/SeasonRosterCard';
 import { Card, Empty, PageHead, PlayerLink, Rich, Seg, TeamLink, teamPillClass } from '../components/ui';
 import { useThemeTeam } from '../data/TeamTheme';
 
-/** Official awards only. Unofficial ladders live on Pact Network → Award Races. */
+
 function SeasonAwardRecord({ season }: { season: SeasonKey }) {
-  return (
-    <div>
-      <PageHead
-        kicker="League"
-        title={SEASON_NAME[season] + ' awards'}
-        sub="Official winners, voting, and accomplishments. Rankings on Pact Network never decide these."
-      />
-      <Empty>
-        {SEASON_NAME[season]} official awards have not been recorded. The commissioner vote is unchanged.
-        {' '}Unofficial in-season ladders are on{' '}
-        <a className="text-accent" href={viewHash(season, 'network-races')}>Pact Network → Award Races</a>.
-      </Empty>
-    </div>
-  );
+  const previous = prevSeason(season);
+  return <Empty>
+    {SEASON_NAME[season]} official awards have not been recorded.
+    {previous && <> Browse <a className="text-accent" href={awardsHash(previous, 'official')}>{SEASON_NAME[previous]} official winners</a>.</>}
+  </Empty>;
 }
 
 export function Awards() {
+  const { consts, seasons } = useLeague();
+  const route = useRoute();
+  const season = route.season;
+  const tab = (route.kind === 'view' ? route.awardTab : undefined) ?? defaultAwardTab(season, seasons[season]);
+  const tabs: { id: AwardTab; label: string }[] = [
+    { id: 'races', label: 'Award Races' },
+    { id: 'official', label: 'Official Awards' },
+    { id: 'all-time', label: 'All-Time Leaders' },
+  ];
+  return <div className="min-w-0">
+    <PageHead kicker="League" title="Awards Center" sub="Follow the races, revisit official winners, and explore career honors.">
+      <a href={newsHash(season, 'award')} className="hit rounded-md border border-line px-3 py-1.5 text-sm font-semibold text-accent">Award coverage →</a>
+    </PageHead>
+    <nav aria-label="Awards Center" className="mb-4 flex flex-wrap gap-1 rounded-md border border-line bg-elev p-1">
+      {tabs.map(t => <a key={t.id} href={awardsHash(season, t.id)} aria-current={tab === t.id ? 'page' : undefined} className={cx('hit flex-1 whitespace-nowrap rounded px-3 py-2 text-center text-sm font-semibold', tab === t.id ? 'bg-accent text-ink' : 'text-muted hover:text-fg')}>{t.label}</a>)}
+    </nav>
+    {tab === 'races' ? <AwardRaces key={season} /> : tab === 'official' ? <OfficialAwards /> : <Card>
+      <h2 className="font-display text-xl font-bold uppercase">Career award leaders</h2>
+      <p className="mb-3 text-sm text-muted">Across all seasons, regardless of the season selector. One count per official player honor; excludes team titles and projections.</p>
+      <ol className="divide-y divide-line">
+        {awardHonorLeaders(consts).map((r, i) => <li key={r.player} className="flex items-center gap-3 py-3">
+          <span className="nums w-6 shrink-0 text-muted">{i + 1}</span>
+          <div className="min-w-0 flex-1"><PlayerLink name={r.player} season={r.latestSeason} /><p className="text-xs text-muted">{r.breakdown.join(' · ')}</p></div>
+          <span className="nums font-display text-xl font-bold text-gold">{r.total}</span>
+          <a className="hit shrink-0 text-xs font-semibold text-accent" href={trophyHash(r.latestSeason, r.player)}>Trophy case →</a>
+        </li>)}
+      </ol>
+    </Card>}
+  </div>;
+}
+
+function OfficialAwards() {
   const { consts } = useLeague();
   const { season } = useRoute();
   if (season !== 's1' && season !== 's2' && season !== 's3') {
@@ -41,9 +66,8 @@ export function Awards() {
         <PageHead
           kicker="League"
           title="Season 3 awards"
-          sub="Official results. Voted by a blind panel of five AI models (Claude, ChatGPT, DeepSeek, Grok and Gemini), one ballot each, from an anonymized regular-season stat sheet without matchup-based defensive stats. MVP points 10-7-5-3-1, other awards 5-3-1. Unofficial ladders are on Pact Network → Award Races."
+          sub="Official results. Voted by a blind panel of five AI models (Claude, ChatGPT, DeepSeek, Grok and Gemini), one ballot each, from an anonymized regular-season stat sheet without matchup-based defensive stats. MVP points 10-7-5-3-1, other awards 5-3-1."
         >
-          <a href={viewHash('s3', 'network-races')} className="hit rounded-md border border-line bg-soft px-3 py-1.5 text-sm font-semibold text-accent">Award Races →</a>
         </PageHead>
         {CHAMPION.s3 && (
           <Card className="mb-3 border-gold">
@@ -74,11 +98,10 @@ export function Awards() {
   if (season === 's1') {
     return (
       <div>
-        <PageHead kicker="League" title="Season 1 awards" sub="Final results, voted by the league. Unofficial ladders are on Pact Network → Award Races.">
-          <a href={viewHash('s1', 'network-races')} className="hit rounded-md border border-line bg-soft px-3 py-1.5 text-sm font-semibold text-accent">Award Races →</a>
+        <PageHead kicker="League" title="Season 1 awards" sub="Final results, voted by the league.">
         </PageHead>
         <div className="grid gap-3 md:grid-cols-2">
-          {consts.AW.map((a) => (
+          {consts.AW.filter(a => a.final !== false).map((a) => (
             <Card key={a.name} className={a.team ? 'border-gold' : ''}>
               <h2 className="font-display text-lg font-bold uppercase">{a.name}</h2>
               {a.team ? <p className="mt-2 font-display text-3xl font-extrabold uppercase text-gold">{a.team}</p> : (
@@ -96,15 +119,14 @@ export function Awards() {
   }
   return (
     <div>
-      <PageHead kicker="League" title="Season 2 awards" sub="Voted by the league. Team EJ won the title. Unofficial ladders are on Pact Network → Award Races.">
-        <a href={viewHash('s2', 'network-races')} className="hit rounded-md border border-line bg-soft px-3 py-1.5 text-sm font-semibold text-accent">Award Races →</a>
+      <PageHead kicker="League" title="Season 2 awards" sub="Voted by the league. Team EJ won the title.">
       </PageHead>
       <Card className="mb-3 border-gold">
         <h2 className="font-display text-lg font-bold uppercase">Champions</h2>
         <p className="mt-2 font-display text-3xl font-extrabold uppercase text-gold">{CHAMPION.s2}</p>
       </Card>
       <div className="grid gap-3 md:grid-cols-2">
-        {consts.AW2O.map((a) => (
+        {consts.AW2O.filter(a => !a.pending).map((a) => (
           <Card key={a.name}>
             <h2 className="font-display text-lg font-bold uppercase">{a.name}</h2>
             <ol className="mt-2 space-y-1 text-sm">

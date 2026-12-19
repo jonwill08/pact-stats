@@ -6,7 +6,7 @@ import { type ReactNode } from 'react';
 import { CURRENT, SEASON_NAME, SEASONS, type SeasonKey } from '../types';
 import { useLeague } from '../data/LeagueContext';
 import { cx, shortTeam } from '../lib/format';
-import { authorHash, gameHash, newsHash, parseRoute, playerHash, teamHash, trophyHash, viewHash } from '../lib/hash';
+import { authorHash, awardsHash, gameHash, newsHash, parseRoute, playerHash, teamHash, trophyHash, viewHash } from '../lib/hash';
 import { useRoute } from '../lib/useRoute';
 import { PactMark } from './ui';
 import { buildBracket } from '../lib/bracket';
@@ -71,7 +71,6 @@ const NAV: { id: string; label: string; pages: { id: string; label: string }[] }
     label: 'League',
     pages: [
       { id: 'league-news', label: 'Newsroom' },
-      { id: 'network-races', label: 'Award Races' },
       { id: 'league-awards', label: 'Awards' },
       { id: 'league-leaders', label: 'Leaders' },
       { id: 'league-rosters', label: 'Rosters' },
@@ -94,6 +93,7 @@ function goSeason(next: SeasonKey) {
   else if (r.kind === 'author') location.hash = authorHash(next, r.id);
   else if (r.view === 'league-trade' && next !== 's4') location.hash = viewHash(next, next === 's1' ? 'league-rosters' : 'league-contracts');
   else if (r.view === 'home') location.hash = `#${next}-home`;
+  else if (r.view === 'league-awards') location.hash = awardsHash(next, r.awardTab);
   else if (r.view === 'league-news') location.hash = newsHash(next, r.filter ?? 'all');
   else location.hash = viewHash(next, r.view || 'home');
 }

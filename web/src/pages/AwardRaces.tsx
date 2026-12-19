@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { SEASON_NAME, type SeasonKey } from '../types';
+import { CHAMPION } from '../lib/awards';
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
-import { authorHash, viewHash } from '../lib/hash';
+import { awardsHash, newsHash } from '../lib/hash';
 import {
   buildSeasonRaces,
   officialAwardsOf,
@@ -15,7 +16,6 @@ import {
 } from '../lib/awardRaces';
 import type { RankMove } from '../lib/rankMove';
 import { Card, Empty, PageHead, PlayerLink } from '../components/ui';
-import { JournalistMark } from '../components/JournalistMark';
 import { cx, fmt } from '../lib/format';
 
 export function MoveMark({ move }: { move: RankMove }) {
@@ -62,7 +62,7 @@ function useSeasonRaces(season: SeasonKey): SeasonRaces {
   );
 }
 
-function LadderList({ rows, empty }: { rows: LadderRow[]; empty: string }) {
+function LadderList({ rows, empty, season }: { rows: LadderRow[]; empty: string; season: SeasonKey }) {
   if (!rows.length) return <p className="text-sm text-muted">{empty}</p>;
   return (
     <ol className="space-y-2">
@@ -72,7 +72,7 @@ function LadderList({ rows, empty }: { rows: LadderRow[]; empty: string }) {
             <span className="nums w-5 shrink-0 text-xs text-muted">{r.rank}</span>
             <span className="min-w-0">
               <span className="flex min-w-0 items-center gap-1.5">
-                <PlayerLink name={r.name} className="min-w-0 truncate" />
+                <PlayerLink name={r.name} season={season} className="min-w-0 truncate" />
                 <MoveMark move={r.move} />
               </span>
               <span className="block truncate text-xs text-muted">{r.supporting}</span>
@@ -100,19 +100,19 @@ function BoardCard({ board, season }: { board: RaceBoard; season: SeasonKey }) {
         <div className="mt-3 flex items-center justify-between gap-3 rounded-md bg-soft px-3 py-2">
           <div>
             <div className="text-[10px] font-semibold uppercase tracking-wider text-muted">Current</div>
-            <PlayerLink name={board.rows[0].name} />
+            <PlayerLink name={board.rows[0].name} season={season} />
           </div>
           <RankSpark history={board.rows[0].history} />
         </div>
       )}
       <div className="mt-3">
-        <LadderList rows={board.rows} empty="Nobody qualifies yet." />
+        <LadderList season={season} rows={board.rows} empty="Nobody qualifies yet." />
       </div>
       {board.honorable.length > 0 && (
         <div className="mt-4 border-t border-line pt-3">
           <h3 className="text-[10px] font-bold uppercase tracking-wider text-muted">Honorable mentions</h3>
           <div className="mt-2">
-            <LadderList rows={board.honorable} empty="" />
+            <LadderList season={season} rows={board.honorable} empty="" />
           </div>
         </div>
       )}
@@ -122,7 +122,7 @@ function BoardCard({ board, season }: { board: RaceBoard; season: SeasonKey }) {
           <ul className="mt-2 space-y-1 text-sm">
             {board.emerging.map((e) => (
               <li key={e.name}>
-                <PlayerLink name={e.name} />
+                <PlayerLink name={e.name} season={season} />
                 <span className="block text-xs text-muted">{e.note}</span>
               </li>
             ))}
@@ -131,9 +131,8 @@ function BoardCard({ board, season }: { board: RaceBoard; season: SeasonKey }) {
       )}
       <div className="mt-4 border-t border-line pt-3">
         <div className="flex items-center gap-2 text-sm">
-          <JournalistMark id={board.analysis.authorId} className="h-7 w-7" />
-          <a className="hit font-semibold text-accent" href={authorHash(season, board.analysis.authorId)}>{board.analysis.author}</a>
-          <span className="text-xs text-muted">{board.analysis.column} · AI columnist</span>
+          <span className="font-semibold">{board.analysis.author}</span>
+          <span className="text-xs text-muted">{board.analysis.column} · automatic, not an editorial</span>
         </div>
         {board.analysis.paragraphs.map((p) => (
           <p key={p} className="mt-2 text-sm leading-relaxed text-muted">{p}</p>
@@ -142,7 +141,7 @@ function BoardCard({ board, season }: { board: RaceBoard; season: SeasonKey }) {
       {board.officialWinners.length > 0 && (
         <p className="mt-3 text-xs text-muted">
           Official {board.title}: {board.officialWinners.join(', ')}. Recorded on{' '}
-          <a className="text-accent" href={viewHash(season, 'league-awards')}>League → Awards</a>.
+          <a className="text-accent" href={awardsHash(season, 'official')}>League → Awards</a>.
         </p>
       )}
     </Card>
@@ -151,7 +150,7 @@ function BoardCard({ board, season }: { board: RaceBoard; season: SeasonKey }) {
 
 export function AwardRaceFrontrunners({ season, compact = false }: { season: SeasonKey; compact?: boolean }) {
   const races = useSeasonRaces(season);
-  const href = viewHash(season, 'network-races');
+  const href = awardsHash(season, 'races');
   if (!races.started) {
     return (
       <Card>
@@ -163,25 +162,24 @@ export function AwardRaceFrontrunners({ season, compact = false }: { season: Sea
     );
   }
   const leads = raceFrontrunners(races);
-  const titles = ['MVP', 'DPOY', 'Newcomer', 'MIP'];
   return (
     <section className={compact ? '' : 'rounded-lg border border-line bg-panel p-4 shadow-card'}>
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <div className="kicker">Pact Network</div>
           <h2 className="font-display text-2xl font-extrabold uppercase italic tracking-wide">Award race frontrunners</h2>
-          <p className="mt-1 text-xs text-muted">Unofficial. From {races.gamesLogged} logged regular-season games.</p>
+          <p className="mt-1 text-xs text-muted">{SEASON_NAME[season]} · {CHAMPION[season] ? "Historical projection" : "Unofficial"} · {races.gamesLogged} logged regular-season games.</p>
         </div>
         <a href={href} className="hit text-sm font-semibold text-accent">Full ladders →</a>
       </div>
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-        {leads.map((row, i) => (
-          <li key={row.name + titles[i]} className="rounded-md border border-line bg-soft px-3 py-2">
+        {leads.map((row) => (
+          <li key={row.name + row.raceId} className="rounded-md border border-line bg-soft px-3 py-2">
             <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-muted">
-              <span>{titles[i]}</span>
+              <span>{row.raceTitle}</span>
               <MoveMark move={row.move} />
             </div>
-            <PlayerLink name={row.name} className="mt-1 block" />
+            <PlayerLink name={row.name} season={season} className="mt-1 block" />
             <div className="mt-1 flex items-center justify-between gap-2">
               <span className="nums text-xs text-muted">{row.value}</span>
               <RankSpark history={row.history} />
@@ -195,7 +193,7 @@ export function AwardRaceFrontrunners({ season, compact = false }: { season: Sea
 
 export function PlayerAwardRaces({ name, season }: { name: string; season: SeasonKey }) {
   const races = useSeasonRaces(season);
-  const href = viewHash(season, 'network-races');
+  const href = awardsHash(season, 'races');
   if (!races.started) {
     return (
       <Card>
@@ -210,7 +208,7 @@ export function PlayerAwardRaces({ name, season }: { name: string; season: Seaso
     <Card>
       <div className="flex flex-wrap items-end justify-between gap-2">
         <h2 className="font-display text-xl font-bold uppercase">Award race movement</h2>
-        <a href={href} className="hit text-xs font-semibold text-accent">Pact Network ladders →</a>
+        <a href={href} className="hit text-xs font-semibold text-accent">Award Center →</a>
       </div>
       <p className="mt-1 text-xs text-muted">Unofficial projections beside official career hardware on this page. {RACE_DISCLAIMER}</p>
       {lines.length ? (
@@ -223,7 +221,7 @@ export function PlayerAwardRaces({ name, season }: { name: string; season: Seaso
                   {l.move && <MoveMark move={l.move} />}
                   {l.officialWinner && <span className="rounded border border-gold px-1.5 py-px text-[10px] font-bold uppercase text-gold">Official</span>}
                 </div>
-                <p className="text-xs text-muted">{l.eligible ? (l.rank ? `#${l.rank} · ${l.value}` : 'Qualified, outside this ladder') : l.eligibilityNote}</p>
+                <p className="text-xs text-muted">{l.eligible ? (l.rank ? `#${l.rank} · ${l.value}` : 'Qualified, outside this projection') : l.eligibilityNote}</p>
               </div>
               <RankSpark history={l.history} />
             </li>
@@ -238,7 +236,7 @@ export function PlayerAwardRaces({ name, season }: { name: string; season: Seaso
 
 export function MyPactAwardRaces({ player, season }: { player: string; season: SeasonKey }) {
   const races = useSeasonRaces(season);
-  const href = viewHash(season, 'network-races');
+  const href = awardsHash(season, 'races');
   if (!races.started) {
     return (
       <section className="min-w-0 rounded-xl border border-line bg-panel p-4 sm:p-5">
@@ -257,7 +255,7 @@ export function MyPactAwardRaces({ player, season }: { player: string; season: S
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 className="font-display text-2xl font-extrabold uppercase italic">Award races</h2>
-          <p className="mt-1 text-xs text-muted">Your unofficial rank, eligibility, and progress. {RACE_DISCLAIMER}</p>
+          <p className="mt-1 text-xs text-muted">Your unofficial rank and projection eligibility. {RACE_DISCLAIMER}</p>
         </div>
         <a href={href} className="hit text-sm font-bold text-accent">Ladders →</a>
       </div>
@@ -274,7 +272,7 @@ export function MyPactAwardRaces({ player, season }: { player: string; season: S
       {elig && (
         <div className="mt-3">
           <div className="mb-1 flex justify-between text-xs font-semibold">
-            <span>Qualifying games</span>
+            <span>Projection qualifying games</span>
             <span className="nums">{elig.gp}/{elig.needed}</span>
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-soft" role="progressbar" aria-label="Award race qualifying progress" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
@@ -308,16 +306,16 @@ export function AwardRaces() {
     return (
       <div>
         <PageHead
-          kicker="Pact Network"
-          title="Award Races"
+          kicker="Awards Center"
+          title={SEASON_NAME[season] + " races"}
           sub={`${SEASON_NAME[season]} races have not started. Pact games are logged when two teams play; there is no schedule. ${RACE_DISCLAIMER}`}
         />
         <Empty>
-          No {SEASON_NAME[season]} regular-season games are logged, so this ladder has no rankings, movement, or journalist copy.
+          No {SEASON_NAME[season]} regular-season games are logged, so this ladder has no rankings or movement.
           {season !== 's3' && (
-            <span> Historical ladders live on <a className="text-accent" href={viewHash('s3', 'network-races')}>Season 3 Award Races</a>.</span>
+            <span> Historical ladders live on <a className="text-accent" href={awardsHash('s3', 'races')}>Season 3 Award Races</a>.</span>
           )}
-          {' '}Official awards stay on <a className="text-accent" href={viewHash(season, 'league-awards')}>League → Awards</a>.
+          {' '}Official awards stay on <a className="text-accent" href={awardsHash(season, 'official')}>League → Awards</a>.
         </Empty>
       </div>
     );
@@ -326,11 +324,11 @@ export function AwardRaces() {
   return (
     <div className="min-w-0">
       <PageHead
-        kicker="Pact Network"
-        title="Award Races"
-        sub={`Current and previous rankings from ${races.gamesLogged} logged regular-season games (${races.previousGamesLogged} in the previous snapshot). Qualifying line: ${races.qualifyMin}+ games. ${RACE_DISCLAIMER}`}
+        kicker="Awards Center"
+        title={SEASON_NAME[season] + " races"}
+        sub={`Latest and previous game rankings from ${races.gamesLogged} logged regular-season games (${races.previousGamesLogged} in the previous snapshot). Projection cutoff: ${races.qualifyMin}+ games (not the official ballot minimum). Movement is reconstructed after each logged game, not archived weekly. ${RACE_DISCLAIMER}`}
       >
-        <a href={viewHash(season, 'league-awards')} className="hit rounded-md border border-line bg-soft px-3 py-1.5 text-sm font-semibold text-accent">Official awards →</a>
+        <a href={newsHash(season, 'award')} className="hit rounded-md border border-line bg-soft px-3 py-1.5 text-sm font-semibold text-accent">Newsroom coverage →</a>
       </PageHead>
 
       {races.boards[0] && (

@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { normalizeSeason } from '../data/load.ts';
-import type { Game, SeasonData, SeasonKey } from '../types.ts';
+import type { Consts, Game, SeasonData, SeasonKey } from '../types.ts';
 import { awardPoints, scoreLegacy, type LegacyGame, type LegacyInput, type LegacyPlayer } from './legacy.ts';
 import {
   buildSeasonRaces,
+  defaultAwardTab,
+  awardHonorLeaders,
   gamesBeforeLast,
   officialAwardsOf,
   playerRaceLines,
@@ -236,4 +238,34 @@ test('frontrunners are the current leaders of the headline races', () => {
   const leads = raceFrontrunners(races);
   assert.ok(leads.length >= 1);
   assert.equal(leads[0].name, races.boards.find((b) => b.id === 'mvp')!.rows[0].name);
+});
+
+test('awards default to official results in offseason or completed seasons, races during play', () => {
+  assert.equal(defaultAwardTab('s3', season([g1])), 'official');
+  assert.equal(defaultAwardTab('s4', season([])), 'official');
+  assert.equal(defaultAwardTab('s4', season([g1])), 'races');
+});
+
+test('a missing newcomer does not relabel the MIP frontrunner', () => {
+  const races = buildSeasonRaces('s3', league({ s2: [g1], s3: [g1, g2] }));
+  const leads = raceFrontrunners(races);
+  assert.equal(leads.some(l => l.raceId === 'newcomer'), false);
+  assert.equal(leads.find(l => l.raceId === 'mip')?.raceTitle, 'Most Improved');
+});
+
+test('player cannot be projected on both All-Pact teams', () => {
+  const races = buildSeasonRaces('s3', league({ s3: [g1] }));
+  const lines = playerRaceLines(races, 'Star');
+  assert.ok(lines.find(l => l.id === 'all-pact-1')?.rank);
+  assert.equal(lines.find(l => l.id === 'all-pact-2')?.rank, null);
+});
+
+test('career award leaders count official honors once, excluding titles and pending awards', () => {
+  const c = {
+    S1CHAMPS: ['Star'], S2CHAMPS: [], S3CHAMPS: [],
+    AW: [{ name: 'MVP', final: true, players: [['Star', '']] }, { name: 'DPOY', final: false, players: [['Future', '']] }],
+    AW2O: [{ name: 'MVP', w: ['Star'] }, { name: 'MVP', w: ['Star'] }, { name: 'Most Improved', w: ['Future'], pending: true }],
+    AW3O: [{ name: 'All-Pact 1st Team', w: ['Star', 'Guard'] }],
+  } as unknown as Consts;
+  assert.deepEqual(awardHonorLeaders(c).map(r => [r.player, r.total]), [['Star', 3], ['Guard', 1]]);
 });

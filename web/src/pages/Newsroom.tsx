@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { SEASONS, SEASON_NAME, prevSeason } from '../types';
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
-import { authorHash, gameHash, newsHash, playerHash, storyHash, teamHash, type NewsFilter } from '../lib/hash';
+import { authorHash, awardsHash, gameHash, newsHash, playerHash, storyHash, teamHash, type NewsFilter } from '../lib/hash';
 import {
   buildNewsroom,
   extraBody,
@@ -313,13 +313,15 @@ export function Newsroom() {
         ))}
       </nav>
 
+      {kind === 'award' && <a className="hit mb-4 inline-block text-sm font-semibold text-accent" href={awardsHash(season)}>Awards Center →</a>}
       {feed.emptyGames && kind === 'all' && (
         <p className="mb-4 text-sm text-muted">No {SEASON_NAME[season]} games logged yet. Transactions below are from the recorded league log.</p>
       )}
 
       {showEmptyFilter && (
         <Empty>
-          {feed.emptyGames && kind !== 'all' && kind !== 'transaction' && kind !== 'editorial'
+          {kind === 'award' && <a className="hit mb-4 inline-block text-sm font-semibold text-accent" href={awardsHash(season)}>Awards Center →</a>}
+      {feed.emptyGames && kind !== 'all' && kind !== 'transaction' && kind !== 'editorial'
             ? `No ${FILTERS.find((f) => f.id === kind)?.label.toLowerCase()} stories for ${SEASON_NAME[season]} until games are logged.`
             : `No ${kind === 'all' ? '' : FILTERS.find((f) => f.id === kind)?.label.toLowerCase() + ' '}stories for ${SEASON_NAME[season]} yet.`}
         </Empty>

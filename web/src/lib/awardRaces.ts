@@ -1,13 +1,14 @@
 import type { Consts, Game, SeasonData, SeasonKey } from '../types.ts';
-import { prevSeason, SEASON_NAME, seasonsThroughKey } from '../types.ts';
-import { awardRaceLists, snapshotSeason, type RaceList, type RaceListRow } from './awards.ts';
+import { SEASONS, prevSeason, SEASON_NAME, seasonsThroughKey } from '../types.ts';
+import { CHAMPION, awardRaceLists, snapshotSeason, type RaceList, type RaceListRow } from './awards.ts';
 import { rankMove, type RankMove } from './rankMove.ts';
 import { qualifyMin } from './standings.ts';
-import { JOURNALIST_BY_ID } from './journalists.ts';
+import { playerHonors, TROPHIES } from './trophies.ts';
+import type { AwardTab } from './hash.ts';
 import { awardPoints } from './legacy.ts';
 
 export const RACE_DISCLAIMER =
-  'Pact Network Award Races are unofficial projections from logged regular-season games. They never decide winners, trophies, contract eligibility, or Legacy scores. Official awards stay on League → Awards.';
+  'Pact Network Award Races are unofficial projections from logged regular-season games. They never decide winners, trophies, contract eligibility, or Legacy scores. Official results are recorded separately.';
 
 export type OfficialWinner = { name: string; winners: string[] };
 
@@ -116,7 +117,7 @@ export function priorPlayersOf(seasons: Record<SeasonKey, SeasonData>, season: S
 
 export function officialAwardsOf(season: SeasonKey, consts: Pick<Consts, 'AW' | 'AW2O' | 'AW3O'>): OfficialWinner[] {
   if (season === 's1') {
-    return consts.AW.filter((a) => !a.team).map((a) => ({ name: a.name, winners: a.players.map((p) => p[0]) }));
+    return consts.AW.filter((a) => !a.team && a.final !== false).map((a) => ({ name: a.name, winners: a.players.map((p) => p[0]) }));
   }
   const rows = season === 's2' ? consts.AW2O : season === 's3' ? consts.AW3O : [];
   return rows.filter((a) => !a.pending).map((a) => ({ name: a.name, winners: (a.w || []).map((n) => n.replace(/^~/, '')) }));
@@ -191,8 +192,6 @@ function emergingFor(list: RaceList, pool: Eligibility[]): EmergingRow[] {
 }
 
 function analyze(list: RaceList, published: LadderRow[], emerging: EmergingRow[], gamesLogged: number, season: SeasonKey, official: string[]): RaceAnalysis {
-  const sable = JOURNALIST_BY_ID['sable-quinton'];
-  const ione = JOURNALIST_BY_ID['ione-march'];
   const paragraphs: string[] = [];
   const lead = published[0];
   if (!lead) {
@@ -201,7 +200,7 @@ function analyze(list: RaceList, published: LadderRow[], emerging: EmergingRow[]
     );
   } else {
     paragraphs.push(
-      `${lead.name} leads the unofficial ${list.title} ladder at ${lead.value} after ${gamesLogged} logged regular-season games.`,
+      `${lead.name} is the top listed player on the unofficial ${list.title} ladder at ${lead.value} after ${gamesLogged} logged regular-season games.`,
     );
     const climber = published
       .filter((r) => r.move.kind === 'up')
@@ -217,14 +216,14 @@ function analyze(list: RaceList, published: LadderRow[], emerging: EmergingRow[]
   }
   if (official.length) {
     paragraphs.push(
-      `${ione.name}: The official ${list.title} record is ${official.join(', ')}. That vote is separate from this Pact Network ladder.`,
+      `The official ${list.title} record is ${official.join(', ')}. That vote is separate from this Pact Network ladder.`,
     );
   }
   return {
-    authorId: sable.id,
-    author: sable.name,
-    column: sable.column,
-    desk: sable.desk,
+    authorId: "calculated",
+    author: "Calculated analysis",
+    column: "From the box scores",
+    desk: "Stats",
     paragraphs,
   };
 }
@@ -329,12 +328,12 @@ export function buildSeasonRaces(
   };
 }
 
-export function raceFrontrunners(races: SeasonRaces): LadderRow[] {
+export function raceFrontrunners(races: SeasonRaces): (LadderRow & { raceId: string; raceTitle: string })[] {
   const ids = ['mvp', 'dpoy', 'newcomer', 'mip'];
-  const out: LadderRow[] = [];
+  const out: (LadderRow & { raceId: string; raceTitle: string })[] = [];
   for (const id of ids) {
-    const row = races.boards.find((b) => b.id === id)?.rows[0];
-    if (row) out.push(row);
+    const board = races.boards.find((b) => b.id === id);
+    if (board && board.rows[0]) out.push({ ...board.rows[0], raceId: id, raceTitle: board.title });
   }
   return out;
 }
@@ -345,14 +344,17 @@ export function playerRaceLines(races: SeasonRaces, player: string): PlayerRaceL
     return [];
   }
   return races.boards.map((board) => {
-    const row = board.field.find((r) => r.name === player);
+    const candidates = board.id.startsWith('all-pact-') ? board.rows : board.field;
+    const row = candidates.find((r) => r.name === player);
     const eligible =
       !!elig?.qualified &&
       (board.id !== 'newcomer' || !!elig?.newcomer) &&
-      (board.id !== 'mip' || !!elig?.mipPrior);
+      (board.id !== 'mip' || !!elig?.mipPrior) &&
+      (board.id !== 'matchup' || !!row);
     let eligibilityNote = elig?.note ?? 'No logged regular-season line in this season.';
     if (board.id === 'newcomer' && elig && !elig.newcomer) eligibilityNote = 'Not a newcomer: this player already has logged Pact games.';
     if (board.id === 'mip' && elig && !elig.mipPrior) eligibilityNote = 'Most Improved needs a qualified Game Score from the previous season.';
+    if (board.id === 'matchup' && elig?.qualified && !row) eligibilityNote = 'No qualifying matchup data.';
     return {
       id: board.id,
       title: board.title,
@@ -367,6 +369,24 @@ export function playerRaceLines(races: SeasonRaces, player: string): PlayerRaceL
       officialWinner: board.officialWinners.includes(player),
     };
   });
+}
+
+export function defaultAwardTab(season: SeasonKey, data: SeasonData): AwardTab {
+  return CHAMPION[season] || data.final || !data.games.some(g => !g.playoff) ? 'official' : 'races';
+}
+
+export function awardHonorLeaders(consts: Consts) {
+  const names = new Set(SEASONS.flatMap(s => officialAwardsOf(s, consts).flatMap(a => a.winners)));
+  return [...names].flatMap(player => {
+    const honors = playerHonors(consts, player).filter(h => h.id !== 'champion');
+    if (!honors.length) return [];
+    const counts = new Map<string, number>();
+    for (const h of honors) {
+      const label = TROPHIES.find(t => t.id === h.id)?.short ?? h.name;
+      counts.set(label, (counts.get(label) ?? 0) + 1);
+    }
+    return [{ player, total: honors.length, latestSeason: honors[0].season, breakdown: [...counts].map(([name, count]) => `${count}× ${name}`) }];
+  }).sort((a,b) => b.total - a.total || a.player.localeCompare(b.player));
 }
 
 export { awardPoints };
