@@ -56,6 +56,12 @@ export function Card({ children, className }: { children: ReactNode; className?:
   return <section className={cx('rounded-lg border border-line p-4 shadow-card', className?.includes('bg-') ? className : cx('bg-panel', className))}>{children}</section>;
 }
 
+export function teamPillClass(team: string, selected: boolean, userTeam: string) {
+  if (selected) return 'border-accent bg-accent text-ink';
+  if (userTeam && team === userTeam) return 'border-accent text-accent';
+  return 'border-line text-muted';
+}
+
 export function Seg({ label, value, options, onChange }: { label: string; value: string; options: { id: string; label: string }[]; onChange: (id: string) => void }) {
   return (
     <div className="inline-flex max-w-full flex-wrap rounded-md border border-line bg-elev p-0.5" role="group" aria-label={label}>

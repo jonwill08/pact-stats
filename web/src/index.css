@@ -6,47 +6,75 @@
 [data-theme='light'] {
   color-scheme: light;
   --white: #ffffff;
-  --ice: #ffeaf6;
-  --baby: #ffa4dc;
-  --gold: #ef54ae;
-  --navy: #171019;
-  --bg: #ffffff;
+  --ice: #e0f2ff;
+  --baby: #89cff0;
+  --gold: #d4a017;
+  --navy: #081b38;
+  --bg: #e0f2ff;
   --elev: #ffffff;
   --panel: #ffffff;
-  --fg: #171019;
-  --muted: #71596b;
-  --line: #f0d6e6;
-  --accent: #a61b69;
-  --soft: #ffeaf6;
+  --fg: #081b38;
+  --muted: #4d5d70;
+  --line: #b7d7ee;
+  --accent: #0b628c;
+  --soft: #e0f2ff;
   --ink: #ffffff;
-  --gold-ink: #9e175e;
-  --focus: #171019;
+  --gold-ink: #6f5a16;
+  --focus: #0b628c;
   --good: #157a42;
   --bad: #c4271d;
-  --head: #171019;
+  --head: #081b38;
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
   --white: #ffffff;
-  --ice: #ffeaf6;
-  --baby: #ffa4dc;
-  --gold: #ef54ae;
-  --navy: #171019;
-  --bg: #171019;
-  --elev: #211722;
-  --panel: #2b1c2a;
-  --fg: #fff7fc;
-  --muted: #c6aec0;
-  --line: #503448;
-  --accent: #ffa4dc;
-  --soft: #402239;
-  --ink: #171019;
-  --gold-ink: #ff99d8;
-  --focus: #ffa4dc;
+  --ice: #e0f2ff;
+  --baby: #89cff0;
+  --gold: #d4a017;
+  --navy: #081b38;
+  --bg: #081b38;
+  --elev: #0c2344;
+  --panel: #102a4f;
+  --fg: #f4fbff;
+  --muted: #94a7b9;
+  --line: #2a4a6e;
+  --accent: #89cff0;
+  --soft: #16365c;
+  --ink: #081b38;
+  --gold-ink: #d4a017;
+  --focus: #89cff0;
   --good: #3dce7a;
   --bad: #ff6d64;
-  --head: #100b11;
+  --head: #061428;
+}
+
+/* Team themes override accent tokens only. Gold stays the secondary accent. */
+[data-theme='light'][data-team='algorithm'],
+[data-theme='light'][data-team='ahmad'] {
+  --baby: #c4b0f0;
+  --accent: #5b2d91;
+  --soft: #efe6fb;
+  --focus: #5b2d91;
+}
+[data-theme='dark'][data-team='algorithm'],
+[data-theme='dark'][data-team='ahmad'] {
+  --baby: #c4b0f0;
+  --accent: #c4b0f0;
+  --soft: #2a2150;
+  --focus: #c4b0f0;
+}
+[data-theme='light'][data-team='cut'] {
+  --baby: #ffa4dc;
+  --accent: #a61b69;
+  --soft: #ffeaf6;
+  --focus: #a61b69;
+}
+[data-theme='dark'][data-team='cut'] {
+  --baby: #ffa4dc;
+  --accent: #ffa4dc;
+  --soft: #4a2340;
+  --focus: #ffa4dc;
 }
 
 html {
@@ -61,7 +89,9 @@ body {
   margin: 0;
   max-width: 100%;
   min-height: 100vh;
-  background: var(--bg);
+  background:
+    radial-gradient(900px 320px at 100% -40px, color-mix(in oklab, var(--baby) 42%, transparent), transparent 55%),
+    var(--bg);
   color: var(--fg);
   font-family: Barlow, system-ui, sans-serif;
 }
@@ -221,18 +251,18 @@ body {
 .hero-arena {
   position: relative;
   overflow: hidden;
-  color: #fff9fd;
+  color: #f4fbff;
   background:
-    radial-gradient(ellipse 70% 80% at 78% 18%, rgba(255, 101, 185, 0.38), transparent 46%),
-    radial-gradient(ellipse 55% 70% at 12% 0%, rgba(246, 110, 193, 0.28), transparent 50%),
-    linear-gradient(180deg, #100912 0%, #171019 48%, #38162f 100%);
+    radial-gradient(ellipse 70% 80% at 78% 18%, color-mix(in oklab, var(--baby) 38%, transparent), transparent 46%),
+    radial-gradient(ellipse 55% 70% at 12% 0%, color-mix(in oklab, var(--gold) 28%, transparent), transparent 50%),
+    linear-gradient(180deg, #061428 0%, #081b38 48%, #0c2344 100%);
 }
 .hero-arena::before {
   content: '';
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(19, 9, 18, 0.78) 0%, rgba(19, 9, 18, 0.28) 48%, rgba(19, 9, 18, 0.08) 100%),
+    linear-gradient(90deg, rgba(6, 20, 40, 0.78) 0%, rgba(6, 20, 40, 0.28) 48%, rgba(6, 20, 40, 0.08) 100%),
     repeating-linear-gradient(90deg, transparent 0 46px, rgba(255, 255, 255, 0.035) 46px 47px);
   pointer-events: none;
 }
@@ -279,9 +309,9 @@ body {
 }
 .hero-content { min-height: clamp(24rem, 34vw, 32rem); padding-block: 3rem; }
 .hero-content h1 { font-size: clamp(2rem, 5vw, 5rem); letter-spacing: 0; }
-.hero-gold { color: #ff99d8; }
+.hero-gold { color: var(--gold); }
 @media (max-width: 639px) {
-  .hero-arena { background: #170e19; }
+  .hero-arena { background: #061428; }
   .hero-photo {
     width: 100%;
     height: min(70vw, 21rem);
@@ -318,18 +348,18 @@ body {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  border: 1px solid #5a314e;
+  border: 1px solid color-mix(in oklab, var(--baby) 35%, #081b38);
   border-radius: 1rem;
   color: white;
-  background: radial-gradient(ellipse at 92% 12%, #773254 0, transparent 47%),
-    linear-gradient(115deg,#160f1b 12%,#2d182d 65%,#31182d);
+  background: radial-gradient(ellipse at 92% 12%, color-mix(in oklab, var(--baby) 42%, transparent) 0, transparent 47%),
+    linear-gradient(115deg,#061428 12%,#081b38 65%,#0c2344);
 }
 .mp-hero::before {
   position: absolute;
   content: '';
   inset: 0;
   pointer-events: none;
-  background: repeating-linear-gradient(90deg,transparent 0,transparent 79px,rgba(255,164,220,.055) 80px);
+  background: repeating-linear-gradient(90deg,transparent 0,transparent 79px,color-mix(in oklab, var(--baby) 8%, transparent) 80px);
 }
 .mp-watermark {
   position: absolute;
@@ -352,13 +382,13 @@ body {
   letter-spacing: -.02em;
   overflow-wrap: anywhere;
 }
-.mp-eyebrow { color:#ffa4dc; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.17em; }
+.mp-eyebrow { color:var(--baby); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.17em; }
 .mp-stat {
   min-width:0;
   padding: .85rem 1rem;
-  border:1px solid #79506b;
+  border:1px solid color-mix(in oklab, var(--baby) 28%, #081b38);
   border-radius:.65rem;
-  background:rgba(22,14,25,.76);
+  background:rgba(6,20,40,.76);
 }
 
 /* Trophy room: original collectibles are composited into a dark, softly illuminated display case. */

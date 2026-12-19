@@ -7,12 +7,14 @@ import { computeElo, h2h, matchupMatrix, rateOf, seasonsThrough } from '../lib/a
 import { cx, shortTeam } from '../lib/format';
 import { sortedStandings } from '../lib/standings';
 import { CHAMPION } from '../lib/awards';
-import { Card, Empty, GameLink, PageHead, PlayerLink, TeamLink } from '../components/ui';
+import { Card, Empty, GameLink, PageHead, PlayerLink, TeamLink, teamPillClass } from '../components/ui';
+import { useThemeTeam } from '../data/TeamTheme';
 import { CURRENT, SEASONS, prevSeason, type Game, type SeasonKey } from '../types';
 
 export function Games() {
   const { seasons } = useLeague();
   const { season } = useRoute();
+  const userTeam = useThemeTeam();
   const data = seasons[season];
   const [team, setTeam] = useState('All');
   const teams = data.standings.map((s) => s.team);
@@ -22,7 +24,7 @@ export function Games() {
       <PageHead kicker="Games" title="Box scores" sub={`${list.length} regular-season game${list.length === 1 ? '' : 's'}${team === 'All' ? '' : ' involving ' + team}. Newest first.`} />
       <div className="mb-3 flex flex-wrap gap-2">
         {['All', ...teams].map((t) => (
-          <button key={t} type="button" className={cx('hit rounded-full border px-3 py-1 text-xs font-semibold', team === t ? 'border-accent bg-accent text-ink' : 'border-line text-muted')} onClick={() => setTeam(t)}>
+          <button key={t} type="button" className={cx('hit rounded-full border px-3 py-1 text-xs font-semibold', teamPillClass(t, team === t, userTeam))} onClick={() => setTeam(t)}>
             {t === 'All' ? 'All' : shortTeam(t)}
           </button>
         ))}

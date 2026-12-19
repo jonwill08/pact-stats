@@ -362,7 +362,7 @@ export function Home() {
 
       <div className="mx-auto grid max-w-site gap-6 px-4 py-6">
         <div className="grid gap-4 lg:grid-cols-2">
-          <section className="rounded-xl border border-line bg-panel p-4 shadow-card">
+          <section className="rounded-xl border border-accent/40 bg-panel p-4 shadow-card">
             <div className="flex items-end justify-between gap-3">
               <h2 className="font-display text-3xl font-extrabold uppercase italic tracking-wide">Free agency</h2>
               <span className="nums font-display text-4xl font-extrabold leading-none text-gold">{faRows.length}</span>
@@ -454,7 +454,7 @@ export function Home() {
                       </div>
                       <div>
                         <dt className="text-[10px] font-semibold uppercase tracking-wider text-muted">Left</dt>
-                        <dd className="nums font-display text-2xl font-extrabold">{left ?? '–'}</dd>
+                        <dd className="nums font-display text-2xl font-extrabold text-accent">{left ?? '–'}</dd>
                       </div>
                     </dl>
                     <div className="token-bar mt-3" aria-hidden="true"><span style={{ width: `${pct}%` }} /></div>

@@ -1,0 +1,98 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  datasetForTeam,
+  favoriteTeamFromAccount,
+  paletteForTeam,
+  resolveThemeTeam,
+  rosterTeamForPlayer,
+} from './teamTheme.ts';
+import type { AccountProfile } from './myPactAccount.ts';
+import type { Consts } from '../types.ts';
+
+const html = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../index.html'), 'utf8');
+const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../index.css'), 'utf8');
+
+test('only Algorithm, Ahmad and Cut have palettes', () => {
+  assert.equal(paletteForTeam('Team Algorithm'), 'algorithm');
+  assert.equal(paletteForTeam('Team Ahmad'), 'ahmad');
+  assert.equal(paletteForTeam('Beasley Elite'), 'ahmad');
+  assert.equal(paletteForTeam('Team Cut'), 'cut');
+  assert.equal(paletteForTeam('Team EJ'), '');
+  assert.equal(paletteForTeam(''), '');
+  assert.equal(datasetForTeam('Team EJ'), 'ej');
+  assert.equal(datasetForTeam(''), '');
+});
+
+test('favorite team wins over a signed-in roster team', () => {
+  assert.equal(resolveThemeTeam({
+    signedIn: true,
+    favoriteTeam: 'Team Cut',
+    rosterTeam: 'Team Algorithm',
+    guestFavorite: 'Team EJ',
+  }), 'Team Cut');
+});
+
+test('signed-in roster team applies when no favorite is set', () => {
+  assert.equal(resolveThemeTeam({
+    signedIn: true,
+    favoriteTeam: '',
+    rosterTeam: 'Team Ahmad',
+    guestFavorite: 'Team Cut',
+  }), 'Team Ahmad');
+});
+
+test('signed-out visitors keep the local favorite or the default', () => {
+  assert.equal(resolveThemeTeam({
+    signedIn: false,
+    favoriteTeam: '',
+    rosterTeam: 'Team Algorithm',
+    guestFavorite: 'Team Cut',
+  }), 'Team Cut');
+  assert.equal(resolveThemeTeam({
+    signedIn: false,
+    favoriteTeam: '',
+    rosterTeam: '',
+    guestFavorite: '',
+  }), '');
+});
+
+test('account favorite ids resolve to posted team names', () => {
+  const profile = {
+    preferences: { favorite_team_id: 'team-ahmad' },
+  } as AccountProfile;
+  assert.equal(favoriteTeamFromAccount(profile, ['Team Ahmad', 'Team Cut']), 'Team Ahmad');
+  assert.equal(favoriteTeamFromAccount({ preferences: { favorite_team_id: null } } as AccountProfile, ['Team Ahmad']), '');
+});
+
+test('roster membership comes from a unique active deal or captain', () => {
+  const consts = {
+    CAPT3: { 'Team Cut': 'Captain' },
+    FREE_AGENTS: [['FA', 'FA', '']],
+    CONTRACTS4: [
+      { team: 'Team Algorithm', rows: [['X', 'X', '2 yrs', '2 yrs', 'ok', '']] },
+      { team: 'Team Cut', rows: [['Captain', 'Captain', 'Captain', null, 'ok', '']] },
+    ],
+  } as unknown as Consts;
+  assert.equal(rosterTeamForPlayer(consts, 'X'), 'Team Algorithm');
+  assert.equal(rosterTeamForPlayer(consts, 'Captain'), 'Team Cut');
+  assert.equal(rosterTeamForPlayer(consts, 'FA'), '');
+});
+
+test('index.html restores a saved team theme before paint', () => {
+  assert.match(html, /pact\.team/);
+  assert.match(html, /dataset\.team/);
+  assert.match(html, /pact\.favorites\.v1/);
+});
+
+test('default accents are baby blue and gold, with purple and pink team overrides', () => {
+  assert.match(css, /--baby:\s*#89cff0/i);
+  assert.match(css, /--gold:\s*#d4a017/i);
+  assert.match(css, /\[data-team='algorithm'\]/);
+  assert.match(css, /\[data-team='ahmad'\]/);
+  assert.match(css, /\[data-team='cut'\]/);
+  assert.match(css, /--bg:\s*#e0f2ff/i);
+});

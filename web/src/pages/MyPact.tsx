@@ -19,6 +19,8 @@ import { FreeAgentPostForm } from '../components/FreeAgentPostForm';
 import { postFor, postLine } from '../lib/freeAgentPosts';
 import { loadVisiblePlayerPosts } from '../data/freeAgentPosts';
 import { captainTeam } from '../lib/captainDesk';
+import { notifyFavoritesChanged } from '../lib/teamTheme';
+import { useThemeTeam } from '../data/TeamTheme';
 
 const panel = 'min-w-0 rounded-xl border border-line bg-panel p-4 sm:p-5';
 const heading = 'font-display text-2xl font-extrabold uppercase italic leading-tight';
@@ -70,6 +72,7 @@ export function MyPact() {
   const { season } = useRoute();
   const data = seasons[season];
   const auth=useMyPactAuth();
+  const themeTeam = useThemeTeam();
   const [buildPosts,setBuildPosts]=useState<import('../lib/freeAgentPosts').FreeAgentPost[]>([]);
   const connectedTag=auth.profile?.linked?auth.profile.gamertag||'':'';
   useEffect(()=>{
@@ -117,6 +120,7 @@ export function MyPact() {
         const patch:PreferencePatch={favorite_team_id:next.team?teamId(next.team):null};
         if(!account.linked)patch.favorite_player_id=next.player?await playerId(next.player):null;
         await auth.save(patch);
+        notifyFavoritesChanged();
       }catch{setFailed(true);}
       return;
     }
@@ -125,6 +129,7 @@ export function MyPact() {
       if(next.player||next.team) localStorage.setItem(preferenceKey,JSON.stringify(next));
       else localStorage.removeItem(preferenceKey);
       setFailed(false);
+      notifyFavoritesChanged();
     } catch {setFailed(true);}
   }
   const {player,team:followed} = prefs;
@@ -162,7 +167,7 @@ export function MyPact() {
   const hasPicks = !!(player||team);
   return <div className="grid gap-5">
     <div className="flex flex-wrap items-end justify-between gap-3">
-      <div><p className="kicker">{frontOffice?(adminView&&!confirmedCaptain?'Season 4 · Admin hub':'Season 4 · Captain hub'):SEASON_NAME[season]+' · Player hub'}</p><h1 className="font-display text-4xl font-extrabold uppercase italic sm:text-5xl">My Pact</h1></div>
+      <div><p className="kicker">{frontOffice?(adminView&&!confirmedCaptain?'Season 4 · Admin hub':'Season 4 · Captain hub'):SEASON_NAME[season]+' · Player hub'}</p><h1 className="font-display text-4xl font-extrabold uppercase italic sm:text-5xl">My Pact</h1>{themeTeam&&<p className="mt-2 inline-flex rounded-full border border-accent bg-soft px-3 py-1 text-xs font-bold text-accent">Team · {shortTeam(themeTeam)}</p>}</div>
       <button className={button} hidden={frontOffice} disabled={locked} onClick={()=>setEditing(!editing)} aria-expanded={editing}>{editing?'Close settings':'Personalize'}</button>
     </div>
     {auth.status!=='disabled'&&<section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-panel p-4">
@@ -228,7 +233,7 @@ export function MyPact() {
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {([['PPG','pts'],['RPG','reb'],['APG','ast'],['Game Score','gs']] as const).map(([label,key])=>{
               const rank=stats&&sections.ranks?qualifiedRank(seasons[statSeason].players,player,key,qualifyMin(seasons[statSeason])):null;
-              return <div key={key} className="mp-stat"><div className="text-[11px] font-bold uppercase tracking-wide text-white/70">{label}</div><div className="font-display text-4xl font-extrabold nums text-white sm:text-5xl">{fmt(stats?.[key])}</div><div className="mt-1 text-xs font-semibold text-[#ffa4dc]">{sections.ranks?(rank!=null?'#'+rank+' in league':stats?'Unranked':'Awaiting games'):null}</div></div>;
+              return <div key={key} className="mp-stat"><div className="text-[11px] font-bold uppercase tracking-wide text-white/70">{label}</div><div className="font-display text-4xl font-extrabold nums text-white sm:text-5xl">{fmt(stats?.[key])}</div><div className="mt-1 text-xs font-semibold text-baby">{sections.ranks?(rank!=null?'#'+rank+' in league':stats?'Unranked':'Awaiting games'):null}</div></div>;
             })}
           </div>
         </div>}
@@ -296,7 +301,7 @@ export function MyPact() {
           {team&&<section className={panel}>
             <PanelHead title={team} sub={SEASON_NAME[season]+(followed?' · Following':' · Team overview')}><TeamMark team={team} className="h-10 w-10"/></PanelHead>
             {standing?.gp?<div className="mb-4 grid grid-cols-3 gap-2 rounded-lg bg-soft p-3 text-center">{[['Record',standing.w+'–'+standing.l],['Rank',place?'#'+place:'–'],['Last 5',lastN(teamResults(data,team))]].map(([l,v])=><div key={l}><p className="text-xs text-muted">{l}</p><p className={tabular+' text-xl'}>{v}</p></div>)}</div>:<p className="mb-4 text-xs text-muted">No regular-season record yet.</p>}
-            {sheet&&sheet.used!=null&&sheet.cap!=null&&<div className="mb-4"><div className="mb-2 flex justify-between text-sm font-semibold"><span>Token budget</span><span>{sheet.used}/{sheet.cap}</span></div><Meter value={sheet.cap?sheet.used/sheet.cap:0} label="Tokens used"/><p className="mt-1 text-xs text-muted">{sheet.cap-sheet.used} tokens remaining · Posted sheet</p></div>}
+            {sheet&&sheet.used!=null&&sheet.cap!=null&&<div className="mb-4"><div className="mb-2 flex justify-between text-sm font-semibold"><span>Token budget</span><span>{sheet.used}/{sheet.cap}</span></div><Meter value={sheet.cap?sheet.used/sheet.cap:0} label="Tokens used"/><p className="mt-1 text-xs text-muted"><span className="font-bold text-accent">{sheet.cap-sheet.used}</span> tokens remaining · Posted sheet</p></div>}
             <div className="space-y-2">
               {sheet?roster.map((r,i)=><div className="flex justify-between gap-3 text-sm" key={i}>{r[1]?<span className="min-w-0 break-words font-semibold">{r[1]}</span>:<span className="text-muted">Unverified player</span>}<span className="shrink-0 text-muted">{r[3]||'–'}</span></div>):historical.slice(0,8).map(p=><a className="block break-words text-sm font-semibold hover:text-accent" key={p.player} href={playerHash(season,p.player)}>{p.player}</a>)}
             </div>

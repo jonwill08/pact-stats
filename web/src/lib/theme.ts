@@ -2,8 +2,8 @@ export const THEME_KEY = 'pact-theme';
 export type ThemeName = 'light' | 'dark';
 
 export const THEME_COLOR: Record<ThemeName, string> = {
-  light: '#FFFFFF',
-  dark: '#171019',
+  light: '#E0F2FF',
+  dark: '#081B38',
 };
 
 /** First visits default to dark. An explicit saved light choice is kept. */

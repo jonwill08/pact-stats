@@ -1,0 +1,95 @@
+import { preferenceKey } from './myPact.ts';
+import { teamId, type AccountProfile } from './myPactAccount.ts';
+import { playerMembership } from './myPact.ts';
+import type { Consts } from '../types.ts';
+
+export const TEAM_THEME_KEY = 'pact.team';
+export const TEAM_THEME_EVENT = 'pact-team-theme';
+
+export type TeamPalette = 'algorithm' | 'ahmad' | 'cut' | '';
+
+const PALETTE: Record<string, TeamPalette> = {
+  algorithm: 'algorithm',
+  'team algorithm': 'algorithm',
+  ahmad: 'ahmad',
+  'team ahmad': 'ahmad',
+  'beasley elite': 'ahmad',
+  cut: 'cut',
+  'team cut': 'cut',
+};
+
+export function paletteForTeam(team: string | null | undefined): TeamPalette {
+  const key = String(team || '').trim().toLowerCase();
+  return PALETTE[key] ?? '';
+}
+
+export function datasetForTeam(team: string | null | undefined): string {
+  const palette = paletteForTeam(team);
+  if (palette) return palette;
+  const slug = String(team || '')
+    .replace(/^Team\s+/i, '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  return slug;
+}
+
+export function readGuestFavoriteTeam(): string {
+  try {
+    const raw = localStorage.getItem(preferenceKey);
+    const data = raw ? JSON.parse(raw) : {};
+    return typeof data?.team === 'string' ? data.team : '';
+  } catch {
+    return '';
+  }
+}
+
+export function readPersistedThemeTeam(): string {
+  try {
+    return localStorage.getItem(TEAM_THEME_KEY) || readGuestFavoriteTeam();
+  } catch {
+    return '';
+  }
+}
+
+export function rosterTeamForPlayer(consts: Consts, player: string, liveCaptains?: Record<string, string>): string {
+  if (!player) return '';
+  const membership = playerMembership(liveCaptains ? { ...consts, CAPT3: liveCaptains } : consts, player);
+  return membership.conflict ? '' : membership.team;
+}
+
+export function favoriteTeamFromAccount(profile: AccountProfile | null, teams: string[]): string {
+  if (!profile?.preferences.favorite_team_id) return '';
+  return teams.find((team) => teamId(team) === profile.preferences.favorite_team_id) || '';
+}
+
+/** Favorite chosen in My Pact wins. Signed-in roster team is next. Guests use the local favorite. */
+export function resolveThemeTeam(input: {
+  signedIn: boolean;
+  favoriteTeam: string;
+  rosterTeam: string;
+  guestFavorite: string;
+}): string {
+  if (input.favoriteTeam) return input.favoriteTeam;
+  if (input.signedIn && input.rosterTeam) return input.rosterTeam;
+  if (!input.signedIn && input.guestFavorite) return input.guestFavorite;
+  return '';
+}
+
+export function applyTeamTheme(team: string) {
+  const root = document.documentElement;
+  const dataset = datasetForTeam(team);
+  if (dataset) root.dataset.team = dataset;
+  else delete root.dataset.team;
+  try {
+    if (team) localStorage.setItem(TEAM_THEME_KEY, team);
+    else localStorage.removeItem(TEAM_THEME_KEY);
+  } catch {
+    /* Storage can be blocked; the in-page theme still applies for this visit. */
+  }
+}
+
+export function notifyFavoritesChanged() {
+  window.dispatchEvent(new Event(TEAM_THEME_EVENT));
+}

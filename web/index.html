@@ -6,7 +6,7 @@
     <title>Pact Elite Basketball</title>
     <link rel="icon" type="image/webp" href="%BASE_URL%images/pact-wolf.webp" />
     <meta name="description" content="Stats, standings, box scores and records for Pact Elite Basketball, an NBA 2K27 crew league." />
-    <meta name="theme-color" content="#171019" />
+    <meta name="theme-color" content="#081B38" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
@@ -16,7 +16,18 @@
         var theme = saved === 'light' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', theme);
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', theme === 'dark' ? '#171019' : '#FFFFFF');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#081B38' : '#E0F2FF');
+        var team = localStorage.getItem('pact.team') || '';
+        if (!team) {
+          var fav = JSON.parse(localStorage.getItem('pact.favorites.v1') || '{}');
+          team = fav && typeof fav.team === 'string' ? fav.team : '';
+        }
+        var n = String(team).trim().toLowerCase();
+        var key = n === 'team algorithm' || n === 'algorithm' ? 'algorithm'
+          : n === 'team ahmad' || n === 'ahmad' || n === 'beasley elite' ? 'ahmad'
+          : n === 'team cut' || n === 'cut' ? 'cut'
+          : n.replace(/^team\s+/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        if (key) document.documentElement.dataset.team = key;
       } catch (e) {}
     </script>
   </head>
