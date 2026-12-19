@@ -1,3 +1,4 @@
+import { TrophyCase } from './pages/TrophyCase';
 import { MyPact } from "./pages/MyPact";
 import { LeagueProvider } from './data/LeagueContext';
 import { Layout } from './components/Layout';
@@ -26,6 +27,7 @@ function Router() {
   const route = useRoute();
   let page;
   if (route.kind === 'player') page = <PlayerPage key={route.raw} name={route.name} />;
+  else if (route.kind === 'trophies') page = <TrophyCase key={route.raw} name={route.name} />;
   else if (route.kind === 'team') page = <TeamPage key={route.raw} team={route.team} />;
   else if (route.kind === 'game') page = <GamePage key={route.raw} gameKey={route.key} />;
   else {
