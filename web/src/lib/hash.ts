@@ -4,7 +4,7 @@ function isSeasonKey(s: string): s is SeasonKey {
   return (SEASONS as string[]).includes(s);
 }
 
-export type NewsFilter = 'all' | 'transaction' | 'game' | 'record' | 'award' | 'editorial';
+export type NewsFilter = 'all' | 'transaction' | 'game' | 'record' | 'award' | 'editorial' | 'rankings' | 'analysis';
 
 export type AwardTab = 'races' | 'official' | 'all-time';
 
@@ -35,6 +35,18 @@ const NEWS_FILTER_TOKEN: Record<string, NewsFilter> = {
   editorial: 'editorial',
   column: 'editorial',
   columns: 'editorial',
+  archive: 'editorial',
+  archives: 'editorial',
+  rankings: 'rankings',
+  ranking: 'rankings',
+  power: 'rankings',
+  'power-rankings': 'rankings',
+  powerrankings: 'rankings',
+  analysis: 'analysis',
+  stock: 'analysis',
+  outlook: 'analysis',
+  fraud: 'analysis',
+  'fraud-watch': 'analysis',
 };
 
 export function parseNewsFilter(token: string | undefined): NewsFilter {
@@ -49,6 +61,8 @@ export function newsFilterPath(filter: NewsFilter) {
   if (filter === 'game') return 'league-news/games';
   if (filter === 'record') return 'league-news/records';
   if (filter === 'award') return 'league-news/awards';
+  if (filter === 'rankings') return 'league-news/rankings';
+  if (filter === 'analysis') return 'league-news/analysis';
   return 'league-news/columns';
 }
 

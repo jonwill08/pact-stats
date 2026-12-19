@@ -5,7 +5,7 @@ import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
 import { computeElo, gameLines, rateOf, seasonsThrough, type EloResult } from '../lib/analytics';
 import { tagGames } from '../lib/career';
-import { cx, fmt, shortTeam, signed } from '../lib/format';
+import { fmt, shortTeam, signed } from '../lib/format';
 import { gbOf, isLive, lastN, schedLen, sortedStandings, streakOf, teamResults, unplayedText } from '../lib/standings';
 import { CHAMPION } from '../lib/awards';
 import { hall } from '../lib/records';
@@ -18,24 +18,7 @@ import { editorialToStory } from '../lib/editorial';
 import { usePublishedEditorial } from '../data/editorialFeed';
 import { LeagueStories } from './Newsroom';
 import { AwardRaceFrontrunners } from './AwardRaces';
-
-function Spark({ hist, lo, hi, maxLen }: { hist: number[]; lo: number; hi: number; maxLen: number }) {
-  const W = 112;
-  const H = 30;
-  const x = (j: number) => 4 + ((W - 8) * j) / Math.max(1, maxLen - 1);
-  const y = (v: number) => 3 + (H - 6) * (1 - (v - lo) / (hi - lo || 1));
-  if (hist.length < 2) return <svg viewBox={`0 0 ${W} ${H}`} className="h-8 w-28" />;
-  const pts = hist.map((v, j) => `${x(j).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="h-8 w-28" aria-hidden="true">
-      <line x1="0" x2={W} y1={y(1500)} y2={y(1500)} stroke="var(--line)" />
-      <polyline points={pts} fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinejoin="round" />
-      <circle cx={x(hist.length - 1)} cy={y(hist[hist.length - 1])} r="2.5" fill="var(--accent)" />
-    </svg>
-  );
-}
-
-
+import { PowerRankingsStrip } from './PowerRankings';
 
 function laterSeasonEmpty(seasons: Record<SeasonKey, { games: unknown[] }>) {
   return SEASONS.some((k) => seasonNum(k) > seasonNum(CURRENT) && seasons[k].games.length === 0);
@@ -68,7 +51,7 @@ function LeagueStoriesRail({ season }: { season: SeasonKey }) {
   return <LeagueStories stories={stories} href={viewHash(season, 'league-news')} />;
 }
 
-function SeasonBoard({ season, showStories = true, showRaces = true }: { season: SeasonKey; showStories?: boolean; showRaces?: boolean }) {
+function SeasonBoard({ season, showStories = true, showRaces = true, showPower = true }: { season: SeasonKey; showStories?: boolean; showRaces?: boolean; showPower?: boolean }) {
   const { seasons } = useLeague();
   const data = seasons[season];
   const live = isLive(season, data);
@@ -100,11 +83,6 @@ function SeasonBoard({ season, showStories = true, showRaces = true }: { season:
     return hall(tagged, false).slice().reverse().slice(0, 5);
   }, [day, season]);
 
-  const order = standings.map((s) => s.team).sort((a, b) => rateOf(elo, b) - rateOf(elo, a));
-  const allHist = Object.values(elo.H).flat();
-  const lo = Math.min(1500, ...allHist);
-  const hi = Math.max(1500, ...allHist);
-  const maxLen = Math.max(2, ...Object.values(elo.H).map((h) => h.length));
   const champ = CHAMPION[season];
 
   return (
@@ -154,6 +132,7 @@ function SeasonBoard({ season, showStories = true, showRaces = true }: { season:
       </section>
 
       {showRaces && <AwardRaceFrontrunners season={season} />}
+      {showPower && <PowerRankingsStrip season={season} />}
 
       {showStories && <LeagueStoriesRail season={season} />}
 
@@ -259,37 +238,6 @@ function SeasonBoard({ season, showStories = true, showRaces = true }: { season:
         </div>
       </section>
 
-      <section>
-        <h2 className="font-display text-2xl font-bold uppercase tracking-wide">Power ratings</h2>
-        <p className="mb-3 mt-1 max-w-2xl text-sm text-muted">
-          Elo. Everyone starts at 1500. Wins against strong teams earn more, and blowouts count extra. Between seasons, 75% of the gap from 1500 carries over. A finished season is the rating at the end of that season, with later games left out. The change is since that season started.
-        </p>
-        <ol className="divide-y divide-line rounded-lg border border-line bg-panel">
-          {order.map((t, i) => {
-            const st = standings.find((s) => s.team === t);
-            const played = elo.R[t] !== undefined;
-            const h = elo.H[t] || [];
-            const d = played ? rateOf(elo, t) - (elo.start[t] ?? 1500) : 0;
-            return (
-              <li key={t} className="grid grid-cols-[1.5rem_auto_1fr_auto_auto] items-center gap-3 px-3 py-2.5">
-                <span className="nums text-sm text-muted">{i + 1}</span>
-                <TeamMark team={t} className="h-7 w-7" />
-                <span>
-                  <TeamLink team={t} className="font-semibold" />
-                  <span className="block text-xs text-muted">{played && st ? `${st.w}–${st.l} this season` : 'No games yet'}</span>
-                </span>
-                <Spark hist={h} lo={lo} hi={hi} maxLen={maxLen} />
-                <span className="text-right">
-                  <span className="nums block font-mono text-lg font-semibold">{Math.round(rateOf(elo, t))}</span>
-                  <span className={cx('nums text-[11px]', d > 0.5 ? 'text-good' : d < -0.5 ? 'text-bad' : 'text-muted')}>
-                    {played ? (d > 0.5 ? `+${Math.round(d)}` : d < -0.5 ? `−${Math.round(Math.abs(d))}` : '0') : 'unrated'}
-                  </span>
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
     </div>
   );
 }
@@ -492,6 +440,7 @@ export function Home() {
         )}
 
         <AwardRaceFrontrunners season={champSeason} />
+        <PowerRankingsStrip season={champSeason} />
 
         <div className="grid gap-4 lg:grid-cols-2">
           <section className="rounded-xl border border-line bg-panel p-4 shadow-card">
@@ -517,7 +466,7 @@ export function Home() {
           </section>
         </div>
 
-        <SeasonBoard season={champSeason} showStories={false} showRaces={false} />
+        <SeasonBoard season={champSeason} showStories={false} showRaces={false} showPower={false} />
       </div>
     </div>
   );
