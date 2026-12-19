@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CURRENT, SEASONS, setCurrentSeason, seasonsThroughKey, prevSeason } from '../types.ts';
-import { authorHash, newsHash, parseRoute, storyHash, viewHash } from './hash.ts';
+import { authorHash, awardsHash, newsHash, parseRoute, storyHash, viewHash } from './hash.ts';
 import { hofFloor } from './eras.ts';
 import { normalizeSeason } from '../data/load.ts';
 import { buildBracket } from './bracket.ts';
@@ -31,6 +31,12 @@ test('s4 hashes route to Season 4, unknown seasons fall back to the current one'
   const columnsFilter = parseRoute('#s4-league-news/columns');
   assert.equal(columnsFilter.kind, 'view');
   if (columnsFilter.kind === 'view') assert.equal(columnsFilter.filter, 'editorial');
+  assert.equal(parseRoute('#award-races').view, 'league-awards');
+  assert.equal(parseRoute('#s4-network-races').view, 'league-awards');
+  assert.equal(parseRoute('#s4-network-races').season, 's4');
+  assert.equal(parseRoute('#s4-network-races').awardTab, 'races');
+  assert.equal(parseRoute(awardsHash('s2', 'official')).awardTab, 'official');
+  assert.equal(parseRoute(awardsHash('s4', 'all-time')).season, 's4');
   const story = parseRoute('#s4-story/tx-s4-team-cut-signed-cashoutac');
   assert.equal(story.kind, 'story');
   if (story.kind === 'story') {

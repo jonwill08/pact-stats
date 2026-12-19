@@ -22,6 +22,7 @@ import { loadVisiblePlayerPosts } from '../data/freeAgentPosts';
 import { captainTeam } from '../lib/captainDesk';
 import { notifyFavoritesChanged } from '../lib/teamTheme';
 import { useThemeTeam } from '../data/TeamTheme';
+import { MyPactAwardRaces } from './AwardRaces';
 
 const panel = 'min-w-0 rounded-xl border border-line bg-panel p-4 sm:p-5';
 const heading = 'font-display text-2xl font-extrabold uppercase italic leading-tight';
@@ -239,6 +240,8 @@ export function MyPact() {
           </div>
         </div>}
       </section>
+
+      {player && <MyPactAwardRaces player={player} season={statSeason} />}
 
       {player && <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
         {[

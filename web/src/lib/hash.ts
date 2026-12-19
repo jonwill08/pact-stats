@@ -6,8 +6,14 @@ function isSeasonKey(s: string): s is SeasonKey {
 
 export type NewsFilter = 'all' | 'transaction' | 'game' | 'record' | 'award' | 'editorial';
 
+export type AwardTab = 'races' | 'official' | 'all-time';
+
+export function awardsHash(season: SeasonKey, tab?: AwardTab) {
+  return `#${season}-league-awards${tab ? '/' + tab : ''}`;
+}
+
 export type Route =
-  | { kind: 'view'; season: SeasonKey; view: string; raw: string; filter?: NewsFilter }
+  | { kind: 'view'; season: SeasonKey; view: string; raw: string; filter?: NewsFilter; awardTab?: AwardTab }
   | { kind: 'trophies'; season: SeasonKey; name: string; raw: string }
   | { kind: 'player'; season: SeasonKey; name: string; raw: string }
   | { kind: 'team'; season: SeasonKey; team: string; raw: string }
@@ -91,6 +97,9 @@ export function parseRoute(hash: string): Route {
   if (h.startsWith('p/')) return { kind: 'player', season, name: decode(h.slice(2)), raw };
   if (h.startsWith('t/')) return { kind: 'team', season, team: decode(h.slice(2)), raw };
   if (h.startsWith('game-')) return { kind: 'game', season, key: h.slice('game-'.length), raw };
+  if (/^(network-races|races|award-races|award-race)$/.test(h)) return { kind: 'view', season, view: 'league-awards', awardTab: 'races', raw };
+  const awards = /^league-awards(?:\/(races|official|all-time))?$/.exec(h);
+  if (awards) return { kind: 'view', season, view: 'league-awards', awardTab: awards[1] as AwardTab | undefined, raw };
   const news = /^(?:league-news|news|newsroom)(?:\/([\w-]+))?$/.exec(h);
   if (news) return { kind: 'view', season, view: 'league-news', filter: parseNewsFilter(news[1]), raw };
   return { kind: 'view', season, view: ALIAS[h] ?? h, raw };

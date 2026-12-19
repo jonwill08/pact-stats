@@ -1,165 +1,107 @@
 import { useMemo, useState } from 'react';
-import { CURRENT, SEASONS, SEASON_NAME, prevSeason, seasonsThroughKey, type Contract, type SeasonKey, type TaggedGame } from '../types';
+import { CURRENT, SEASONS, SEASON_NAME, prevSeason, type Contract, type SeasonKey, type TaggedGame } from '../types';
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
-import { viewHash } from '../lib/hash';
-import { awardRace, CHAMPION, gamesBeforeWeek, snapshotSeason, withMovement, type RankMove } from '../lib/awards';
+import { awardsHash, newsHash, trophyHash, viewHash, type AwardTab } from '../lib/hash';
+import { AwardRaces } from './AwardRaces';
+import { awardHonorLeaders, defaultAwardTab } from '../lib/awardRaces';
+import { CHAMPION } from '../lib/awards';
 import { career, tagGames } from '../lib/career';
 import { cx, fmt, shortTeam } from '../lib/format';
 import { SeasonRosterCard } from '../components/SeasonRosterCard';
-import { qualifyMin } from '../lib/standings';
 import { Card, Empty, PageHead, PlayerLink, Rich, Seg, TeamLink, teamPillClass } from '../components/ui';
 import { useThemeTeam } from '../data/TeamTheme';
 
-/** Award race for Season 4 and later: the same stat projections as Season 3, against the previous season. */
-function SeasonAwardRace({ season }: { season: SeasonKey }) {
-  const { seasons } = useLeague();
-  const data = seasons[season];
-  const prev = prevSeason(season) ?? 's1';
-  const before = seasonsThroughKey(prev);
-  if (!data.games.some((g) => !g.playoff)) {
-    return (
-      <div>
-        <PageHead kicker="League" title={SEASON_NAME[season] + ' awards'} />
-        <Empty>No {SEASON_NAME[season]} games yet. The award race starts once regular-season games are logged.</Empty>
-      </div>
-    );
-  }
-  const qa = qualifyMin(data);
-  const qp = qualifyMin(seasons[prev]);
-  const prior = new Set<string>();
-  for (const k of before) for (const g of seasons[k].games) for (const sd of g.sides) for (const p of sd.players) prior.add(p.p);
-  const now = awardRace(data, seasons[prev], prior, qa, qp);
-  const early = gamesBeforeWeek(data.games);
-  const snap = snapshotSeason(early);
-  const cards = withMovement(now, awardRace(snap, seasons[prev], prior, qualifyMin(snap), qp));
-  const ng = data.games.filter((g) => !g.playoff).length;
-  return (
-    <div className="min-w-0">
-      <PageHead
-        kicker="League"
-        title={data.final ? SEASON_NAME[season] + ' final award projections' : SEASON_NAME[season] + ' award race'}
-        sub={'Stat projections from ' + ng + ' regular-season games. Only qualified players (' + qa + '+ games). These are not the league vote.'}
-      />
-      <div className="grid gap-3 md:grid-cols-2">
-        {cards.map((c) => (
-          <Card key={c.title}>
-            <h2 className="min-w-0 font-display text-lg font-bold uppercase">{c.title}</h2>
-            <p className="mt-1 text-xs text-muted">{c.how}</p>
-            <ol className="mt-2 space-y-2">
-              {c.rows.map((r, i) => (
-                <li key={r.name + i} className="flex min-w-0 items-baseline justify-between gap-2 text-sm">
-                  <span className="min-w-0">
-                    <PlayerLink name={r.name} className="min-w-0 truncate" />
-                    <span className="block truncate text-xs text-muted">{r.sub}</span>
-                  </span>
-                  <span className="nums shrink-0 font-mono font-semibold">{r.value}</span>
-                </li>
-              ))}
-              {!c.rows.length && <li className="text-sm text-muted">Nobody qualifies yet.</li>}
-            </ol>
-          </Card>
-        ))}
-      </div>
-    </div>
-  );
+
+function SeasonAwardRecord({ season }: { season: SeasonKey }) {
+  const previous = prevSeason(season);
+  return <Empty>
+    {SEASON_NAME[season]} official awards have not been recorded.
+    {previous && <> Browse <a className="text-accent" href={awardsHash(previous, 'official')}>{SEASON_NAME[previous]} official winners</a>.</>}
+  </Empty>;
 }
 
 export function Awards() {
-  const { seasons, consts } = useLeague();
+  const { consts, seasons } = useLeague();
+  const route = useRoute();
+  const season = route.season;
+  const tab = (route.kind === 'view' ? route.awardTab : undefined) ?? defaultAwardTab(season, seasons[season]);
+  const tabs: { id: AwardTab; label: string }[] = [
+    { id: 'races', label: 'Award Races' },
+    { id: 'official', label: 'Official Awards' },
+    { id: 'all-time', label: 'All-Time Leaders' },
+  ];
+  return <div className="min-w-0">
+    <PageHead kicker="League" title="Awards Center" sub="Follow the races, revisit official winners, and explore career honors.">
+      <a href={newsHash(season, 'award')} className="hit rounded-md border border-line px-3 py-1.5 text-sm font-semibold text-accent">Award coverage →</a>
+    </PageHead>
+    <nav aria-label="Awards Center" className="mb-4 flex flex-wrap gap-1 rounded-md border border-line bg-elev p-1">
+      {tabs.map(t => <a key={t.id} href={awardsHash(season, t.id)} aria-current={tab === t.id ? 'page' : undefined} className={cx('hit flex-1 whitespace-nowrap rounded px-3 py-2 text-center text-sm font-semibold', tab === t.id ? 'bg-accent text-ink' : 'text-muted hover:text-fg')}>{t.label}</a>)}
+    </nav>
+    {tab === 'races' ? <AwardRaces key={season} /> : tab === 'official' ? <OfficialAwards /> : <Card>
+      <h2 className="font-display text-xl font-bold uppercase">Career award leaders</h2>
+      <p className="mb-3 text-sm text-muted">Across all seasons, regardless of the season selector. One count per official player honor; excludes team titles and projections.</p>
+      <ol className="divide-y divide-line">
+        {awardHonorLeaders(consts).map((r, i) => <li key={r.player} className="flex items-center gap-3 py-3">
+          <span className="nums w-6 shrink-0 text-muted">{i + 1}</span>
+          <div className="min-w-0 flex-1"><PlayerLink name={r.player} season={r.latestSeason} /><p className="text-xs text-muted">{r.breakdown.join(' · ')}</p></div>
+          <span className="nums font-display text-xl font-bold text-gold">{r.total}</span>
+          <a className="hit shrink-0 text-xs font-semibold text-accent" href={trophyHash(r.latestSeason, r.player)}>Trophy case →</a>
+        </li>)}
+      </ol>
+    </Card>}
+  </div>;
+}
+
+function OfficialAwards() {
+  const { consts } = useLeague();
   const { season } = useRoute();
   if (season !== 's1' && season !== 's2' && season !== 's3') {
-    // Season 4 and later: stat projections while the season runs. Official results get added when the league votes.
-    return <SeasonAwardRace season={season} />;
+    return <SeasonAwardRecord season={season} />;
   }
   if (season === 's3') {
-    const qa = qualifyMin(seasons.s3);
-    const qp = qualifyMin(seasons.s2);
-    const prior = new Set<string>();
-    for (const g of [...seasons.s1.games, ...seasons.s2.games]) for (const s of g.sides) for (const p of s.players) prior.add(p.p);
-    const now = awardRace(seasons.s3, seasons.s2, prior, qa, qp);
-    const early = gamesBeforeWeek(seasons.s3.games);
-    const snap = snapshotSeason(early);
-    const cards = withMovement(now, awardRace(snap, seasons.s2, prior, qualifyMin(snap), qp));
-    const ng = seasons.s3.games.filter((g) => !g.playoff).length;
     const official = consts.AW3O.filter((a) => !a.pending);
     return (
       <div className="min-w-0">
-        {official.length > 0 ? (
-          <>
-            <PageHead
-              kicker="League"
-              title="Season 3 awards"
-              sub="Official results. Voted by a blind panel of five AI models (Claude, ChatGPT, DeepSeek, Grok and Gemini), one ballot each, from an anonymized regular-season stat sheet without matchup-based defensive stats. MVP points 10-7-5-3-1, other awards 5-3-1."
-            />
-            {CHAMPION.s3 && (
-              <Card className="mb-3 border-gold">
-                <h2 className="font-display text-lg font-bold uppercase">Champions</h2>
-                <p className="mt-2 font-display text-3xl font-extrabold uppercase text-gold">{CHAMPION.s3}</p>
-              </Card>
-            )}
-            <div className="grid gap-3 md:grid-cols-2">
-              {official.map((a) => (
-                <Card key={a.name} className={a.name === 'MVP' ? 'border-gold' : ''}>
-                  <h2 className="font-display text-lg font-bold uppercase">{a.name}</h2>
-                  <ol className="mt-2 space-y-1 text-sm">
-                    {(a.w || []).map((n) => (
-                      <li key={n}>{n.startsWith('~') ? n.slice(1) : <PlayerLink name={n} season="s3" />}</li>
-                    ))}
-                  </ol>
-                  {a.note && <p className="mt-2 text-xs text-muted">{a.note}</p>}
-                </Card>
-              ))}
-            </div>
-            <h2 className="mb-1 mt-8 font-display text-lg font-bold uppercase">Final stat projections</h2>
-            <p className="mb-3 text-xs text-muted">{`The site's formula picks from the complete regular season (${ng} games, ${qa}+ games to qualify), kept for comparison. They are not the vote.`}</p>
-          </>
-        ) : (
-          <PageHead
-            kicker="League"
-            title={seasons.s3.final ? 'Season 3 final award projections' : 'Season 3 award race'}
-            sub={seasons.s3.final
-              ? `Final projections from the complete regular season (${ng} games). Only qualified players (${qa}+ games). These are stat projections, not the league vote: official Season 3 awards haven’t been announced. Arrows compare to a week before the end. Official Season 1 and 2 awards are on those seasons.`
-              : `Where the awards would land if the season ended today, from ${ng} games. Only qualified players (${qa}+ games). Arrows compare to a week ago. These are stat projections, not the league vote. Official Season 1 and 2 awards are on those seasons.`}
-          />
+        <PageHead
+          kicker="League"
+          title="Season 3 awards"
+          sub="Official results. Voted by a blind panel of five AI models (Claude, ChatGPT, DeepSeek, Grok and Gemini), one ballot each, from an anonymized regular-season stat sheet without matchup-based defensive stats. MVP points 10-7-5-3-1, other awards 5-3-1."
+        >
+        </PageHead>
+        {CHAMPION.s3 && (
+          <Card className="mb-3 border-gold">
+            <h2 className="font-display text-lg font-bold uppercase">Champions</h2>
+            <p className="mt-2 font-display text-3xl font-extrabold uppercase text-gold">{CHAMPION.s3}</p>
+          </Card>
         )}
-        <div className="grid gap-3 md:grid-cols-2">
-          {cards.map((c) => (
-            <Card key={c.title}>
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="min-w-0 font-display text-lg font-bold uppercase">{c.title}</h2>
-                {seasons.s3.final
-                  ? <span className="shrink-0 rounded-full border border-line px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted">Final projection</span>
-                  : <span className="shrink-0 rounded-full bg-bad px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Live</span>}
-              </div>
-              <p className="mt-1 text-xs text-muted">{c.how}</p>
-              <ol className="mt-2 space-y-2">
-                {c.rows.map((r, i) => (
-                  <li key={r.name + i} className="flex min-w-0 items-baseline justify-between gap-2 text-sm">
-                    <span className="min-w-0">
-                      <span className="flex min-w-0 items-center gap-1.5">
-                        <PlayerLink name={r.name} className="min-w-0 truncate" />
-                        {r.move && <MoveMark move={r.move} />}
-                      </span>
-                      <span className="block truncate text-xs text-muted">{r.sub}</span>
-                    </span>
-                    <span className="nums shrink-0 font-mono font-semibold">{r.value}</span>
-                  </li>
-                ))}
-                {!c.rows.length && <li className="text-sm text-muted">Nobody qualifies yet.</li>}
-              </ol>
-            </Card>
-          ))}
-        </div>
+        {official.length > 0 ? (
+          <div className="grid gap-3 md:grid-cols-2">
+            {official.map((a) => (
+              <Card key={a.name} className={a.name === 'MVP' ? 'border-gold' : ''}>
+                <h2 className="font-display text-lg font-bold uppercase">{a.name}</h2>
+                <ol className="mt-2 space-y-1 text-sm">
+                  {(a.w || []).map((n) => (
+                    <li key={n}>{n.startsWith('~') ? n.slice(1) : <PlayerLink name={n} season="s3" />}</li>
+                  ))}
+                </ol>
+                {a.note && <p className="mt-2 text-xs text-muted">{a.note}</p>}
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <Empty>Official Season 3 awards have not been recorded yet.</Empty>
+        )}
       </div>
     );
   }
   if (season === 's1') {
     return (
       <div>
-        <PageHead kicker="League" title="Season 1 awards" sub="Final results, voted by the league." />
+        <PageHead kicker="League" title="Season 1 awards" sub="Final results, voted by the league.">
+        </PageHead>
         <div className="grid gap-3 md:grid-cols-2">
-          {consts.AW.map((a) => (
+          {consts.AW.filter(a => a.final !== false).map((a) => (
             <Card key={a.name} className={a.team ? 'border-gold' : ''}>
               <h2 className="font-display text-lg font-bold uppercase">{a.name}</h2>
               {a.team ? <p className="mt-2 font-display text-3xl font-extrabold uppercase text-gold">{a.team}</p> : (
@@ -177,13 +119,14 @@ export function Awards() {
   }
   return (
     <div>
-      <PageHead kicker="League" title="Season 2 awards" sub="Voted by the league. Team EJ won the title." />
+      <PageHead kicker="League" title="Season 2 awards" sub="Voted by the league. Team EJ won the title.">
+      </PageHead>
       <Card className="mb-3 border-gold">
         <h2 className="font-display text-lg font-bold uppercase">Champions</h2>
         <p className="mt-2 font-display text-3xl font-extrabold uppercase text-gold">{CHAMPION.s2}</p>
       </Card>
       <div className="grid gap-3 md:grid-cols-2">
-        {consts.AW2O.map((a) => (
+        {consts.AW2O.filter(a => !a.pending).map((a) => (
           <Card key={a.name}>
             <h2 className="font-display text-lg font-bold uppercase">{a.name}</h2>
             <ol className="mt-2 space-y-1 text-sm">
@@ -446,19 +389,6 @@ export function Transactions() {
       </ol>
     </div>
   );
-}
-
-function MoveMark({ move }: { move: RankMove }) {
-  if (move.kind === 'new') {
-    return <span className="shrink-0 rounded bg-accent px-1.5 py-px text-[10px] font-bold tracking-wider text-ink">NEW</span>;
-  }
-  if (move.kind === 'up') {
-    return <span className="nums shrink-0 font-semibold text-good" aria-label={`Up ${move.spots}`}>▲{move.spots}</span>;
-  }
-  if (move.kind === 'down') {
-    return <span className="nums shrink-0 font-semibold text-bad" aria-label={`Down ${move.spots}`}>▼{move.spots}</span>;
-  }
-  return <span className="shrink-0 text-muted" aria-label="No change">–</span>;
 }
 
 function tone(type: string) {
