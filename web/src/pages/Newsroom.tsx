@@ -21,14 +21,15 @@ import { usePublishedEditorial, usePublishedEditorialState } from '../data/edito
 import { JournalistMark } from '../components/JournalistMark';
 import { cx, shortTeam } from '../lib/format';
 import { Empty, PageHead, TeamMark } from '../components/ui';
+import { AnalysisDesk, ColumnistArchives, NewsroomRankTeaser, PowerRankingsBoard } from './PowerRankings';
 
 const FILTERS: { id: StoryFilter; label: string }[] = [
-  { id: 'all', label: 'All' },
+  { id: 'all', label: 'Latest Stories' },
+  { id: 'rankings', label: 'Power Rankings' },
+  { id: 'analysis', label: 'Analysis' },
+  { id: 'award', label: 'Awards Coverage' },
   { id: 'transaction', label: 'Transactions' },
-  { id: 'game', label: 'Games' },
-  { id: 'record', label: 'Records' },
-  { id: 'award', label: 'Awards' },
-  { id: 'editorial', label: 'Columns' },
+  { id: 'editorial', label: 'Columnist archives' },
 ];
 
 const CATEGORY_LABEL: Record<Story['category'], string> = {
@@ -314,11 +315,15 @@ export function Newsroom() {
       </nav>
 
       {kind === 'award' && <a className="hit mb-4 inline-block text-sm font-semibold text-accent" href={awardsHash(season)}>Awards Center →</a>}
+      {kind === 'all' && <NewsroomRankTeaser season={season} />}
+      {kind === 'rankings' && <PowerRankingsBoard season={season} />}
+      {kind === 'analysis' && <AnalysisDesk season={season} />}
+      {kind === 'editorial' && <ColumnistArchives season={season} />}
       {feed.emptyGames && kind === 'all' && (
         <p className="mb-4 text-sm text-muted">No {SEASON_NAME[season]} games logged yet. Transactions below are from the recorded league log.</p>
       )}
 
-      {showEmptyFilter && (
+      {showEmptyFilter && kind !== 'rankings' && kind !== 'analysis' && (
         <Empty>
           {kind === 'award' && <a className="hit mb-4 inline-block text-sm font-semibold text-accent" href={awardsHash(season)}>Awards Center →</a>}
       {feed.emptyGames && kind !== 'all' && kind !== 'transaction' && kind !== 'editorial'
@@ -367,7 +372,7 @@ export function Newsroom() {
         <section className="mt-8 rounded-lg border border-line bg-soft px-3 py-4">
           <h2 className="font-display text-xl font-extrabold uppercase italic tracking-wide">From earlier seasons</h2>
           <p className="mt-1 text-sm text-muted">
-            Not {SEASON_NAME[season]}. These {kind === 'all' ? 'stories' : FILTERS.find((f) => f.id === kind)?.label.toLowerCase()} are from seasons that already have logged results.
+            Not {SEASON_NAME[season]}. These {kind === 'all' || kind === 'analysis' ? 'stories' : FILTERS.find((f) => f.id === kind)?.label.toLowerCase()} are from seasons that already have logged results.
             {prior ? <> <a className="hit font-semibold text-accent" href={archiveHref}>Open the {SEASON_NAME[prior]} Newsroom</a> to read them in that season.</> : null}
           </p>
           <div className="mt-2">

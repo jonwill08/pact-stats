@@ -17,6 +17,7 @@ import { PlayerStreakLine } from './Streaks';
 import { LegacyCard } from './Legacy';
 import { playerMembership } from '../lib/myPact';
 import { PlayerAwardRaces } from './AwardRaces';
+import { PlayerStockLine } from './PowerRankings';
 
 function rank(pool: PlayerAvg[], name: string, key: keyof PlayerAvg, higher = true) {
   const me = pool.find((p) => p.player === name);
@@ -97,6 +98,7 @@ export function PlayerPage({ name }: { name: string }) {
         <PlayerMilestoneLine name={name} />
         <PlayerStreakLine name={name} />
         <PlayerAwardRaces name={name} season={season} />
+        <PlayerStockLine name={name} season={season} />
         <LegacyCard name={name} />
         <ProfileDock name={name} season={played[played.length - 1] || season} nba={null} />
       </div>
@@ -205,8 +207,9 @@ export function PlayerPage({ name }: { name: string }) {
             ))}
           </div>
         )}
-        <div className="mt-4">
+        <div className="mt-4 grid gap-4">
           <PlayerAwardRaces name={name} season={season} />
+          <PlayerStockLine name={name} season={season} />
         </div>
       </div>
 

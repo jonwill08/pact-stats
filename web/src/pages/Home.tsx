@@ -11,13 +11,14 @@ import { CHAMPION } from '../lib/awards';
 import { hall } from '../lib/records';
 import { Card, GameLink, PlayerLink, TeamLink, TeamMark } from '../components/ui';
 import { buildBracket } from '../lib/bracket';
-import { gameHash, viewHash } from '../lib/hash';
+import { gameHash, newsHash, viewHash } from '../lib/hash';
 import { freeAgentRows } from '../lib/freeAgents';
 import { buildNewsroom, mergeEditorial, newsroomMoves } from '../lib/newsroom';
 import { editorialToStory } from '../lib/editorial';
 import { usePublishedEditorial } from '../data/editorialFeed';
 import { LeagueStories } from './Newsroom';
 import { AwardRaceFrontrunners } from './AwardRaces';
+import { PowerRankingsStrip } from './PowerRankings';
 
 function Spark({ hist, lo, hi, maxLen }: { hist: number[]; lo: number; hi: number; maxLen: number }) {
   const W = 112;
@@ -154,6 +155,7 @@ function SeasonBoard({ season, showStories = true, showRaces = true }: { season:
       </section>
 
       {showRaces && <AwardRaceFrontrunners season={season} />}
+      <PowerRankingsStrip season={season} />
 
       {showStories && <LeagueStoriesRail season={season} />}
 
@@ -348,6 +350,7 @@ export function Home() {
             <a className="hit font-semibold text-accent" href={viewHash(nextSeason ?? CURRENT, 'league-free-agents')}>Free agents</a>
             <a className="hit font-semibold text-accent" href={viewHash(offseason ? 's4' : champSeason, 'league-contracts')}>Contracts</a>
             <a className="hit font-semibold text-accent" href={viewHash(nextSeason ?? CURRENT, 'league-news')}>Newsroom</a>
+            <a className="hit font-semibold text-accent" href={newsHash(champSeason, 'rankings')}>Power Rankings</a>
             <a className="hit font-semibold text-accent" href={viewHash(champSeason, 'league-awards/races')}>Award Races</a>
             <a className="hit font-semibold text-accent" href={viewHash(nextSeason ?? CURRENT, 'league-moves')}>Transactions</a>
           </span>
@@ -492,6 +495,7 @@ export function Home() {
         )}
 
         <AwardRaceFrontrunners season={champSeason} />
+        <PowerRankingsStrip season={champSeason} />
 
         <div className="grid gap-4 lg:grid-cols-2">
           <section className="rounded-xl border border-line bg-panel p-4 shadow-card">

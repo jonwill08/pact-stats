@@ -22,6 +22,17 @@ test('s4 hashes route to Season 4, unknown seasons fall back to the current one'
   assert.equal(newsHash('s4', 'game'), '#s4-league-news/games');
   assert.equal(newsHash('s4', 'transaction'), '#s4-league-news/transactions');
   assert.equal(newsHash('s4', 'editorial'), '#s4-league-news/columns');
+  assert.equal(newsHash('s4', 'rankings'), '#s4-league-news/rankings');
+  assert.equal(newsHash('s3', 'analysis'), '#s3-league-news/analysis');
+  const rankingFilter = parseRoute('#s3-league-news/rankings');
+  const powerAlias = parseRoute('#s3-league-news/power-rankings');
+  const fraudAlias = parseRoute('#s3-league-news/fraud-watch');
+  assert.equal(rankingFilter.kind, 'view');
+  if (rankingFilter.kind === 'view') assert.equal(rankingFilter.filter, 'rankings');
+  assert.equal(powerAlias.kind, 'view');
+  if (powerAlias.kind === 'view') assert.equal(powerAlias.filter, 'rankings');
+  assert.equal(fraudAlias.kind, 'view');
+  if (fraudAlias.kind === 'view') assert.equal(fraudAlias.filter, 'analysis');
   const gamesFilter = parseRoute('#s4-league-news/games');
   assert.equal(gamesFilter.kind, 'view');
   if (gamesFilter.kind === 'view') {

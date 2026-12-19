@@ -14,7 +14,7 @@ function tagGames(seasons: Record<SeasonKey, SeasonData>, keys: SeasonKey[]): Ta
 
 export type StoryCategory = 'transaction' | 'game' | 'record' | 'award';
 export type SeasonPhase = 'offseason' | 'regular' | 'playoffs';
-export type StoryFilter = 'all' | StoryCategory | 'editorial';
+export type StoryFilter = 'all' | StoryCategory | 'editorial' | 'rankings' | 'analysis';
 export type StoryKind = 'wire' | 'editorial';
 export type ParagraphKind = 'fact' | 'opinion';
 
@@ -698,8 +698,9 @@ export function buildNewsroom(
 }
 
 export function filterStories(stories: Story[], kind: StoryFilter) {
-  if (kind === 'all') return stories;
+  if (kind === 'all' || kind === 'rankings') return kind === 'rankings' ? [] : stories;
   if (kind === 'editorial') return stories.filter((s) => s.kind === 'editorial');
+  if (kind === 'analysis') return stories.filter((s) => s.kind === 'editorial' || s.category === 'record');
   return stories.filter((s) => s.category === kind);
 }
 
