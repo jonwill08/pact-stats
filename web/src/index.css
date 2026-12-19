@@ -236,25 +236,6 @@ body {
     repeating-linear-gradient(90deg, transparent 0 46px, rgba(255, 255, 255, 0.035) 46px 47px);
   pointer-events: none;
 }
-.hero-court {
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: -18%;
-  height: 58%;
-  border: 2px solid rgba(137, 207, 240, 0.28);
-  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-  pointer-events: none;
-}
-.hero-spot {
-  position: absolute;
-  width: 18rem;
-  height: 18rem;
-  border-radius: 999px;
-  background: radial-gradient(circle, rgba(255, 236, 170, 0.28), transparent 68%);
-  filter: blur(2px);
-  pointer-events: none;
-}
 .token-bar {
   height: 0.45rem;
   overflow: hidden;
@@ -307,6 +288,7 @@ body {
     mask-image: linear-gradient(black 60%, transparent);
   }
   .hero-content { min-height: 0; padding-block: min(49vw, 15rem) 1.5rem; }
+  .hero-arena:not(:has(.hero-photo:not([hidden]))) .hero-content { padding-top: 2rem; }
   .hero-content h1 { font-size: clamp(2rem, 9vw, 3rem); }
   .hero-content a { text-transform: none; }
 }

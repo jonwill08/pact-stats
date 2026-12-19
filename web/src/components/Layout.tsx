@@ -99,13 +99,13 @@ function seasonStatus(season: SeasonKey, data: SeasonData) {
 export function Layout({ children }: { children: ReactNode }) {
   const route = useRoute();
   const { seasons, consts } = useLeague();
-  const season = route.season;
+  const bareHome = route.kind === 'view' && route.view === 'home' && offseasonHome(route.raw, seasons.s4.games.length);
+  const season = bareHome ? 's4' : route.season;
   const data = seasons[season];
   const view = route.kind === 'view' ? route.view : route.kind === 'player' ? 'players-stats' : route.kind === 'team' ? 'teams-stats' : 'games-scores';
   const tab = NAV.find((n) => n.pages.some((p) => p.id === view)) ?? NAV[0];
   const sub = tab.pages.filter((p) => season !== 's1' || (p.id !== 'league-contracts' && p.id !== 'league-moves' && p.id !== 'league-offseason'));
   const games = data.games.slice(-12).reverse();
-  const bareHome = route.kind === 'view' && route.view === 'home' && offseasonHome(route.raw, seasons.s4.games.length);
 
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
@@ -201,7 +201,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <div className="ml-auto flex items-center gap-2">
             <div className="inline-flex rounded-md border border-line bg-soft p-0.5" role="group" aria-label="Season">
               {SEASONS.slice().reverse().map((s) => (
-                <button key={s} type="button" className={cx('hit rounded px-2.5 py-1 text-sm font-semibold', s === (bareHome ? 's4' : season) ? 'bg-navy text-white' : 'text-muted hover:text-fg')} aria-pressed={s === (bareHome ? 's4' : season)} onClick={() => goSeason(s)}>
+                <button key={s} type="button" className={cx('hit rounded px-2.5 py-1 text-sm font-semibold', s === season ? 'bg-navy text-white' : 'text-muted hover:text-fg')} aria-pressed={s === season} onClick={() => goSeason(s)}>
                   S{s.slice(1)}
                 </button>
               ))}
@@ -308,7 +308,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <main className={cx('page pb-24 md:pb-6', bareHome ? '' : 'mx-auto max-w-site px-4 py-6')}>{children}</main>
       <footer className="mx-auto max-w-site px-4 pb-24 text-xs text-muted md:pb-10">
         Stats are computed from the league’s box scores. {SEASON_NAME[season]}
-        {seasonStatus(season, data)} PactBot reads <span className="font-mono">league.json</span> from this site.
+        {bareHome ? ' is in the offseason.' : seasonStatus(season, data)} PactBot reads <span className="font-mono">league.json</span> from this site.
       </footer>
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-elev/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" aria-label="Mobile sections">
         <div className="grid grid-cols-6">

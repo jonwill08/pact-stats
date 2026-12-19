@@ -97,7 +97,7 @@ function SeasonBoard({ season }: { season: SeasonKey }) {
         <div className="kicker">This week</div>
         <h2 className="mt-1 font-display text-4xl font-extrabold uppercase leading-none tracking-wide">{SEASON_NAME[season]}</h2>
         <p className="mt-2 text-sm text-muted">
-          {games.length} games logged{live ? ' · regular season still going' : champ ? ` · champions: ${champ}` : ''}. Ratings, standings and the latest slate.
+          {games.length} {games.length === 1 ? 'game' : 'games'} logged{live ? ' · regular season still going' : champ ? ` · champions: ${champ}` : ''}. Ratings, standings and the latest slate.
         </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           {pulse.hot && (
@@ -329,7 +329,7 @@ export function Home() {
 
       <section className="hero-arena">
         {champSeason === 's3' && shortTeam(champ!) === 'Algorithm' && (
-          <img className="hero-photo" alt="" src="./images/algorithm-s3.webp" />
+          <img className="hero-photo" alt="" src="./images/algorithm-s3.webp" onError={(event) => { event.currentTarget.hidden = true; }} />
         )}
         <div className="hero-content relative mx-auto flex max-w-site items-center px-4">
           <div>
@@ -368,7 +368,7 @@ export function Home() {
             </div>
             <p className="mt-1 text-sm text-muted">
               {faRows.length} available
-              {returning.length || newcomers.length ? ` · ${returning.length} returning · ${newcomers.length} new to Pact` : ''}
+              {returning.length || newcomers.length ? ` · ${returning.length} returning · ${newcomers.length} without matched games` : ''}
             </p>
             {consts.FREE_AGENTS_NOTE && <p className="mt-1 text-xs text-muted">Original snapshot: {consts.FREE_AGENTS_NOTE}</p>}
             <ul className="mt-3 divide-y divide-line">
@@ -378,7 +378,7 @@ export function Home() {
                     {r.lastTeam ? <TeamMark team={r.lastTeam} className="h-8 w-8" /> : <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-soft font-display text-xs font-bold">FA</span>}
                     <span className="min-w-0">
                       <span className="block truncate font-semibold">{r.gamertag || r.name}</span>
-                      <span className="block truncate text-xs text-muted">{r.played ? `Last played for ${shortTeam(r.lastTeam)}` : 'No league games yet'}</span>
+                      <span className="block truncate text-xs text-muted">{r.played ? `Last played for ${shortTeam(r.lastTeam)}` : 'No matched games'}</span>
                     </span>
                     <span className="ml-auto text-muted" aria-hidden="true">→</span>
                   </a>
