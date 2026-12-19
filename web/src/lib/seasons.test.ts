@@ -74,3 +74,16 @@ test('Hall of Fame floor: 21 through Season 3, 31 in Season 4', () => {
   assert.equal(hofFloor(3), 21);
   assert.equal(hofFloor(4), 31);
 });
+
+
+test('Newsroom filter links pin the season even after the current season advances', () => {
+  setCurrentSeason('s3');
+  const link = newsHash('s3', 'award');
+  assert.equal(link, '#s3-league-news/awards');
+  setCurrentSeason('s4');
+  assert.equal(parseRoute(link).season, 's3');
+  const invalid = parseRoute('#s4-league-news/constructor');
+  assert.equal(invalid.kind, 'view');
+  if (invalid.kind === 'view') assert.equal(invalid.filter, 'all');
+  setCurrentSeason('s3');
+});

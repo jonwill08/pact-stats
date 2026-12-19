@@ -60,8 +60,9 @@ test('transaction headlines use natural basketball language', () => {
   assert.equal(dealFromNote(cut.note)?.years, 2);
   const waive: Tx = { d: 'Dec 14', team: 'Team Vee', type: 'Cut', who: ['Leek 2wavey'], note: 'Vee cuts Leek.' };
   assert.equal(txHeadline(waive), 'Vee cuts Leek 2wavey.');
-  const trade: Tx = { d: 'Nov 7', team: 'Team Mace', type: 'Trade', who: ['CashoutAC', 'B Evans 4'], note: 'Mace sends CashoutAC to Team Vee for Casper (B Evans 4) and SLIMEMAL80.' };
-  assert.match(txHeadline(trade), /Mace sends CashoutAC to Vee/);
+  const trade: Tx = { d: 'Nov 7', team: 'Team Mace', type: 'Trade', who: ['CashoutAC', 'B Evans 4', 'SLIMEMAL80'], note: 'Mace sends CashoutAC to Team Vee for Casper (B Evans 4) and SLIMEMAL80.' };
+  assert.equal(txHeadline(trade), 'Mace completes a trade involving CashoutAC, B Evans 4, and SLIMEMAL80.');
+  assert.equal(txHeadline({d:'Nov 7',team:'Team Cut',type:'Trade',who:['BLACKMIGO141','jolo117'],note:'Blockbuster swap: Cam goes to Mace, jolo117 to Cut.'}), 'Cut completes a trade involving BLACKMIGO141 and jolo117.');
   assert.equal(/CUT SIGN|SIGNED CASHOUTAC/i.test(txHeadline(cut)), false);
   assert.match(txHeadline({ d: 'Dec 17', team: 'Team Algorithm', type: 'Trade', who: ['B Evans 4'], note: 'Casper joins.' }), /Algorithm completes a trade/);
   assert.equal(txHeadline({ d: 'Dec 16', team: 'Team Mace', type: 'Extension', who: ['GGucci187'], note: 'Mace extends GGucci187 for 2 years.' }), 'Mace extends GGucci187 on a two-year deal.');
@@ -72,7 +73,9 @@ test('transaction headlines use natural basketball language', () => {
 test('public summaries drop Discord posting tails without inventing facts', () => {
   const note = 'EJ signs StayPaidTwan (Twan) to 2 years. Shown on Vee\'s 1:44 PM update.';
   assert.equal(cleanPublicNote(note), 'EJ signs StayPaidTwan (Twan) to 2 years.');
-  assert.equal(cleanPublicNote('Casper joins. Date not given.'), 'Casper joins.');
+  assert.equal(cleanPublicNote('Casper joins. Date not given.'), 'Casper joins. Date not given.');
+  assert.equal(cleanPublicNote('Trade recorded. Exact date not given (after Dec 8, before Dec 11).'), 'Trade recorded. Exact date not given (after Dec 8, before Dec 11).');
+  assert.equal(cleanPublicNote('Trade recorded. Shown on the old sheet. The date remains disputed.'), 'Trade recorded. Shown on the old sheet. The date remains disputed.');
   assert.equal(extraBody('A recap.', 'A recap. Star had 30 points.'), 'Star had 30 points.');
   assert.equal(extraBody('Same.', 'Same.'), '');
 });
@@ -270,7 +273,8 @@ test('real Season 4 transaction log fills the empty-season newsroom', () => {
   assert.equal(cash?.headline, 'Cut lands CashoutAC on a two-year deal.');
   assert.ok(cash?.relatedPlayers.includes('CashoutAC'));
   assert.deepEqual(cash?.relatedTeams, ['Team Cut']);
-  assert.equal(feed.stories.some((s) => /Shown on|Shown in/i.test(s.summary + s.body)), false);
+  assert.equal(feed.stories.some((s) => /Shown on|Shown in/i.test(s.summary)), false);
+  assert.ok(feed.stories.some((s) => /Shown on|Shown in/i.test(s.body)));
   assert.equal(filterStories(feed.stories, 'game').length, 0);
   assert.ok(feed.earlier.every((s) => s.season !== 's4'));
 });

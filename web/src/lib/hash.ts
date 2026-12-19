@@ -33,7 +33,8 @@ const NEWS_FILTER_TOKEN: Record<string, NewsFilter> = {
 
 export function parseNewsFilter(token: string | undefined): NewsFilter {
   if (!token) return 'all';
-  return NEWS_FILTER_TOKEN[token.toLowerCase()] ?? 'all';
+  const key = token.toLowerCase();
+  return Object.hasOwn(NEWS_FILTER_TOKEN, key) ? NEWS_FILTER_TOKEN[key] : 'all';
 }
 
 export function newsFilterPath(filter: NewsFilter) {
@@ -46,7 +47,7 @@ export function newsFilterPath(filter: NewsFilter) {
 }
 
 export function newsHash(season: SeasonKey, filter: NewsFilter = 'all') {
-  return viewHash(season, newsFilterPath(filter));
+  return `#${season}-${newsFilterPath(filter)}`;
 }
 
 const ALIAS: Record<string, string> = {

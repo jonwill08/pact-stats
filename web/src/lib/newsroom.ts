@@ -371,15 +371,8 @@ function txTeams(tx: Tx) {
 }
 
 function tradeHeadline(tx: Tx) {
-  const note = tx.note ?? '';
-  const send = /sends?\s+(.+?)\s+to\s+(Team\s+\w+)\s+for\s+(.+?)(?:\.|$)/i.exec(note);
-  if (send) {
-    return `${shortTeam(tx.team)} sends ${displayPlayerName(send[1])} to ${shortTeam(send[2])} for ${displayPlayerName(send[3].replace(/\s*\([^)]*\)/g, '').trim())}.`;
-  }
-  const swap = /swap of .+?:\s*(.+?)\s+goes to\s+(Team\s+\w+),\s*(.+?)\s+to\s+(Team\s+\w+)/i.exec(note);
-  if (swap) {
-    return `${shortTeam(tx.team)} trades ${displayPlayerName(swap[1])} to ${shortTeam(swap[2])} for ${displayPlayerName(swap[3])}.`;
-  }
+  // The structured participant list uses gamertags. Free-form notes may contain
+  // aliases, other team mentions, or incomplete terms, so don't infer direction.
   const who = listNames(tx.who);
   return `${shortTeam(tx.team)} completes a trade${who ? ' involving ' + who : ''}.`;
 }
@@ -418,12 +411,14 @@ export function txHeadline(tx: Tx) {
   return `${team}: ${tx.type.toLowerCase()}.`;
 }
 
-/** Drop Discord posting tails when the deal itself is already in the note. Never add facts. */
+/** Shorten cards by moving only a trailing Discord source sentence into the full story.
+ * Never discard date uncertainty or modify the transaction record.
+ */
 export function cleanPublicNote(note: string) {
   return note
-    .replace(/\s*Shown (?:on|in) [^.]*\./gi, '')
-    .replace(/\s*Date not given\.?/gi, '')
     .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/(?<=[.!?])\s+Shown (?:on|in) [^.?!]+[.!?]$/i, '')
     .trim();
 }
 
@@ -436,9 +431,9 @@ export function extraBody(summary: string, body: string) {
 }
 
 function txCopy(tx: Tx, headline: string) {
-  const cleaned = cleanPublicNote([tx.note, tx.note2].map((p) => (p ?? '').trim()).filter(Boolean).join(' '));
-  const summary = cleaned || headline;
-  return { summary, body: extraBody(summary, cleaned) };
+  const full = [tx.note, tx.note2].map((p) => (p ?? '').trim()).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+  const summary = cleanPublicNote(full) || headline;
+  return { summary, body: extraBody(summary, full) };
 }
 
 function storyId(parts: string[]) {

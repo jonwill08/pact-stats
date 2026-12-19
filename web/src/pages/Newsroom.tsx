@@ -300,7 +300,7 @@ export function Newsroom() {
     <div>
       <PageHead kicker="Pact Network" title="Newsroom" sub={copy.sub} />
       <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-muted">{copy.kicker}</p>
-      <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1" role="tablist" aria-label="Story type">
+      <nav className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1" aria-label="Story type">
         {FILTERS.map((f) => (
           <a
             key={f.id}
@@ -311,7 +311,7 @@ export function Newsroom() {
             {f.label}
           </a>
         ))}
-      </div>
+      </nav>
 
       {feed.emptyGames && kind === 'all' && (
         <p className="mb-4 text-sm text-muted">No {SEASON_NAME[season]} games logged yet. Transactions below are from the recorded league log.</p>
