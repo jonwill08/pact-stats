@@ -1,3 +1,4 @@
+import { MyPactAuthProvider } from './data/MyPactAuth';
 import { TrophyCase } from './pages/TrophyCase';
 import { MyPact } from "./pages/MyPact";
 import { LeagueProvider } from './data/LeagueContext';
@@ -131,8 +132,10 @@ function Router() {
 
 export function App() {
   return (
-    <LeagueProvider>
-      <Router />
-    </LeagueProvider>
+    <MyPactAuthProvider>
+      <LeagueProvider>
+        <Router />
+      </LeagueProvider>
+    </MyPactAuthProvider>
   );
 }
