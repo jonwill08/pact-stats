@@ -10,7 +10,7 @@ import { archetype, rivalries, scoutReport } from '../lib/profiles';
 import { CHAMPION } from '../lib/awards';
 import { Card, Empty, PageHead, PlayerLink, StatCell, TeamLink, placeLabel } from '../components/ui';
 import { GameLog, type LogRow } from '../components/GameLog';
-import { BestRunCard } from './PlayoffRuns';
+import { BestRunCard, bestPlayoffRun } from './PlayoffRuns';
 import { TeammateCard } from './Duos';
 import { PlayerMilestoneLine } from './Milestones';
 import { PlayerStreakLine } from './Streaks';
@@ -96,8 +96,7 @@ export function PlayerPage({ name }: { name: string }) {
         <PlayerMilestoneLine name={name} />
         <PlayerStreakLine name={name} />
         <LegacyCard name={name} />
-        <ProfileCards name={name} season={played[played.length - 1] || season} />
-        <TeammateCard name={name} />
+        <ProfileDock name={name} season={played[played.length - 1] || season} nba={null} />
       </div>
     );
   }
@@ -168,6 +167,8 @@ export function PlayerPage({ name }: { name: string }) {
 
   return (
     <div className="grid gap-4">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+      <div className="grid min-w-0 gap-4">
       <div>
         <a href={viewHash(season, 'players-stats')} className="text-xs font-semibold uppercase tracking-wider text-muted hover:text-accent">Players</a>
         <PageHead kicker={pos} title={name} sub={[p.team, nick, `${reg ? reg.gp + ' regular-season games' : ''}`, SEASON_NAME[season]].filter(Boolean).join(' · ')}>
@@ -204,9 +205,6 @@ export function PlayerPage({ name }: { name: string }) {
         )}
       </div>
 
-      <LegacyCard name={name} />
-      <ProfileCards name={name} season={season} />
-
       {reg && (
         <Card>
           <div className="mb-3 flex items-center gap-2">
@@ -232,8 +230,6 @@ export function PlayerPage({ name }: { name: string }) {
         </Card>
       )}
 
-      <NbaCard nba={reg?.nba} name={name} />
-
       {po && (
         <Card>
           <h2 className="mb-3 font-display text-xl font-bold uppercase">Playoffs · {po.gp} game{po.gp === 1 ? '' : 's'}</h2>
@@ -245,10 +241,6 @@ export function PlayerPage({ name }: { name: string }) {
           <Grid player={po} pool={po.gp >= 2 ? poq : null} />
         </Card>
       )}
-
-      <BestRunCard name={name} />
-
-      <TeammateCard name={name} />
 
       {log.length >= 2 && (
         <Card>
@@ -351,24 +343,58 @@ export function PlayerPage({ name }: { name: string }) {
         </Card>
       )}
       {CHAMPION[season] && p.team === CHAMPION[season] && <p className="text-xs text-gold">Played for the {SEASON_NAME[season]} champions.</p>}
+      <LegacyCard name={name} />
+      </div>
+      <ProfileDock name={name} season={season} nba={reg?.nba} />
+      </div>
     </div>
   );
 }
 
-function ProfileCards({ name, season }: { name: string; season: (typeof SEASONS)[number] }) {
+const DOCK_TABS = [
+  { id: 'duo', label: 'Duo' },
+  { id: 'run', label: 'Playoff run' },
+  { id: 'nba', label: 'NBA comp' },
+  { id: 'rivals', label: 'Rivalries' },
+  { id: 'scout', label: 'Scout' },
+] as const;
+
+function ProfileDock({ name, season, nba }: { name: string; season: (typeof SEASONS)[number]; nba?: NbaComp | null }) {
+  const { seasons } = useLeague();
+  const [tab, setTab] = useState<(typeof DOCK_TABS)[number]['id']>('duo');
+  const hasRun = !!bestPlayoffRun(seasons, name);
+  return (
+    <aside className="grid min-w-0 content-start gap-3 lg:sticky lg:top-44 lg:max-h-[calc(100vh-12rem)] lg:grid-rows-[auto_minmax(0,1fr)]">
+      <div className="flex gap-1 overflow-x-auto rounded-md border border-line bg-soft p-1" role="tablist" aria-label="Player extras">
+        {DOCK_TABS.map((item) => (
+          <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} className={`hit shrink-0 rounded px-2.5 py-1.5 text-xs font-semibold ${tab === item.id ? 'bg-navy text-white' : 'text-muted hover:text-fg'}`} onClick={() => setTab(item.id)}>
+            {item.label}
+          </button>
+        ))}
+      </div>
+      <div className="min-h-0 lg:overflow-y-auto">
+        {tab === 'duo' && <TeammateCard name={name} />}
+        {tab === 'run' && (hasRun ? <BestRunCard name={name} /> : <Card><p className="text-sm text-muted">No playoff run on record yet.</p></Card>)}
+        {tab === 'nba' && <NbaCard nba={nba} name={name} />}
+        {tab === 'rivals' && <RivalryCard name={name} season={season} />}
+        {tab === 'scout' && <ScoutCards name={name} season={season} />}
+      </div>
+    </aside>
+  );
+}
+
+function ScoutCards({ name, season }: { name: string; season: (typeof SEASONS)[number] }) {
   const { seasons } = useLeague();
   const data = seasons[season];
   const reg = data?.players.find((player) => player.player === name);
-  const games = SEASONS.flatMap((key) => (seasons[key]?.games || []).map((game) => ({ season: key, game })));
-  const rivals = rivalries(games, name);
-  if (!reg && !rivals.length) return null;
+  if (!reg) return <Card><p className="text-sm text-muted">No scouting line for this season.</p></Card>;
   const qm = data ? qualifyMin(data) : 5;
   const qualified = (data?.players || []).filter((player) => player.gp >= qm);
-  const field = reg && !qualified.some((player) => player.player === name) ? [...qualified, reg] : qualified;
-  const role = reg ? archetype(reg, field) : null;
-  const notes = reg ? scoutReport(reg, field) : [];
+  const field = !qualified.some((player) => player.player === name) ? [...qualified, reg] : qualified;
+  const role = archetype(reg, field);
+  const notes = scoutReport(reg, field);
   return (
-    <>
+    <div className="grid gap-3">
       {role && (
         <Card>
           <div className="kicker">Archetype</div>
@@ -387,31 +413,37 @@ function ProfileCards({ name, season }: { name: string; season: (typeof SEASONS)
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-xs text-muted">Ranks use qualified players from {season.replace('s', 'Season ')}.</p>
         </Card>
       )}
-      {rivals.length > 0 && (
-        <Card>
-          <h2 className="mb-3 font-display text-xl font-bold uppercase">Rivalries</h2>
-          <div className="scroll-table">
-            <table>
-              <thead><tr><th>Player</th><th>GP</th><th>W–L</th><th>PTS</th></tr></thead>
-              <tbody>
-                {rivals.map((rival) => (
-                  <tr key={rival.player}>
-                    <td><PlayerLink name={rival.player} season={season} /></td>
-                    <td>{rival.games}</td>
-                    <td>{rival.wins}–{rival.losses}</td>
-                    <td>{fmt(rival.pts)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-2 text-xs text-muted">Opponents faced at least twice on the other side. Points are that opponent’s average in those games.</p>
-        </Card>
-      )}
-    </>
+    </div>
+  );
+}
+
+function RivalryCard({ name, season }: { name: string; season: (typeof SEASONS)[number] }) {
+  const { seasons } = useLeague();
+  const games = SEASONS.flatMap((key) => (seasons[key]?.games || []).map((game) => ({ season: key, game })));
+  const rivals = rivalries(games, name);
+  if (!rivals.length) return <Card><p className="text-sm text-muted">No opponent has been faced twice yet.</p></Card>;
+  return (
+    <Card>
+      <h2 className="mb-3 font-display text-xl font-bold uppercase">Rivalries</h2>
+      <div className="scroll-table">
+        <table>
+          <thead><tr><th>Player</th><th>GP</th><th>W–L</th><th>PTS</th></tr></thead>
+          <tbody>
+            {rivals.map((rival) => (
+              <tr key={rival.player}>
+                <td><PlayerLink name={rival.player} season={season} /></td>
+                <td>{rival.games}</td>
+                <td>{rival.wins}–{rival.losses}</td>
+                <td>{fmt(rival.pts)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 text-xs text-muted">Opponents faced at least twice. Points are that opponent’s average in those games.</p>
+    </Card>
   );
 }
 
