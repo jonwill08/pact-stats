@@ -38,6 +38,13 @@ function getClient() {
   return clientPromise;
 }
 
+export async function loadVisiblePlayerPosts(): Promise<FreeAgentPost[]> {
+  const client = await getClient();
+  const { data, error } = await client.rpc('visible_player_posts');
+  if (error) throw new Error(error.message || 'Could not load builds');
+  return parseFreeAgentPosts(data);
+}
+
 export async function saveFreeAgentPost(build: string, positions: string[], role: string, note: string) {
   const draft = draftPost(build, positions, role, note);
   const client = await getClient();

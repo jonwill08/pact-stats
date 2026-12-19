@@ -16,8 +16,8 @@ import { useEraViews } from './Legacy';
 import { TeamMark } from '../components/ui';
 import { CaptainDesk } from './CaptainDesk';
 import { FreeAgentPostForm } from '../components/FreeAgentPostForm';
-import { useFreeAgentPosts } from '../data/freeAgentPosts';
-import { postFor } from '../lib/freeAgentPosts';
+import { postFor, postLine } from '../lib/freeAgentPosts';
+import { loadVisiblePlayerPosts } from '../data/freeAgentPosts';
 import { captainTeam } from '../lib/captainDesk';
 
 const panel = 'min-w-0 rounded-xl border border-line bg-panel p-4 sm:p-5';
@@ -70,10 +70,14 @@ export function MyPact() {
   const { season } = useRoute();
   const data = seasons[season];
   const auth=useMyPactAuth();
-  const loadedPosts=useFreeAgentPosts();
-  const [savedPosts,setSavedPosts]=useState<typeof loadedPosts.posts|null>(null);
-  const buildPosts=savedPosts??loadedPosts.posts;
-  const setBuildPosts=setSavedPosts;
+  const [buildPosts,setBuildPosts]=useState<import('../lib/freeAgentPosts').FreeAgentPost[]>([]);
+  const connectedTag=auth.profile?.linked?auth.profile.gamertag||'':'';
+  useEffect(()=>{
+    if(!connectedTag){setBuildPosts([]);return;}
+    let stopped=false;
+    loadVisiblePlayerPosts().then(posts=>{if(!stopped)setBuildPosts(posts);}).catch(()=>{if(!stopped)setBuildPosts([]);});
+    return()=>{stopped=true;};
+  },[connectedTag]);
   // Public league membership is for display only. A captain account is confirmed by the server.
   const players = useMemo(()=>[...new Set([
     ...SEASONS.flatMap(k=>[...seasons[k].players,...seasons[k].po_players].map(p=>p.player)),
@@ -168,6 +172,13 @@ export function MyPact() {
     </section>}
     {signed&&!account.linked&&!account.gamertag&&account.link_status!=='no_discord_identity'&&<GamertagRequest key={account.user_id} players={players}/>}
     {connected&&!frontOffice&&<FreeAgentPostForm key={(account?.gamertag||'')+(postFor(buildPosts, account?.gamertag)?.build||'')} posts={buildPosts} onSaved={setBuildPosts}/>}
+    {connected&&!frontOffice&&member.team&&buildPosts.some(post=>post.gamertag.toLowerCase()!==(account?.gamertag||'').toLowerCase()&&!consts.FREE_AGENTS.some(row=>(row[1]||'').toLowerCase()===post.gamertag.toLowerCase()))&&<section className="rounded-xl border border-line bg-panel p-4 sm:p-5">
+      <h2 className="font-display text-xl font-bold uppercase">Team builds</h2>
+      <p className="mt-1 text-sm text-muted">Visible to players on {member.team}.</p>
+      <ul className="mt-3 grid gap-2">
+        {buildPosts.filter(post=>post.gamertag.toLowerCase()!==(account?.gamertag||'').toLowerCase()&&!consts.FREE_AGENTS.some(row=>(row[1]||'').toLowerCase()===post.gamertag.toLowerCase())).map(post=><li key={post.gamertag} className="border-t border-line pt-2 text-sm"><span className="font-semibold">{post.gamertag}</span><span className="mt-0.5 block text-muted">{postLine(post)||'No build line'}{post.note?` · ${post.note}`:''}</span></li>)}
+      </ul>
+    </section>}
     {confirmedCaptain&&<div className="flex gap-1 rounded-xl border border-line bg-soft p-1" aria-label="My Pact dashboard"><button className={'hit flex-1 rounded-lg px-4 py-3 text-sm font-bold '+(!frontOffice?'bg-navy text-white':'text-muted')} aria-pressed={!frontOffice} onClick={()=>setDeskFor('')}>My career</button><button className={'hit flex-1 rounded-lg px-4 py-3 text-sm font-bold '+(frontOffice?'bg-navy text-white':'text-muted')} aria-pressed={frontOffice} onClick={()=>setDeskFor(deskId)}>Front office</button></div>}
     {frontOffice&&account?<CaptainDesk key={deskId} account={account}/>:<>
     {editing && <section className="rounded-xl border border-line bg-soft p-4 sm:p-5">
