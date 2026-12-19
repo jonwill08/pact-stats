@@ -130,9 +130,13 @@ export function MyPact() {
   const {player,team:followed} = prefs;
   const member = playerMembership(live?{...consts,CAPT3:Object.fromEntries(live.teams.filter(t=>t.captain_gamertag).map(t=>[t.name,t.captain_gamertag!]))}:consts,player);
   const confirmedCaptain=!!captainTeam(account);
+  const adminView=account?.is_admin===true;
+  const canOpenDesk=confirmedCaptain||adminView;
   const [deskFor,setDeskFor]=useState('');
-  const deskId=account?.user_id+':'+captainTeam(account);
-  const frontOffice=confirmedCaptain&&deskFor===deskId;
+  const [adminTeam,setAdminTeam]=useState('');
+  const deskTeam=confirmedCaptain?captainTeam(account):adminTeam;
+  const deskId=account?.user_id+':'+deskTeam;
+  const frontOffice=canOpenDesk&&deskFor===account?.user_id+':desk';
   const snapshot = latestStats(seasons,season,player);
   const stats = snapshot?.row;
   const statSeason = snapshot?.season ?? season;
@@ -158,12 +162,12 @@ export function MyPact() {
   const hasPicks = !!(player||team);
   return <div className="grid gap-5">
     <div className="flex flex-wrap items-end justify-between gap-3">
-      <div><p className="kicker">{frontOffice?'Season 4 · Captain hub':SEASON_NAME[season]+' · Player hub'}</p><h1 className="font-display text-4xl font-extrabold uppercase italic sm:text-5xl">My Pact</h1></div>
+      <div><p className="kicker">{frontOffice?(adminView&&!confirmedCaptain?'Season 4 · Admin hub':'Season 4 · Captain hub'):SEASON_NAME[season]+' · Player hub'}</p><h1 className="font-display text-4xl font-extrabold uppercase italic sm:text-5xl">My Pact</h1></div>
       <button className={button} hidden={frontOffice} disabled={locked} onClick={()=>setEditing(!editing)} aria-expanded={editing}>{editing?'Close settings':'Personalize'}</button>
     </div>
     {auth.status!=='disabled'&&<section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-panel p-4">
       <div className="min-w-0"><p className="kicker">My Pact account</p><p className="mt-1 break-words font-bold">{connected?account?.gamertag:account?.linked?'Linked account':signed?'Discord connected':auth.status==='loading'?'Checking session…':'Sign in with Discord'}</p>
-        <p className="mt-1 text-sm text-muted">{connected?(confirmedCaptain?'Verified captain · '+account?.captain_team_name:hasLinkedStats?'Verified gamertag · Preferences sync across devices':'Verified gamertag · Your stats will appear once your player data is available'):signed?(account.link_status==='unverified'&&account.gamertag?'Your gamertag is awaiting roster verification. Ask an admin if your player data is missing.':'Connect your gamertag below to make this your personal player dashboard.'):auth.authenticated?'Your session is active. Refresh to load your account.':'Keep your My Pact dashboard synced across devices.'}</p>
+        <p className="mt-1 text-sm text-muted">{connected?(confirmedCaptain?'Verified captain · '+account?.captain_team_name:adminView?'League admin · Captain tools for testing':hasLinkedStats?'Verified gamertag · Preferences sync across devices':'Verified gamertag · Your stats will appear once your player data is available'):signed?(account.link_status==='unverified'&&account.gamertag?'Your gamertag is awaiting roster verification. Ask an admin if your player data is missing.':'Connect your gamertag below to make this your personal player dashboard.'):auth.authenticated?'Your session is active. Refresh to load your account.':'Keep your My Pact dashboard synced across devices.'}</p>
         {auth.error&&<p role="status" className="mt-1 text-sm text-bad">{auth.error}</p>}
       </div>
       <div className="flex flex-wrap gap-2">
@@ -179,8 +183,8 @@ export function MyPact() {
         {buildPosts.filter(post=>post.gamertag.toLowerCase()!==(account?.gamertag||'').toLowerCase()&&!consts.FREE_AGENTS.some(row=>(row[1]||'').toLowerCase()===post.gamertag.toLowerCase())).map(post=><li key={post.gamertag} className="border-t border-line pt-2 text-sm"><span className="font-semibold">{post.gamertag}</span><span className="mt-0.5 block text-muted">{postLine(post)||'No build line'}{post.note?` · ${post.note}`:''}</span></li>)}
       </ul>
     </section>}
-    {confirmedCaptain&&<div className="flex gap-1 rounded-xl border border-line bg-soft p-1" aria-label="My Pact dashboard"><button className={'hit flex-1 rounded-lg px-4 py-3 text-sm font-bold '+(!frontOffice?'bg-navy text-white':'text-muted')} aria-pressed={!frontOffice} onClick={()=>setDeskFor('')}>My career</button><button className={'hit flex-1 rounded-lg px-4 py-3 text-sm font-bold '+(frontOffice?'bg-navy text-white':'text-muted')} aria-pressed={frontOffice} onClick={()=>setDeskFor(deskId)}>Front office</button></div>}
-    {frontOffice&&account?<CaptainDesk key={deskId} account={account}/>:<>
+    {canOpenDesk&&<div className="flex gap-1 rounded-xl border border-line bg-soft p-1" aria-label="My Pact dashboard"><button className={'hit flex-1 rounded-lg px-4 py-3 text-sm font-bold '+(!frontOffice?'bg-navy text-white':'text-muted')} aria-pressed={!frontOffice} onClick={()=>setDeskFor('')}>My career</button><button className={'hit flex-1 rounded-lg px-4 py-3 text-sm font-bold '+(frontOffice?'bg-navy text-white':'text-muted')} aria-pressed={frontOffice} onClick={()=>setDeskFor(account?.user_id+':desk')}>Front office</button></div>}
+    {frontOffice&&account?<div className="grid gap-4">{adminView&&!confirmedCaptain&&<label className="text-sm font-bold">Team<select className="ml-2 rounded-md border border-line bg-panel p-2 font-normal" value={adminTeam} onChange={e=>setAdminTeam(e.target.value)}><option value="">Choose a team</option>{consts.CONTRACTS4.map(sheet=><option key={sheet.team} value={sheet.team}>{sheet.team}</option>)}</select></label>}{deskTeam?<CaptainDesk key={deskId} account={account} team={deskTeam} adminView={adminView&&!confirmedCaptain}/>:<p className="text-sm text-muted">Choose a team to open its front office.</p>}</div>:<>
     {editing && <section className="rounded-xl border border-line bg-soft p-4 sm:p-5">
       <PanelHead title="Your dashboard" sub={signed?"Account preferences sync across devices.":"Choose a gamertag and optionally follow a team. Guest picks stay on this device."}>
         <span className="rounded-full border border-line bg-panel px-3 py-1 text-xs font-semibold">{signed?"Account preferences":"Local preview"}</span>

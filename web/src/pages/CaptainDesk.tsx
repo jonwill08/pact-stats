@@ -19,12 +19,12 @@ const title='font-display text-2xl font-extrabold uppercase italic';
 const action='hit text-sm font-bold text-accent hover:underline';
 const btn='hit rounded-lg border border-line bg-panel px-3 py-2 text-sm font-bold hover:text-accent';
 const num='font-display font-extrabold nums';
-export function CaptainDesk({account}:{account:AccountProfile}){
+export function CaptainDesk({account,team:teamOverride,adminView=false}:{account:AccountProfile;team?:string;adminView?:boolean}){
   const {consts,seasons,live,liveStale}=useLeague();
-  const team=captainTeam(account);
+  const team=teamOverride||captainTeam(account);
   const sheet=consts.CONTRACTS4.find(t=>t.team===team);
   const liveTeam=live?.teams.find(t=>t.name===team);
-  const roster=deskRoster(sheet,account.gamertag||'',live,liveTeam?.id);
+  const roster=deskRoster(sheet,adminView?(liveTeam?.captain_gamertag||''):(account.gamertag||''),live,liveTeam?.id);
   const active=roster.filter(r=>!r.benched);
   const used=live?liveTeam?.used:sheet?.used, cap=live?liveTeam?.cap:sheet?.cap;
   const left=used!=null&&cap!=null?cap-used:null;
@@ -53,13 +53,13 @@ export function CaptainDesk({account}:{account:AccountProfile}){
   const paused=!source||teamIndex<0||book.length<2;
   const launch=teamIndex>=0&&book.length>=2?tradeHash(book,[{team:teamIndex,out:[]},{team:teamIndex===0?1:0,out:[]}]):'#s4-league-trade';
   const moves=consts.TX.filter(m=>m.team===team).slice(-5).reverse().map(m=>({date:m.d,type:m.type,who:m.who.join(' · ')}));
-  if(!team||!sheet||(live&&(!liveTeam||liveTeam.captain_gamertag?.toLowerCase()!==account.gamertag?.toLowerCase()))) return <section className={panel}><h2 className={title}>Front office unavailable</h2><p className="mt-2 text-sm text-muted">Your verified captain assignment could not be matched to the current league data. Refresh your account or ask a league admin.</p></section>;
+  if(!team||!sheet||(!adminView&&live&&(!liveTeam||liveTeam.captain_gamertag?.toLowerCase()!==account.gamertag?.toLowerCase()))||(adminView&&live&&!liveTeam)) return <section className={panel}><h2 className={title}>Front office unavailable</h2><p className="mt-2 text-sm text-muted">{adminView?'This team could not be matched to the current league data.':'Your verified captain assignment could not be matched to the current league data. Refresh your account or ask a league admin.'}</p></section>;
   return <div className="grid gap-5">
     <section className="mp-hero p-5 sm:p-8">
       <div className="mp-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL+'images/pact-wolf.webp'} alt=""/></div>
       <div className="relative z-10">
-        <p className="mp-eyebrow">Season 4 · Verified captain</p>
-        <div className="mt-3 flex items-center gap-4"><TeamMark team={team} className="h-16 w-16 shrink-0 sm:h-20 sm:w-20"/><div className="min-w-0"><h2 className="mp-name break-words">{team}</h2><p className="text-sm font-semibold text-white/80">{account.gamertag} · Front office</p></div></div>
+        <p className="mp-eyebrow">{adminView?'Season 4 · Admin view':'Season 4 · Verified captain'}</p>
+        <div className="mt-3 flex items-center gap-4"><TeamMark team={team} className="h-16 w-16 shrink-0 sm:h-20 sm:w-20"/><div className="min-w-0"><h2 className="mp-name break-words">{team}</h2><p className="text-sm font-semibold text-white/80">{adminView?'Admin monitor':account.gamertag+' · Front office'}</p></div></div>
         <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[[left??'–','Tokens available',cap!=null&&used!=null?used+'/'+cap+' allocated':'Budget unavailable'],[active.length,'Roster listed',rules.rosterMin+'–'+rules.rosterMax+' players · excludes captain'],[expiring.length,'Final-year deals','Options may extend terms'],[flagged.length,'Review items','Posted contract flags']].map(([v,l,s])=><div className="mp-stat" key={l}><p className="text-[11px] font-bold uppercase tracking-wide text-white/70">{l}</p><p className={num+' text-4xl text-white sm:text-5xl'}>{v}</p><p className="mt-1 text-xs text-white/80">{s}</p></div>)}
         </div>

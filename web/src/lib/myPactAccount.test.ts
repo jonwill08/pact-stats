@@ -5,8 +5,12 @@ import { parseAccount, playerId, teamId, accountFavorites, parseLinkRequest, val
 const payload={schema_version:1,signed_in:true,user_id:'u1',linked:true,link_status:'linked',gamertag:'DemoTag',is_captain:true,captain_team_name:'Team Demo',preferences:{favorite_player_id:null,favorite_team_id:'team-demo',default_season:'s4',sections:{logs:true,ranks:false,contracts:true}}};
 test('account parser validates caller and prevents a favorite from claiming captain status',()=>{
   assert.equal(parseAccount(payload,'u1').is_captain,true);
+  assert.equal(parseAccount(payload,'u1').is_admin,false);
+  assert.equal(parseAccount({...payload,is_captain:false,captain_team_name:null,is_admin:true},'u1').is_admin,true);
+  assert.equal(parseAccount({...payload,is_captain:false,captain_team_name:null,is_admin:true},'u1').is_captain,false);
   assert.throws(()=>parseAccount(payload,'other'));
   assert.throws(()=>parseAccount({...payload,linked:false,link_status:'unlinked'},'u1'));
+  assert.throws(()=>parseAccount({...payload,is_admin:'yes'},'u1'));
 });
 test('static roster preference IDs match backend normalization',async()=>{
   const want='p'+createHash('sha256').update('demotag').digest('hex').slice(0,16);
