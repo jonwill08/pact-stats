@@ -182,14 +182,31 @@ test('Season 3 reconstructed board ranks eight clubs off the logged file', () =>
   const strengths = board.rows.map((r) => r.strength.note);
   assert.equal(new Set(concerns).size, concerns.length);
   assert.equal(new Set(strengths).size, strengths.length);
+  const leagueSos = board.rows.filter((r) => r.gp).reduce((a, r) => a + r.components.sos, 0)
+    / board.rows.filter((r) => r.gp).length;
+  const signed = (id: (typeof board.rows)[0]['strength']['id'], z: (typeof board.rows)[0]['z']) =>
+    id === 'badLosses' ? -z[id] : z[id];
   for (const row of board.rows) {
     assert.ok(row.strength.note.split(' ').length >= 8);
     assert.ok(row.concern.note.split(' ').length >= 8);
     assert.doesNotMatch(row.strength.note, /\bMay\b/);
     assert.doesNotMatch(row.concern.note, /\bMay\b/);
-    assert.match(row.strength.note, /biggest strength/);
-    assert.match(row.concern.note, /biggest concern/);
+    assert.doesNotMatch(row.strength.note, /last logged (against|vs)/i);
+    assert.doesNotMatch(row.concern.note, /last logged (against|vs)/i);
+    assert.doesNotMatch(row.strength.note, /biggest strength is/);
+    assert.doesNotMatch(row.concern.note, /biggest concern is/);
     assert.notEqual(row.strength.note, row.concern.note);
+    const ids = Object.keys(row.z) as Array<keyof typeof row.z>;
+    const strongest = ids.reduce((b, id) => (signed(id, row.z) > signed(b, row.z) ? id : b));
+    const weakest = ids.filter((id) => id !== strongest).reduce((b, id) => (signed(id, row.z) < signed(b, row.z) ? id : b));
+    assert.equal(row.strength.id, strongest);
+    assert.equal(row.concern.id, weakest);
+    if (row.concern.id === 'sos' && row.components.sos >= leagueSos) {
+      assert.doesNotMatch(row.concern.note, /soft/i);
+    }
+    if (row.concern.id !== 'sos') {
+      assert.doesNotMatch(row.concern.note, /soft logged slate/i);
+    }
   }
   const table = standingsOrder(seasons.s3.games.filter((g) => !g.playoff), board.rows.map((r) => r.team));
   assert.notDeepEqual(board.rows.map((r) => r.team), table);

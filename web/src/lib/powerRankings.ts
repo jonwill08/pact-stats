@@ -304,63 +304,104 @@ function signedNet(n: number) {
   return `${n >= 0 ? '+' : ''}${n.toFixed(1)}`;
 }
 
-function lastOpp(row: RawRow) {
-  const last = row.results[row.results.length - 1];
-  return last ? shortTeam(last.opp) : 'the field';
+function lastForm(row: RawRow) {
+  const slice = row.results.slice(-Math.min(FORM_WINDOW, row.results.length));
+  return {
+    games: slice.length,
+    line: row.form,
+    margin: slice.length ? mean(slice.map((r) => r.margin)) : 0,
+  };
 }
 
-function strengthLine(id: ComponentId, row: RawRow): string {
-  const name = shortTeam(row.team);
-  const qw = Math.round(row.components.qualityWins * row.gp);
-  const last = Math.min(FORM_WINDOW, row.results.length);
-  const opp = lastOpp(row);
-  if (id === 'form') {
-    return `${name}'s biggest strength is recent form: ${row.form} over the last ${last} logged games, including the latest box against ${opp}.`;
-  }
-  if (id === 'elo') {
-    return `${name}'s biggest strength is the site Elo itself: ${Math.round(row.rating)} after ${row.gp} logged games at ${row.record}.`;
-  }
-  if (id === 'net') {
-    return `${name}'s biggest strength is efficiency, ${signedNet(row.components.net)} net per 100 at ${row.record}.`;
-  }
-  if (id === 'margin') {
-    return `${name}'s biggest strength is point differential: ${signedNet(row.components.margin)} per game across ${row.gp} logged games.`;
-  }
-  if (id === 'sos') {
-    return `${name}'s biggest strength is opponent strength: mean opponent Elo ${Math.round(row.components.sos)} at ${row.record}.`;
-  }
-  if (id === 'qualityWins') {
-    return `${name}'s biggest strength is quality wins: ${qw} of ${row.gp} against above-average Elo, last logged against ${opp}.`;
-  }
-  const bl = Math.round(row.components.badLosses * row.gp);
-  return `${name}'s biggest strength is avoiding bad losses: ${bl} of ${row.gp} games were losses to below-average Elo.`;
+function sosVsLeague(sos: number, leagueSos: number) {
+  const delta = Math.round(sos) - Math.round(leagueSos);
+  if (delta > 0) return `${delta} points above`;
+  if (delta < 0) return `${Math.abs(delta)} points below`;
+  return 'even with';
 }
 
-function concernLine(id: ComponentId, row: RawRow): string {
+function strengthLine(id: ComponentId, row: RawRow, ctx: { leagueSos: number; leagueElo: number }): string {
   const name = shortTeam(row.team);
-  const last = Math.min(FORM_WINDOW, row.results.length);
   const qw = Math.round(row.components.qualityWins * row.gp);
   const bl = Math.round(row.components.badLosses * row.gp);
-  const opp = lastOpp(row);
+  const sos = Math.round(row.components.sos);
+  const leagueSos = Math.round(ctx.leagueSos);
+  const leagueElo = Math.round(ctx.leagueElo);
+  const form = lastForm(row);
   if (id === 'form') {
-    return `${name}'s biggest concern is recent form: ${row.form} over the last ${last} logged games (latest vs ${opp}).`;
+    return `${name} is ${form.line} in its last ${form.games} logged games, ${signedNet(form.margin)} points per game in that stretch, which is why a ${row.record} club still has this ranking buying the recent boxes.`;
   }
   if (id === 'elo') {
-    return `${name}'s biggest concern is the Elo board: ${Math.round(row.rating)} after ${row.gp} games, which still lags the clubs ahead of ${row.record}.`;
+    const vs = Math.round(row.rating) >= leagueElo ? 'at or above' : 'below';
+    return `${name} sits at ${Math.round(row.rating)} Elo after ${row.gp} logged games, ${vs} the ${leagueElo} league mean, and that rating is the piece this board trusts most.`;
   }
   if (id === 'net') {
-    return `${name}'s biggest concern is efficiency: ${signedNet(row.components.net)} net per 100 while sitting ${row.record}.`;
+    return `${name} is ${signedNet(row.components.net)} points per 100 possessions at ${row.record}, an efficiency edge this ranking treats as real production rather than table position.`;
   }
   if (id === 'margin') {
-    return `${name}'s biggest concern is point differential: ${signedNet(row.components.margin)} per game over ${row.gp} logged games.`;
+    return `${name} is ${signedNet(row.components.margin)} points per game across ${row.gp} logged boxes, the scoreboard gap this mix is rewarding.`;
   }
   if (id === 'sos') {
-    return `${name}'s biggest concern is a soft logged slate: mean opponent Elo ${Math.round(row.components.sos)} at ${row.record}, last logged vs ${opp}.`;
+    if (sos - leagueSos >= 20) {
+      return `${name} drew the toughest logged field at ${sos} mean opponent Elo, ${sosVsLeague(sos, leagueSos)} the ${leagueSos} league mean, which is the only number helping a ${row.record} mix.`;
+    }
+    if (sos > leagueSos) {
+      return `${name} is ${row.record} against a ${sos} mean opponent Elo, ${sosVsLeague(sos, leagueSos)} the ${leagueSos} league mean, so this record has not been padded by a light field.`;
+    }
+    return `${name}'s logged opponents average ${sos} Elo, ${sosVsLeague(sos, leagueSos)} the ${leagueSos} league mean, and that slate is still the strongest relative number on a ${row.record} mix.`;
   }
   if (id === 'qualityWins') {
-    return `${name}'s biggest concern is quality wins: only ${qw} of ${row.gp} came against above-average Elo.`;
+    if (qw <= 1) {
+      return `${name} has ${qw} win${qw === 1 ? '' : 's'} against clubs above the ${leagueElo} league Elo in ${row.gp} games, so even the best relative piece of this mix is a thin quality-win rate.`;
+    }
+    return `${name} has ${qw} wins against clubs above the ${leagueElo} league Elo in ${row.gp} games, and those results are why this board has a ${row.record} club ranked here.`;
   }
-  return `${name}'s biggest concern is bad losses: ${bl} of ${row.gp} were to below-average Elo, including the latest logged game vs ${opp}.`;
+  if (bl === 0) {
+    return `${name} has no losses to below-average Elo clubs in ${row.gp} games, which is the cleanest piece of this mix.`;
+  }
+  return `${name} has ${bl} losses to below-average Elo clubs in ${row.gp} games; that number is still the least damaging piece of an otherwise thin mix.`;
+}
+
+function concernLine(id: ComponentId, row: RawRow, ctx: { leagueSos: number; leagueElo: number }): string {
+  const name = shortTeam(row.team);
+  const qw = Math.round(row.components.qualityWins * row.gp);
+  const bl = Math.round(row.components.badLosses * row.gp);
+  const sos = Math.round(row.components.sos);
+  const leagueSos = Math.round(ctx.leagueSos);
+  const leagueElo = Math.round(ctx.leagueElo);
+  const form = lastForm(row);
+  if (id === 'form') {
+    const wins = Number(form.line.split('–')[0] || 0);
+    const losses = Number(form.line.split('–')[1] || 0);
+    const cold = wins < losses;
+    return `${name} is ${form.line} in its last ${form.games} logged games, ${signedNet(form.margin)} points per game in that stretch, and that ${cold ? 'skid' : 'recent stretch'} is the hole this ranking is marking.`;
+  }
+  if (id === 'elo') {
+    return `${name}'s Elo is ${Math.round(row.rating)} after ${row.gp} games, below the ${leagueElo} league mean, so the rating itself has not caught a ${row.record} club's recent boxes.`;
+  }
+  if (id === 'net') {
+    return `${name} is ${signedNet(row.components.net)} points per 100 possessions at ${row.record}, and that efficiency is the leak this mix is punishing.`;
+  }
+  if (id === 'margin') {
+    return `${name} is ${signedNet(row.components.margin)} points per game over ${row.gp} logged boxes, a scoreboard gap this ranking will not ignore.`;
+  }
+  if (id === 'sos') {
+    if (row.components.sos >= ctx.leagueSos) {
+      return `${name}'s opponents average ${sos} Elo, at or above the ${leagueSos} league mean, so schedule is the weakest relative piece without being a cupcake slate.`;
+    }
+    const pct = row.gp ? row.w / row.gp : 0;
+    if (pct >= 0.75) {
+      return `${name} is ${row.record} against a ${sos} mean opponent Elo, ${sosVsLeague(sos, leagueSos)} the ${leagueSos} league mean — this ranking has not been stress-tested by a typical field.`;
+    }
+    if (pct >= 0.5) {
+      return `${name}'s ${row.record} came against ${sos} opponent Elo, ${sosVsLeague(sos, leagueSos)} the ${leagueSos} league mean, so the table looks healthier than the logged slate.`;
+    }
+    return `${name} is ${row.record} and still drew only ${sos} mean opponent Elo, ${sosVsLeague(sos, leagueSos)} the ${leagueSos} league mean, so the schedule is not covering this mix.`;
+  }
+  if (id === 'qualityWins') {
+    return `${name} has only ${qw} win${qw === 1 ? '' : 's'} against clubs above the ${leagueElo} league Elo in ${row.gp} games, and this board still wants a better quality of win.`;
+  }
+  return `${name} has ${bl} losses to below-average Elo clubs in ${row.gp} games, and those are the losses this ranking taxes.`;
 }
 
 function signedScore(id: ComponentId, z: RankComponents) {
@@ -450,6 +491,10 @@ export function buildPowerBoard(season: SeasonKey, seasons: Record<SeasonKey, Se
     }
   }
 
+  const leagueSos = mean(current.filter((r) => r.gp).map((r) => r.components.sos));
+  const leagueElo = mean(current.map((r) => r.rating));
+  const mixCtx = { leagueSos, leagueElo };
+
   const rows: TeamRanking[] = current.map((r) => {
     const prev = previous.find((p) => p.team === r.team);
     const strengthId = pickStrength(r.z);
@@ -468,8 +513,8 @@ export function buildPowerBoard(season: SeasonKey, seasons: Record<SeasonKey, Se
       rating: r.rating,
       history: histories.get(r.team) || [],
       scoreHistory: scoreHist.get(r.team) || [],
-      strength: { id: strengthId, label: COMPONENT_LABEL[strengthId], note: strengthLine(strengthId, r) },
-      concern: { id: concernId, label: COMPONENT_LABEL[concernId], note: concernLine(concernId, r) },
+      strength: { id: strengthId, label: COMPONENT_LABEL[strengthId], note: strengthLine(strengthId, r, mixCtx) },
+      concern: { id: concernId, label: COMPONENT_LABEL[concernId], note: concernLine(concernId, r, mixCtx) },
       analysis: analysisLine(r.rank, r, season),
       components: r.components,
       z: r.z,
