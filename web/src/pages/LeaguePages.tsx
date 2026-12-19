@@ -6,10 +6,9 @@ import { viewHash } from '../lib/hash';
 import { awardRace, CHAMPION, gamesBeforeWeek, snapshotSeason, withMovement, type RankMove } from '../lib/awards';
 import { career, tagGames } from '../lib/career';
 import { cx, fmt, shortTeam } from '../lib/format';
-import { deskRoster } from '../lib/captainDesk';
-import rules from '../data/rules.json';
+import { SeasonRosterCard } from '../components/SeasonRosterCard';
 import { qualifyMin } from '../lib/standings';
-import { Card, Empty, PageHead, PlayerLink, Rich, Seg, TeamLink, TeamMark } from '../components/ui';
+import { Card, Empty, PageHead, PlayerLink, Rich, Seg, TeamLink } from '../components/ui';
 
 /** Award race for Season 4 and later: the same stat projections as Season 3, against the previous season. */
 function SeasonAwardRace({ season }: { season: SeasonKey }) {
@@ -262,38 +261,13 @@ export function Rosters() {
   const data = seasons[season];
   if (season === 's4') {
     const posted=consts.CONTRACTS4;
-    const lastPlayed=(tag:string)=>SEASONS.slice().reverse().find(k=>seasons[k].players.some(p=>p.player===tag)||seasons[k].po_players.some(p=>p.player===tag));
     return <div>
       <PageHead kicker="League" title="Season 4 rosters" sub={live?'Current league database · Revision '+live.revision:'Posted contracts · Includes players before their first game'}>
         <a className="hit font-bold text-accent" href="#s4-league-contracts">Contract books →</a>
       </PageHead>
       {!posted.length&&<Empty>No Season 4 sheets posted yet.</Empty>}
       <div className="grid gap-4 md:grid-cols-2">
-        {posted.map(sheet=>{
-          const current=live?.teams.find(t=>t.name===sheet.team);
-          const captain=live?(current?.captain_gamertag??''):consts.CAPT3[sheet.team]??'';
-          const roster=deskRoster(sheet,captain,live,current?.id);
-          const listed=roster.filter(r=>!r.benched).length;
-          const remaining=sheet.cap!=null&&sheet.used!=null?sheet.cap-sheet.used:null;
-          const capSeason=captain&&lastPlayed(captain);
-          return <Card key={sheet.team}>
-            <div className="flex items-center gap-3"><TeamMark team={sheet.team} className="h-12 w-12 shrink-0"/><div className="min-w-0 flex-1"><h2 className="font-display text-2xl font-extrabold uppercase">{sheet.team}</h2><p className="text-xs text-muted">{captain?(capSeason?<PlayerLink name={captain} season={capSeason}/>:captain):'Captain unverified'} · Captain</p></div></div>
-            <div className="my-3 grid grid-cols-2 gap-2 rounded-lg bg-soft p-3 text-center">
-              <div><p className="text-xs text-muted">Roster listed · excludes captain</p><p className={'font-display text-2xl font-extrabold nums '+(listed>rules.rosterMax?'text-bad':'')}>{listed}/{rules.rosterMax}</p></div>
-              <div><p className="text-xs text-muted">Tokens available</p><p className={'font-display text-2xl font-extrabold nums '+(remaining!=null&&remaining<0?'text-bad':'text-accent')}>{remaining??'–'}</p></div>
-            </div>
-            <ul className="divide-y divide-line">
-              {roster.map((r,i)=>{
-                const latest=r.tag?lastPlayed(r.tag):undefined;
-                return <li className="flex justify-between gap-2 py-2.5 text-sm" key={i}>
-                  <div className="min-w-0 break-words"><strong>{r.tag&&latest?<PlayerLink name={r.tag} season={latest}/>:r.name}</strong>{!r.tag&&<span className="ml-2 text-[10px] text-muted">Unverified</span>}
-                  <p className="text-xs text-muted">{r.terms}</p>{r.benched&&<p className="text-xs text-muted">Commissioner benched · excluded from roster count</p>}{r.review&&<p className="text-xs font-semibold text-bad">Needs review</p>}</div>
-                  <span className="shrink-0 text-xs font-semibold text-muted">{r.years==null?'Unknown':r.years+' yr'+(r.years===1?'':'s')}</span>
-                </li>;
-              })}
-            </ul>
-          </Card>;
-        })}
+        {posted.map(sheet=><SeasonRosterCard key={sheet.team} sheet={sheet}/>)}
       </div>
       <p className="mt-3 text-xs text-muted">Listed roster and posted token totals are advisory; disputed contracts stay flagged until the commissioner resolves them.</p>
     </div>;

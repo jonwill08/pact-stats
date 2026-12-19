@@ -14,6 +14,7 @@ import { TeammateCard } from './Duos';
 import { PlayerMilestoneLine } from './Milestones';
 import { PlayerStreakLine } from './Streaks';
 import { LegacyCard } from './Legacy';
+import { playerMembership } from '../lib/myPact';
 
 function rank(pool: PlayerAvg[], name: string, key: keyof PlayerAvg, higher = true) {
   const me = pool.find((p) => p.player === name);
@@ -75,9 +76,16 @@ export function PlayerPage({ name }: { name: string }) {
   const reg = data.players.find((p) => p.player === name);
   const po = data.po_players.find((p) => p.player === name);
   const played = SEASONS.filter((k) => seasons[k].players.some((p) => p.player === name) || seasons[k].po_players.some((p) => p.player === name));
+  const membership=season==='s4'?playerMembership(league.live?{...consts,CAPT3:Object.fromEntries(league.live.teams.filter(t=>t.captain_gamertag).map(t=>[t.name,t.captain_gamertag!]))}:consts,name):null;
   if (!reg && !po) {
     return (
       <div className="grid min-w-0 gap-4">
+        {membership&&(membership.team||membership.freeAgent||membership.conflict)&&<section className="mp-hero p-5 sm:p-8">
+          <p className="mp-eyebrow">Season 4 · Player profile</p><h1 className="mp-name mt-2 break-words">{name}</h1>
+          <p className="mt-2 text-white/90 font-semibold">{membership.conflict?'Contract sheets need review':membership.team?<><TeamLink team={membership.team} season="s4" className="text-white"/> · {membership.captain?'Captain':'Listed roster'}</>: 'Listed free agent'}</p>
+          {membership.deal&&<p className="mt-2 text-sm text-white/80">{membership.deal.row[2]} · {membership.deal.row[3]||'Unknown years'} remaining</p>}
+          <div className="mt-4 flex flex-wrap gap-2"><a className="hit rounded-lg bg-baby px-4 py-2 font-bold text-navy" href={trophyHash(season,name)}>Trophy case →</a>{membership.team&&<a className="hit rounded-lg border border-white/30 px-4 py-2 font-bold text-white" href="#s4-league-contracts">Contracts →</a>}</div>
+        </section>}
         <Empty>
           {name} has no {SEASON_NAME[season]} line.
           {played.length > 0 && (

@@ -11,8 +11,9 @@ const routes = ['league-contracts', 'league-rosters', 'league-free-agents', 'lea
 
 export function LiveLeague({ data, render }: { data: LeagueData; render: (value: LeagueData) => ReactNode }) {
   const route = useRoute();
-  const enabled = import.meta.env.VITE_PACT_LIVE === '1' && route.kind === 'view' &&
-    routes.includes(route.view) && (route.view === 'my-pact' || route.view === 'league-free-agents' || route.season === 's4' || offseasonHome(route.raw, data.seasons.s4.games.length));
+  const enabled = import.meta.env.VITE_PACT_LIVE === '1' && (
+    (route.kind==='team'||route.kind==='player')&&route.season==='s4'||route.kind==='view'&&routes.includes(route.view)&&
+    (route.view==='my-pact'||route.view==='league-free-agents'||route.season==='s4'||offseasonHome(route.raw,data.seasons.s4.games.length)));
   const [state, setState] = useState<State>(initial);
 
   const connection = useMemo(() => {
