@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useLeague } from '../data/LeagueContext';
 import { useFreeAgentPosts } from '../data/freeAgentPosts';
-import { postFor, postLine } from '../lib/freeAgentPosts';
+import { EMPTY_FA_FILTERS, displayNote, postFor, postLine, postMatches, type FaFilters } from '../lib/freeAgentPosts';
+import { FreeAgentFilters } from '../components/FreeAgentFilters';
 import { Card, PageHead, PlayerLink, Seg, TeamLink } from '../components/ui';
 import { tagGames } from '../lib/career';
 import { cx, fmt } from '../lib/format';
@@ -35,6 +36,7 @@ export function FreeAgents() {
   const [view, setView] = useState<View>('career');
   const [key, setKey] = useState<Key>('gs');
   const [dir, setDir] = useState(-1);
+  const [filters, setFilters] = useState<FaFilters>(EMPTY_FA_FILTERS);
 
   const played = SEASONS.filter((k) => seasons[k].games.length > 0);
   const all = useMemo<Row[]>(() => {
@@ -52,9 +54,11 @@ export function FreeAgents() {
   }, [seasons, consts, views]);
 
   const vets = all.filter((r) => r.played);
-  const fresh = all.filter((r) => !r.played);
+  const newcomers = all.filter((r) => !r.played);
+  const fresh = newcomers.filter((r) => postMatches(postFor(posts, r.gamertag), filters));
 
   const rows = vets
+    .filter((r) => postMatches(postFor(posts, r.gamertag), filters))
     .map((r) => ({ ...r, avg: averages(view === 'career' ? r.career : view === 'po' ? r.playoffs : r.bySeason[view]) }))
     .sort((a, b) => {
       const x = value(a, key);
@@ -92,7 +96,7 @@ export function FreeAgents() {
           <PlayerLink name={r.gamertag!} season={r.lastSeason ?? undefined} />
           {r.name !== r.gamertag && <span className="block pl-7 text-[11px] font-normal text-muted">{r.name}</span>}
           {postLine(postFor(posts, r.gamertag)) && <span className="mt-0.5 block pl-7 text-[11px] font-normal text-muted">{postLine(postFor(posts, r.gamertag))}</span>}
-          {postFor(posts, r.gamertag)?.note && <span className="mt-0.5 block pl-7 text-[11px] font-normal text-muted">{postFor(posts, r.gamertag)?.note}</span>}
+          {displayNote(postFor(posts, r.gamertag)) && <span className="mt-0.5 block pl-7 text-[11px] font-normal text-muted">{displayNote(postFor(posts, r.gamertag))}</span>}
         </td>
       );
     }
@@ -132,13 +136,15 @@ export function FreeAgents() {
       <PageHead
         kicker="League"
         title="Free agents"
-        sub={`${all.length} currently available · ${vets.length} returning · ${fresh.length} without matched games. Stats below are ${viewLabel}, per game.`}
+        sub={`${all.length} currently available · ${vets.length} returning · ${newcomers.length} without matched games. Stats below are ${viewLabel}, per game.`}
       >
         <Seg label="Stats from" value={view} onChange={(id) => setView(id as View)} options={viewOptions} />
       </PageHead>
 
       {note && <p className="mb-3 text-xs text-muted">Original snapshot: {note} See the <a className="text-accent hover:underline" href="#league-offseason">offseason projection</a> for who each team can still re-sign.</p>}
       {postError && <p className="mb-3 text-sm text-muted">{postError}</p>}
+      <FreeAgentFilters filters={filters} onChange={setFilters} />
+      {!rows.length && <p className="mb-3 text-sm text-muted">No returning free agents match these filters.</p>}
       <p className="mb-2 text-xs text-muted sm:hidden">Swipe the table. The player column stays put.</p>
 
       <div className="scroll-table rounded-lg border border-line bg-panel">
@@ -190,8 +196,8 @@ export function FreeAgents() {
               <span className="font-semibold">{r.name}</span>
               {r.gamertag && r.gamertag !== r.name && <span className="ml-1 text-xs text-muted">({r.gamertag})</span>}
               {r.note && <span className="block text-xs leading-snug text-muted">{r.note}</span>}
-              {postLine(postFor(posts, r.gamertag || r.name)) && <span className="block text-xs leading-snug text-muted">{postLine(postFor(posts, r.gamertag || r.name))}</span>}
-              {postFor(posts, r.gamertag || r.name)?.note && <span className="block text-xs leading-snug text-muted">{postFor(posts, r.gamertag || r.name)?.note}</span>}
+              {postLine(postFor(posts, r.gamertag)) && <span className="block text-xs leading-snug text-muted">{postLine(postFor(posts, r.gamertag))}</span>}
+              {displayNote(postFor(posts, r.gamertag)) && <span className="block text-xs leading-snug text-muted">{displayNote(postFor(posts, r.gamertag))}</span>}
             </li>
           ))}
         </ul>
@@ -217,3 +223,4 @@ function value(r: Row & { avg: FaAvg | null }, k: Key): number | string | null {
   if (!a) return null;
   return a[k] ?? null;
 }
+

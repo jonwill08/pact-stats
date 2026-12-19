@@ -45,8 +45,8 @@ export async function loadVisiblePlayerPosts(): Promise<FreeAgentPost[]> {
   return parseFreeAgentPosts(data);
 }
 
-export async function saveFreeAgentPost(build: string, positions: string[], role: string, note: string) {
-  const draft = draftPost(build, positions, role, note);
+export async function saveFreeAgentPost(build: string, positions: string[], role: string, note: string, availability = '') {
+  const draft = draftPost(build, positions, role, note, availability);
   const client = await getClient();
   const { data, error } = await client.rpc('save_player_post', {
     p_build: draft.build,

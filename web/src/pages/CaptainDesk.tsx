@@ -9,7 +9,8 @@ import {playerHash,teamHash,gameHash,viewHash} from '../lib/hash';
 import {tagGames} from '../lib/career';
 import {averages,freeAgentRows} from '../lib/freeAgents';
 import {useFreeAgentPosts} from '../data/freeAgentPosts';
-import {postFor,postLine} from '../lib/freeAgentPosts';
+import {EMPTY_FA_FILTERS,displayNote,postFor,postLine,postMatches,type FaFilters} from '../lib/freeAgentPosts';
+import {FreeAgentFilters} from '../components/FreeAgentFilters';
 import {teamResults,sortedStandings,lastN} from '../lib/standings';
 import {tradeSource,tradeHash,readTrade} from '../lib/trades';
 import rules from '../data/rules.json';
@@ -38,10 +39,11 @@ export function CaptainDesk({account,team:teamOverride,adminView=false}:{account
   const [search,setSearch]=useState('');
   const [sort,setSort]=useState<'gs'|'pts'|'reb'|'ast'>('gs');
   const [onlySaved,setOnlySaved]=useState(false);
+  const [filters,setFilters]=useState<FaFilters>(EMPTY_FA_FILTERS);
   const [storageError,setStorageError]=useState(false);
   const agents=useMemo(()=>freeAgentRows(consts.FREE_AGENTS.filter(r=>!consts.HIDDEN[r[1]||'']),tagGames(seasons,SEASONS),SEASONS).map(r=>({...r,avg:averages(r.career),nameKey:r.gamertag||r.name})),[consts,seasons]);
   const {posts}=useFreeAgentPosts();
-  const scouts=agents.filter(r=>(r.name+' '+r.gamertag).toLowerCase().includes(search.toLowerCase())&&(!onlySaved||shortlist.includes(r.nameKey))).sort((a,b)=>(b.avg?.[sort]??-Infinity)-(a.avg?.[sort]??-Infinity)||a.name.localeCompare(b.name));
+  const scouts=agents.filter(r=>(r.name+' '+r.gamertag).toLowerCase().includes(search.toLowerCase())&&(!onlySaved||shortlist.includes(r.nameKey))&&postMatches(postFor(posts,r.gamertag),filters)).sort((a,b)=>(b.avg?.[sort]??-Infinity)-(a.avg?.[sort]??-Infinity)||a.name.localeCompare(b.name));
   const statSeason=SEASONS.slice().reverse().find(s=>teamResults(seasons[s],team).length);
   const stats=statSeason?seasons[statSeason]:undefined;
   const standing=stats?.standings.find(s=>s.team===team);
@@ -87,8 +89,9 @@ export function CaptainDesk({account,team:teamOverride,adminView=false}:{account
     </div>
     <section className={panel}>
       <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className={title}>Scouting board</h2><p className="mt-1 text-xs text-muted">Available free agents · Career regular-season averages · {agents.filter(r=>shortlist.includes(r.nameKey)).length} shortlisted</p></div><a className={action} href="#s4-league-free-agents">Full free agents →</a></div>
-      <div className="my-4 flex flex-wrap items-center gap-2"><input aria-label="Search free agents" placeholder="Search gamertag…" className="min-w-0 flex-[1_1_12rem] rounded-lg border border-line bg-panel px-3 py-2" value={search} onChange={e=>setSearch(e.target.value)}/><select aria-label="Sort free agents" className={btn} value={sort} onChange={e=>setSort(e.target.value as typeof sort)}>{[['gs','Game Score'],['pts','Points'],['reb','Rebounds'],['ast','Assists']].map(([k,l])=><option key={k} value={k}>{l}</option>)}</select><button aria-pressed={onlySaved} className={btn+(onlySaved?' text-accent':'')} onClick={()=>setOnlySaved(!onlySaved)}>{onlySaved?'Show all':'Shortlist only'}</button></div>
-      <div className="overflow-x-auto"><table className="w-full min-w-[570px] text-left text-sm nums"><thead><tr className="border-b border-line text-xs text-muted">{['Player','GP','PTS','REB','AST','GMSC','Shortlist'].map(h=><th key={h} className="px-2 py-2">{h}</th>)}</tr></thead><tbody>{scouts.map((r,i)=><tr className="border-b border-line last:border-0" key={r.nameKey+i}><td className="px-2 py-3"><div className="font-bold">{r.gamertag&&r.lastSeason?<a className="hover:text-accent" href={playerHash(r.lastSeason,r.gamertag)}>{r.gamertag}</a>:r.gamertag||r.name}</div><p className="text-xs text-muted">{r.lastTeam?shortTeam(r.lastTeam)+' · '+r.lastSeason?.toUpperCase():'No matched games'}</p>{postLine(postFor(posts,r.gamertag||r.name))&&<p className="text-xs text-muted">{postLine(postFor(posts,r.gamertag||r.name))}</p>}</td>{[r.avg?.gp,r.avg?.pts,r.avg?.reb,r.avg?.ast,r.avg?.gs].map((v,j)=><td key={j} className="px-2 py-3">{j===0?v??'–':fmt(v)}</td>)}<td className="px-2 py-3"><button className={btn} aria-label={(shortlist.includes(r.nameKey)?'Remove ':'Shortlist ')+r.nameKey} aria-pressed={shortlist.includes(r.nameKey)} onClick={()=>{const next=shortlist.includes(r.nameKey)?shortlist.filter(s=>s!==r.nameKey):[...shortlist,r.nameKey];if(writeDeskList(scoutKey,next))setShortlist(next);else setStorageError(true)}}>{shortlist.includes(r.nameKey)?'★ Saved':'☆ Add'}</button></td></tr>)}</tbody></table></div>
+      <FreeAgentFilters filters={filters} onChange={setFilters} search={search} onSearch={setSearch} />
+      <div className="mb-4 flex flex-wrap items-center gap-2"><select aria-label="Sort free agents" className={btn} value={sort} onChange={e=>setSort(e.target.value as typeof sort)}>{[['gs','Game Score'],['pts','Points'],['reb','Rebounds'],['ast','Assists']].map(([k,l])=><option key={k} value={k}>{l}</option>)}</select><button aria-pressed={onlySaved} className={btn+(onlySaved?' text-accent':'')} onClick={()=>setOnlySaved(!onlySaved)}>{onlySaved?'Show all':'Shortlist only'}</button></div>
+      <div className="overflow-x-auto"><table className="w-full min-w-[570px] text-left text-sm nums"><thead><tr className="border-b border-line text-xs text-muted">{['Player','GP','PTS','REB','AST','GMSC','Shortlist'].map(h=><th key={h} className="px-2 py-2">{h}</th>)}</tr></thead><tbody>{scouts.map((r,i)=><tr className="border-b border-line last:border-0" key={r.nameKey+i}><td className="px-2 py-3"><div className="font-bold">{r.gamertag&&r.lastSeason?<a className="hover:text-accent" href={playerHash(r.lastSeason,r.gamertag)}>{r.gamertag}</a>:r.gamertag||r.name}</div><p className="text-xs text-muted">{r.lastTeam?shortTeam(r.lastTeam)+' · '+r.lastSeason?.toUpperCase():'No matched games'}</p>{postLine(postFor(posts,r.gamertag))&&<p className="text-xs text-muted">{postLine(postFor(posts,r.gamertag))}</p>}{displayNote(postFor(posts,r.gamertag))&&<p className="text-xs text-muted">{displayNote(postFor(posts,r.gamertag))}</p>}</td>{[r.avg?.gp,r.avg?.pts,r.avg?.reb,r.avg?.ast,r.avg?.gs].map((v,j)=><td key={j} className="px-2 py-3">{j===0?v??'–':fmt(v)}</td>)}<td className="px-2 py-3"><button className={btn} aria-label={(shortlist.includes(r.nameKey)?'Remove ':'Shortlist ')+r.nameKey} aria-pressed={shortlist.includes(r.nameKey)} onClick={()=>{const next=shortlist.includes(r.nameKey)?shortlist.filter(s=>s!==r.nameKey):[...shortlist,r.nameKey];if(writeDeskList(scoutKey,next))setShortlist(next);else setStorageError(true)}}>{shortlist.includes(r.nameKey)?'★ Saved':'☆ Add'}</button></td></tr>)}</tbody></table></div>
       {!scouts.length&&<p className="py-4 text-sm text-muted">No available free agents match these filters.</p>}<p className="mt-3 text-xs text-muted">Shortlist stays on this device; signed players disappear from availability.</p>
     </section>
     <div className="grid gap-5 lg:grid-cols-2">
@@ -102,3 +105,4 @@ export function CaptainDesk({account,team:teamOverride,adminView=false}:{account
     {storageError&&<p role="alert" className="text-sm text-bad">Device storage is unavailable. Changes could not be saved.</p>}
   </div>;
 }
+
