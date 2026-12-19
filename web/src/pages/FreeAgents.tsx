@@ -127,12 +127,12 @@ export function FreeAgents() {
       <PageHead
         kicker="League"
         title="Free agents"
-        sub={`${all.length} players hold the Free Agents role. ${vets.length} have played in the league and ${fresh.length} haven't. Stats below are ${viewLabel}, per game.`}
+        sub={`${all.length} currently available · ${vets.length} returning · ${fresh.length} without matched games. Stats below are ${viewLabel}, per game.`}
       >
         <Seg label="Stats from" value={view} onChange={(id) => setView(id as View)} options={viewOptions} />
       </PageHead>
 
-      {note && <p className="mb-3 text-xs text-muted">Source: {note} See the <a className="text-accent hover:underline" href="#league-offseason">offseason projection</a> for who each team can still re-sign.</p>}
+      {note && <p className="mb-3 text-xs text-muted">Original snapshot: {note} See the <a className="text-accent hover:underline" href="#league-offseason">offseason projection</a> for who each team can still re-sign.</p>}
       <p className="mb-2 text-xs text-muted sm:hidden">Swipe the table. The player column stays put.</p>
 
       <div className="scroll-table rounded-lg border border-line bg-panel">
@@ -175,8 +175,8 @@ export function FreeAgents() {
         </table>
       </div>
 
-      <h2 className="mb-1 mt-8 font-display text-2xl font-bold uppercase">No league games yet</h2>
-      <p className="mb-3 max-w-2xl text-sm text-muted">No box score under these names. New players sign reserve deals, as jay20gill did with Ahmad in Season 3. A name with a note was on a contract sheet but never showed up in a logged game, or still needs its gamertag matched.</p>
+      <h2 className="mb-1 mt-8 font-display text-2xl font-bold uppercase">No matched games</h2>
+      <p className="mb-3 max-w-2xl text-sm text-muted">These names have no matching box scores. Some gamertags still need verification before the league can confirm reserve eligibility.</p>
       <Card>
         <ul className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
           {fresh.map((r) => (
@@ -192,7 +192,7 @@ export function FreeAgents() {
       <details className="mt-4 text-sm leading-relaxed text-muted">
         <summary className="cursor-pointer font-semibold text-fg">How this page is built</summary>
         <div className="mt-2 grid max-w-3xl gap-2">
-          <p>The list is the Free Agents role in Discord, kept by hand in <code>league_moves.json</code>. Each name is matched to a gamertag from box scores, contract sheets and known aliases. A player whose box scores used two spellings is counted once.</p>
+          <p>The count reflects current availability. The original Discord snapshot includes players who may have signed since then. We match names using box scores, contract sheets and known aliases. A player whose box scores used two spellings is counted once.</p>
           <p><b className="text-fg">Career</b> is every regular-season game across seasons. <b className="text-fg">Playoffs</b> is every playoff game. A game a player didn't finish (graded out, fouled out, lagged out) counts as a game with zeros, the same as the rest of the site.</p>
           <p><b className="text-fg">GmSc</b> is Game Score: PTS + 0.4·FGM − 0.7·FGA − 0.4·(FTA − FTM) + 0.5·REB + STL + 0.7·AST + 0.7·BLK − TO. <b className="text-fg">Legacy</b> is the all-time score from the Legacy page. Fewer than {SMALL} games is marked as a small sample.</p>
         </div>

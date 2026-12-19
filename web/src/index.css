@@ -3,38 +3,50 @@
 @tailwind utilities;
 
 :root,
-[data-theme='dark'] {
-  color-scheme: dark;
-  --bg: #0b0d11;
-  --elev: #10131a;
-  --panel: #161a22;
-  --fg: #f4f6f8;
-  --muted: #8e97a8;
-  --line: #2a3140;
-  --accent: #e05a00;
-  --soft: #3a220f;
-  --ink: #1a0c04;
-  --gold: #e6c15a;
-  --good: #3dce7a;
-  --bad: #ff6d64;
-  --head: #0e1116;
-}
-
 [data-theme='light'] {
   color-scheme: light;
-  --bg: #f4f5f7;
+  --white: #ffffff;
+  --ice: #e0f2ff;
+  --baby: #89cff0;
+  --gold: #d4a017;
+  --navy: #081b38;
+  --bg: #ffffff;
   --elev: #ffffff;
   --panel: #ffffff;
-  --fg: #14161c;
-  --muted: #5c6575;
-  --line: #e2e5ec;
-  --accent: #e05a00;
-  --soft: #fff1e8;
-  --ink: #1a0c04;
-  --gold: #8a6a10;
+  --fg: #081b38;
+  --muted: #5e6b7e;
+  --line: #d5e6f2;
+  --accent: #1a6f96;
+  --soft: #e0f2ff;
+  --ink: #ffffff;
+  --gold-ink: #786426;
+  --focus: #081b38;
   --good: #157a42;
   --bad: #c4271d;
-  --head: #1b1e26;
+  --head: #081b38;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --white: #ffffff;
+  --ice: #e0f2ff;
+  --baby: #89cff0;
+  --gold: #d4a017;
+  --navy: #081b38;
+  --bg: #081b38;
+  --elev: #0c2344;
+  --panel: #102a4f;
+  --fg: #f4fbff;
+  --muted: #94a7b9;
+  --line: #2a4a6e;
+  --accent: #89cff0;
+  --soft: #16365c;
+  --ink: #081b38;
+  --gold-ink: #d4a017;
+  --focus: #89cff0;
+  --good: #3dce7a;
+  --bad: #ff6d64;
+  --head: #061428;
 }
 
 html {
@@ -49,9 +61,7 @@ body {
   margin: 0;
   max-width: 100%;
   min-height: 100vh;
-  background:
-    radial-gradient(900px 320px at 100% -40px, color-mix(in oklab, var(--accent) 22%, transparent), transparent 55%),
-    var(--bg);
+  background: var(--bg);
   color: var(--fg);
   font-family: Barlow, system-ui, sans-serif;
 }
@@ -66,12 +76,22 @@ body {
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--gold-ink);
+}
+
+.bg-head .kicker {
+  color: var(--gold);
 }
 
 .hit:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+/* Brand gold is for marks and large emphasis. Small gold labels use gold-ink so they stay readable on ice and white. */
+.text-gold,
+.\!text-gold {
+  color: var(--gold-ink) !important;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -134,25 +154,30 @@ body {
   border-collapse: collapse;
   width: max-content;
   min-width: 100%;
+  font-family: Barlow, system-ui, sans-serif;
 }
 .scroll-table th,
 .scroll-table td {
-  padding: 7px 10px;
+  padding: 8px 10px;
   text-align: right;
   white-space: nowrap;
   border-bottom: 1px solid var(--line);
   font-variant-numeric: tabular-nums;
-  font-size: 13px;
+  font-feature-settings: 'tnum' 1;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.35;
 }
 .scroll-table th {
   position: sticky;
   top: 0;
   background: var(--head);
   color: #f5f6f8;
-  font-size: 11px;
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  font-weight: 600;
+  font-weight: 700;
   z-index: 1;
 }
 .scroll-table th:first-child,
@@ -165,17 +190,17 @@ body {
   z-index: 1;
   background: var(--panel);
   font-weight: 600;
-  box-shadow: 8px 0 10px -8px rgba(0, 0, 0, 0.65);
+  box-shadow: 8px 0 10px -8px rgba(8, 27, 56, 0.45);
 }
 .scroll-table th:first-child {
   z-index: 3;
   background: var(--head);
 }
 .scroll-table tbody tr:hover td {
-  background: color-mix(in oklab, var(--accent) 10%, var(--panel));
+  background: color-mix(in oklab, var(--baby) 22%, var(--panel));
 }
 .scroll-table tbody tr:hover td:first-child {
-  background: color-mix(in oklab, var(--accent) 14%, var(--panel));
+  background: color-mix(in oklab, var(--baby) 28%, var(--panel));
 }
 .scroll-table button.sort {
   all: unset;
@@ -187,16 +212,47 @@ body {
 }
 .scroll-table th.on,
 .scroll-table th.on button {
-  color: var(--accent);
+  color: var(--gold);
 }
 .scroll-table td.sorted {
-  background: color-mix(in oklab, var(--accent) 12%, var(--panel));
+  background: color-mix(in oklab, var(--baby) 24%, var(--panel));
+}
+
+.hero-arena {
+  position: relative;
+  overflow: hidden;
+  color: #f7fbff;
+  background:
+    radial-gradient(ellipse 70% 80% at 78% 18%, rgba(212, 160, 23, 0.38), transparent 46%),
+    radial-gradient(ellipse 55% 70% at 12% 0%, rgba(137, 207, 240, 0.28), transparent 50%),
+    linear-gradient(180deg, #04101f 0%, #081b38 48%, #0b2748 100%);
+}
+.hero-arena::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(4, 16, 31, 0.78) 0%, rgba(4, 16, 31, 0.28) 48%, rgba(4, 16, 31, 0.08) 100%),
+    repeating-linear-gradient(90deg, transparent 0 46px, rgba(255, 255, 255, 0.035) 46px 47px);
+  pointer-events: none;
+}
+.token-bar {
+  height: 0.45rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--soft);
+}
+.token-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--baby), var(--gold));
 }
 
 .box th,
 .box td {
   padding: 6px 7px;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 .box th {
   position: static;
@@ -209,4 +265,30 @@ body {
 }
 .box th:first-child {
   background: var(--elev);
+}
+
+.hero-photo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 64%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% top;
+  mask-image: linear-gradient(to right, transparent, black 40%);
+}
+.hero-content { min-height: clamp(24rem, 34vw, 32rem); padding-block: 3rem; }
+.hero-content h1 { font-size: clamp(2rem, 5vw, 5rem); letter-spacing: 0; }
+.hero-gold { color: #ffcf54; }
+@media (max-width: 639px) {
+  .hero-arena { background: #051328; }
+  .hero-photo {
+    width: 100%;
+    height: min(70vw, 21rem);
+    mask-image: linear-gradient(black 60%, transparent);
+  }
+  .hero-content { min-height: 0; padding-block: min(49vw, 15rem) 1.5rem; }
+  .hero-arena:not(:has(.hero-photo:not([hidden]))) .hero-content { padding-top: 2rem; }
+  .hero-content h1 { font-size: clamp(2rem, 9vw, 3rem); }
+  .hero-content a { text-transform: none; }
 }
