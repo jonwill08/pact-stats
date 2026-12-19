@@ -15,7 +15,7 @@ export function recentGames(games: Game[], player: string, team: string) {
     (player && s.players.some(p => p.p === player)))).slice(-5).reverse();
 }
 
-import type { Consts, PlayerAvg, SeasonData, SeasonKey } from '../types.ts';
+import type { Consts, PlayerAvg, SeasonData, SeasonKey, Tx } from '../types.ts';
 import { SEASONS } from '../types.ts';
 
 // Resolve the signed player by canonical gamertag. Ambiguous active sheets
@@ -53,4 +53,10 @@ export function performanceGames(data: SeasonData, player: string) {
       const line = side.players.find(p=>p.p===player && p.note!=='Graded out')!;
       return {g, side, line, opponent:g.sides.find(s=>s!==side)};
     });
+}
+
+// Snapshot moves identify players by a stable public player ID. Their display
+// text may be a sentence, not a gamertag; never use substring matching for identity.
+export function activityFor(moves:Tx[],player:string,team:string,liveId?:string){
+  return moves.filter(tx=>(!!player&&(tx.player_id!==undefined?!!liveId&&tx.player_id===liveId:tx.who.includes(player)))||(!!team&&tx.team===team)).slice(-5).reverse();
 }

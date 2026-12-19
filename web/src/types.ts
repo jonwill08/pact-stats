@@ -223,6 +223,8 @@ export interface Contract {
 }
 
 export interface Tx {
+  /** Canonical public league player ID, present only on live move projection. */
+  player_id?: string | null;
   d: string;
   team: string;
   type: string;

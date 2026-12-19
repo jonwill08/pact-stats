@@ -40,3 +40,14 @@ test('performance chart skips partial and graded out box scores',()=>{
   const games=[{id:1,full:true,sides:[{players:[{p:'X',pts:2}]}]},{id:2,full:false,sides:[{players:[{p:'X',pts:4}]}]},{id:3,full:true,sides:[{players:[{p:'X',note:'Graded out'}]}]}] as Game[];
   assert.deepEqual(performanceGames({games} as SeasonData,'X').map(x=>x.g.id),[1]);
 });
+
+import { activityFor } from './myPact.ts';
+test('live activity matches canonical public ID, not another player mentioned in a move',()=>{
+ const old={d:'Dec 1',team:'B',type:'sign',who:['X']};
+ const matching={d:'Dec 2',team:'B',type:'trade',who:['B acquires X'],player_id:'p-x'};
+ const other={d:'Dec 3',team:'A',type:'trade',who:['X'],player_id:'p-other'};
+ const noId={d:'Dec 4',team:'B',type:'trade',who:['X'],player_id:null};
+ assert.deepEqual(activityFor([old,matching,other,noId],'X','','p-x'),[matching,old]);
+ assert.deepEqual(activityFor([old,matching,other,noId],'X','A','p-x'),[other,matching,old]);
+ assert.deepEqual(activityFor([old,matching,other,noId],'X',''),[old]);
+});

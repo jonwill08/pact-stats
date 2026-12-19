@@ -2,15 +2,16 @@ import type { AccountProfile } from './myPactAccount.ts';
 import type { Contract, SeasonData } from '../types.ts';
 import type { LeagueSnapshot } from '../data/leagueSnapshot.ts';
 import { bestDuos } from './duos.ts';
+import { resolvedTag } from '../data/liveSeason.ts';
 
 export function captainTeam(profile: AccountProfile | null | undefined) {
   return profile?.linked && profile.gamertag && profile.is_captain === true ? profile.captain_team_name || '' : '';
 }
 export function deskRoster(sheet: Contract | undefined, captain: string, live?: LeagueSnapshot, teamId?: string) {
-  if (live) return live.contracts.filter(c=>c.team_id===teamId && c.gamertag.toLowerCase()!==captain.toLowerCase()).map(c=>({
-    name:c.gamertag, tag:c.player_id.startsWith('u')?null:c.gamertag, years:c.years_left,
+  if (live) return live.contracts.filter(c=>c.team_id===teamId && c.player_id!==live.teams.find(t=>t.id===teamId)?.captain_player_id && (!captain||c.gamertag.toLowerCase()!==captain.toLowerCase())).map(c=>({
+    name:c.gamertag, tag:resolvedTag(c), years:c.years_left,
     terms:[c.status,c.option&&c.option+' option',c.no_trade&&'no-trade',c.guaranteed_starter&&'guaranteed starter'].filter(Boolean).join(' · '),
-    review:c.unresolved.length>0||c.status==='pending'||c.player_id.startsWith('u'), note:c.unresolved.join(', ').replaceAll('_',' '),
+    review:c.unresolved.length>0||c.status==='pending'||!resolvedTag(c)||c.years_left===null||c.no_trade===null||c.guaranteed_starter===null||c.reserve===null, note:c.unresolved.join(', ').replaceAll('_',' '),
     benched:c.bench_status==='commissioner_benched',
   }));
   return (sheet?.rows??[]).filter(r=>! /^(gone|cut|released|waived)$/i.test(r[0].trim()) && r[1]?.toLowerCase()!==captain.toLowerCase()).map(r=>({
