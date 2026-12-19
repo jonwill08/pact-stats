@@ -11,7 +11,7 @@ export function seasonFields(snapshot: LeagueSnapshot): Pick<Consts, 'CONTRACTS4
         c.status, c.option && c.option + ' option', c.no_trade && 'no trade',
         c.guaranteed_starter && 'guaranteed starter',
       ].filter(Boolean).join(' · ');
-      return [c.gamertag, null, terms, c.years_left?.toString() ?? null,
+      return [c.gamertag, c.player_id.startsWith('u')?null:c.gamertag, terms, c.years_left?.toString() ?? null,
         c.unresolved.length ? 'Review' : '—', c.unresolved.join(', ').replaceAll('_', ' ')];
     }),
   }));
@@ -21,6 +21,6 @@ export function seasonFields(snapshot: LeagueSnapshot): Pick<Consts, 'CONTRACTS4
   }));
   return {
     CONTRACTS4: book, TX: moves, FREE_AGENTS_NOTE: '',
-    FREE_AGENTS: snapshot.free_agents.map(a => [a.gamertag, a.gamertag, a.unresolved.join(', ').replaceAll('_', ' ')]),
+    FREE_AGENTS: snapshot.free_agents.map(a => [a.gamertag, a.player_id.startsWith('u')?null:a.gamertag, a.unresolved.join(', ').replaceAll('_', ' ')]),
   };
 }

@@ -7,12 +7,12 @@ import { offseasonHome } from '../lib/homeSeason';
 
 type State = { current: LeagueSnapshot | null; stale: boolean };
 const initial: State = { current: null, stale: false };
-const routes = ['league-contracts', 'league-rosters', 'league-free-agents', 'league-moves', 'home'];
+const routes = ['league-contracts', 'league-rosters', 'league-free-agents', 'league-moves', 'home', 'my-pact'];
 
 export function LiveLeague({ data, render }: { data: LeagueData; render: (value: LeagueData) => ReactNode }) {
   const route = useRoute();
   const enabled = import.meta.env.VITE_PACT_LIVE === '1' && route.kind === 'view' &&
-    routes.includes(route.view) && (route.season === 's4' || offseasonHome(route.raw, data.seasons.s4.games.length));
+    routes.includes(route.view) && (route.view === 'my-pact' || route.season === 's4' || offseasonHome(route.raw, data.seasons.s4.games.length));
   const [state, setState] = useState<State>(initial);
 
   const connection = useMemo(() => {
@@ -21,7 +21,7 @@ export function LiveLeague({ data, render }: { data: LeagueData; render: (value:
     const publishableKey = import.meta.env.VITE_PACT_PUBLISHABLE_KEY;
     let read;
     try {
-      read = snapshotReader({ enabled, origin, publishableKey });
+      read = snapshotReader({ enabled: true, origin, publishableKey });
     } catch {
       return null;
     }

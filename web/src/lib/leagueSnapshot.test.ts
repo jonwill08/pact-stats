@@ -76,6 +76,7 @@ test('maps one signing across the book, budget, available players and move log',
   assert.equal(before.CONTRACTS4[0].used, 2);
   assert.equal(after.CONTRACTS4[0].used, 4);
   assert.equal(after.CONTRACTS4[0].rows[1][0], 'DemoWing');
+  assert.equal(after.CONTRACTS4[0].rows[1][1], 'DemoWing');
   assert.equal(after.FREE_AGENTS.length, 0);
   assert.equal(after.TX.at(-1).who[0], 'Demo signs DemoWing');
 });
