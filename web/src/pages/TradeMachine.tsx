@@ -44,6 +44,7 @@ function TradeWorkspace({book,revision}:{book:TradeTeam[];revision?:number}){
   const [copy,setCopy]=useState('');
   const {profile}=useMyPactAuth();
   const captain=captainTeam(profile);
+  const adminView=profile?.is_admin===true;
   const [saveStatus,setSaveStatus]=useState('');
   if(!pair)return <section className="rounded-xl border border-line bg-panel p-6">
     <h1 className="font-display text-3xl font-bold uppercase">Trade Machine</h1>
@@ -74,14 +75,19 @@ function TradeWorkspace({book,revision}:{book:TradeTeam[];revision?:number}){
     catch { setCopy(url); }
   };
 
-  const canSave=!!profile&&!!captain&&pair.some(p=>book[p.team].team===captain&&(revision==null||book[p.team].captain?.toLowerCase()===profile.gamertag?.toLowerCase()));
+  const saveTeam=captain||(adminView?book[pair[0].team]?.team||'':'');
+  const canSave=!!profile&&!!saveTeam&&(adminView||pair.some(p=>book[p.team].team===captain&&(revision==null||book[p.team].captain?.toLowerCase()===profile.gamertag?.toLowerCase())));
   const saveScenario=()=>{
     if(!profile||!canSave||!count)return;
-    const key=deskKey(profile.user_id,captain,'trades');
     const hash=tradeHash(book,pair);
     const label=sides.map(s=>shortTeam(s.team.team)+' receives '+(s.incoming.map(p=>p.gamertag).join(', ')||'no players')).join(' / ');
-    const list=readDeskList(key,isSavedTrade);
-    setSaveStatus(writeDeskList(key,[{hash,label:label.slice(0,500)},...list.filter(s=>s.hash!==hash)])?'Scenario saved on this device':'Could not save scenario');
+    const teams=adminView&&!captain?[...new Set(pair.map(side=>book[side.team].team))]:[saveTeam];
+    const saved=teams.every(team=>{
+      const key=deskKey(profile.user_id,team,'trades');
+      const list=readDeskList(key,isSavedTrade);
+      return writeDeskList(key,[{hash,label:label.slice(0,500)},...list.filter(s=>s.hash!==hash)]);
+    });
+    setSaveStatus(saved?'Scenario saved on this device':'Could not save scenario');
   };
   return <div className="grid gap-5">
     <div className="flex flex-wrap items-end justify-between gap-4">

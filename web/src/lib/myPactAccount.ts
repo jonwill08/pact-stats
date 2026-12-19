@@ -10,7 +10,7 @@ export type PreferencePatch = Partial<Omit<AccountPreferences,'sections'>> & {se
 export type AccountProfile = {
   signed_in:true; user_id:string; linked:boolean;
   link_status:'no_discord_identity'|'unlinked'|'unverified'|'linked';
-  gamertag:string|null; is_captain:boolean; captain_team_name:string|null;
+  gamertag:string|null; is_captain:boolean; is_admin:boolean; captain_team_name:string|null;
   preferences:AccountPreferences;
 };
 function obj(v:unknown): Record<string,unknown> {
@@ -27,13 +27,14 @@ export function parseAccount(payload:unknown,userId:string):AccountProfile {
   if(p.schema_version!==1||p.signed_in!==true||p.user_id!==userId||typeof p.linked!=='boolean'||
     !['no_discord_identity','unlinked','unverified','linked'].includes(String(p.link_status)) ||
     p.linked!==(p.link_status==='linked')||typeof p.is_captain!=='boolean'||
+    (p.is_admin!==undefined&&typeof p.is_admin!=='boolean')||
     (p.is_captain&&(!p.linked||!p.captain_team_name)))throw Error('Invalid account response');
   for(const k of ['logs','ranks','contracts'])if(typeof sections[k]!=='boolean')throw Error('Invalid account preferences');
   const tag=optional(p.gamertag);
   if(p.linked&&!tag)throw Error('Missing linked player');
   const season=optional(prefs.default_season);
   return {signed_in:true,user_id:userId,linked:p.linked,link_status:p.link_status as AccountProfile['link_status'],
-    gamertag:tag,is_captain:p.is_captain,captain_team_name:optional(p.captain_team_name),
+    gamertag:tag,is_captain:p.is_captain,is_admin:p.is_admin===true,captain_team_name:optional(p.captain_team_name),
     preferences:{favorite_player_id:optional(prefs.favorite_player_id),favorite_team_id:optional(prefs.favorite_team_id),
       default_season:SEASONS.includes(season as SeasonKey)?season as SeasonKey:null,
       sections:{logs:sections.logs as boolean,ranks:sections.ranks as boolean,contracts:sections.contracts as boolean}}};
