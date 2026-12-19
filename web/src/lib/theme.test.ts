@@ -7,11 +7,11 @@ import { resolveTheme } from './theme.ts';
 
 const html = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../index.html'), 'utf8');
 
-test('first visits and unknown values default to light', () => {
-  assert.equal(resolveTheme(null), 'light');
-  assert.equal(resolveTheme(undefined), 'light');
-  assert.equal(resolveTheme(''), 'light');
-  assert.equal(resolveTheme('system'), 'light');
+test('first visits and unknown values default to dark', () => {
+  assert.equal(resolveTheme(null), 'dark');
+  assert.equal(resolveTheme(undefined), 'dark');
+  assert.equal(resolveTheme(''), 'dark');
+  assert.equal(resolveTheme('system'), 'dark');
 });
 
 test('explicit pact-theme choices are preserved', () => {
@@ -19,10 +19,10 @@ test('explicit pact-theme choices are preserved', () => {
   assert.equal(resolveTheme('dark'), 'dark');
 });
 
-test('index.html starts light and only switches to dark for a saved dark choice', () => {
-  assert.match(html, /<html lang="en" data-theme="light">/);
-  assert.match(html, /content="#FFFFFF"/);
+test('index.html starts dark and only switches to light for a saved light choice', () => {
+  assert.match(html, /<html lang="en" data-theme="dark">/);
+  assert.match(html, /content="#171019"/);
   assert.match(html, /localStorage\.getItem\('pact-theme'\)/);
-  assert.match(html, /saved === 'dark' \? 'dark' : 'light'/);
+  assert.match(html, /saved === 'light' \? 'light' : 'dark'/);
   assert.match(html, /catch \(e\) \{\}/);
 });
