@@ -1,3 +1,4 @@
+import { MyPact } from "./pages/MyPact";
 import { LeagueProvider } from './data/LeagueContext';
 import { Layout } from './components/Layout';
 import { useRoute } from './lib/useRoute';
@@ -29,6 +30,7 @@ function Router() {
   else if (route.kind === 'game') page = <GamePage key={route.raw} gameKey={route.key} />;
   else {
     switch (route.view) {
+      case 'my-pact': page = <MyPact />; break;
       case 'home':
         page = <Home />;
         break;

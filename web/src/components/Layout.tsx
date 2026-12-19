@@ -200,6 +200,7 @@ export function Layout({ children }: { children: ReactNode }) {
               <div className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">NBA 2K27 crew league</div>
             </div>
           </a>
+          <a href={viewHash(season, "my-pact")} aria-current={view === "my-pact" ? "page" : undefined} className="hit ml-auto rounded-md border border-line bg-soft px-2 py-2 text-xs font-bold text-accent hover:underline">My Pact</a>
           <div className="ml-auto flex items-center gap-2">
             <div className="inline-flex rounded-md border border-line bg-soft p-0.5" role="group" aria-label="Season">
               {SEASONS.slice().reverse().map((s) => (
