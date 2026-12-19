@@ -1,3 +1,4 @@
+import { offseasonHome } from '../lib/homeSeason';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { type ReactNode } from 'react';
 import { CURRENT, SEASON_NAME, SEASONS, type SeasonKey } from '../types';
@@ -82,6 +83,7 @@ function goSeason(next: SeasonKey) {
   if (r.kind === 'player') location.hash = playerHash(next, r.name);
   else if (r.kind === 'team') location.hash = teamHash(next, r.team);
   else if (r.kind === 'game') location.hash = viewHash(next, 'games-scores');
+  else if (r.view === 'home') location.hash = `#${next}-home`;
   else location.hash = viewHash(next, r.view || 'home');
 }
 
@@ -103,7 +105,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const tab = NAV.find((n) => n.pages.some((p) => p.id === view)) ?? NAV[0];
   const sub = tab.pages.filter((p) => season !== 's1' || (p.id !== 'league-contracts' && p.id !== 'league-moves' && p.id !== 'league-offseason'));
   const games = data.games.slice(-12).reverse();
-  const bareHome = route.kind === 'view' && route.view === 'home' && !/^#s\d+-/.test(route.raw || '');
+  const bareHome = route.kind === 'view' && route.view === 'home' && offseasonHome(route.raw, seasons.s4.games.length);
 
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
@@ -197,12 +199,9 @@ export function Layout({ children }: { children: ReactNode }) {
             </div>
           </a>
           <div className="ml-auto flex items-center gap-2">
-            <span className="rounded-md border border-dashed border-line px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-muted" title="My Pact dashboard is planned for a later release">
-              My Pact
-            </span>
             <div className="inline-flex rounded-md border border-line bg-soft p-0.5" role="group" aria-label="Season">
               {SEASONS.slice().reverse().map((s) => (
-                <button key={s} type="button" className={cx('hit rounded px-2.5 py-1 text-sm font-semibold', s === season ? 'bg-navy text-white' : 'text-muted hover:text-fg')} aria-pressed={s === season} onClick={() => goSeason(s)}>
+                <button key={s} type="button" className={cx('hit rounded px-2.5 py-1 text-sm font-semibold', s === (bareHome ? 's4' : season) ? 'bg-navy text-white' : 'text-muted hover:text-fg')} aria-pressed={s === (bareHome ? 's4' : season)} onClick={() => goSeason(s)}>
                   S{s.slice(1)}
                 </button>
               ))}
@@ -260,7 +259,7 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
         </div>
         <nav className="hidden h-scroll md:block" aria-label="Sections">
-          <div className="mx-auto flex w-max min-w-full max-w-site gap-1 px-3">
+          <div className="mx-auto flex max-w-site overflow-x-auto gap-1 px-3">
           {NAV.map((n) => {
             const on = n.id === tab.id;
             return (
@@ -273,7 +272,7 @@ export function Layout({ children }: { children: ReactNode }) {
         </nav>
         {sub.length > 1 && (
           <nav className="h-scroll border-t border-line" aria-label="Pages">
-            <div className="mx-auto flex w-max min-w-full max-w-site gap-1 px-3">
+            <div className="mx-auto flex max-w-site overflow-x-auto gap-1 px-3">
             {sub.map((p) => {
               const on = route.kind === 'view' && route.view === p.id;
               return (
@@ -306,7 +305,7 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      <main className={cx('page pb-24 md:pb-6', bareHome && route.season === CURRENT ? '' : 'mx-auto max-w-site px-4 py-6')}>{children}</main>
+      <main className={cx('page pb-24 md:pb-6', bareHome ? '' : 'mx-auto max-w-site px-4 py-6')}>{children}</main>
       <footer className="mx-auto max-w-site px-4 pb-24 text-xs text-muted md:pb-10">
         Stats are computed from the league’s box scores. {SEASON_NAME[season]}
         {seasonStatus(season, data)} PactBot reads <span className="font-mono">league.json</span> from this site.

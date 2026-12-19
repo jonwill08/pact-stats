@@ -285,3 +285,28 @@ body {
 .box th:first-child {
   background: var(--elev);
 }
+
+.hero-photo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 64%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% top;
+  mask-image: linear-gradient(to right, transparent, black 40%);
+}
+.hero-content { min-height: clamp(24rem, 34vw, 32rem); padding-block: 3rem; }
+.hero-content h1 { font-size: clamp(2rem, 5vw, 5rem); letter-spacing: 0; }
+.hero-gold { color: #ffcf54; }
+@media (max-width: 639px) {
+  .hero-arena { background: #051328; }
+  .hero-photo {
+    width: 100%;
+    height: min(70vw, 21rem);
+    mask-image: linear-gradient(black 60%, transparent);
+  }
+  .hero-content { min-height: 0; padding-block: min(49vw, 15rem) 1.5rem; }
+  .hero-content h1 { font-size: clamp(2rem, 9vw, 3rem); }
+  .hero-content a { text-transform: none; }
+}
