@@ -18,6 +18,7 @@ import { Legacy } from './pages/Legacy';
 import { PlayoffRuns } from './pages/PlayoffRuns';
 import { Offseason } from './pages/Offseason';
 import { FreeAgents } from './pages/FreeAgents';
+import { TradeMachine } from './pages/TradeMachine';
 import { Awards, Contracts, Leaders, Rosters, Transactions } from './pages/LeaguePages';
 
 function Router() {
@@ -93,6 +94,9 @@ function Router() {
         break;
       case 'league-rosters':
         page = <Rosters />;
+        break;
+      case 'league-trade':
+        page = <TradeMachine />;
         break;
       case 'league-contracts':
         page = <Contracts />;
