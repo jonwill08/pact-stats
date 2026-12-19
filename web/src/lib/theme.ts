@@ -6,16 +6,16 @@ export const THEME_COLOR: Record<ThemeName, string> = {
   dark: '#171019',
 };
 
-/** First visits default to light. An explicit saved dark choice is kept. */
+/** First visits default to dark. An explicit saved light choice is kept. */
 export function resolveTheme(saved: string | null | undefined): ThemeName {
-  return saved === 'dark' ? 'dark' : 'light';
+  return saved === 'light' ? 'light' : 'dark';
 }
 
 export function readSavedTheme(): ThemeName {
   try {
     return resolveTheme(localStorage.getItem(THEME_KEY));
   } catch {
-    return 'light';
+    return 'dark';
   }
 }
 

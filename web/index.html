@@ -1,19 +1,19 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Pact Elite Basketball</title>
     <link rel="icon" type="image/webp" href="%BASE_URL%images/pact-wolf.webp" />
     <meta name="description" content="Stats, standings, box scores and records for Pact Elite Basketball, an NBA 2K27 crew league." />
-    <meta name="theme-color" content="#FFFFFF" />
+    <meta name="theme-color" content="#171019" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
     <script>
       try {
         var saved = localStorage.getItem('pact-theme');
-        var theme = saved === 'dark' ? 'dark' : 'light';
+        var theme = saved === 'light' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', theme);
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', theme === 'dark' ? '#171019' : '#FFFFFF');
