@@ -16,7 +16,7 @@ export function PactMark({ className, team }: { className?: string; team?: strin
 }
 
 const TEAM_MARK: Record<string, { bg: string; fg: string }> = {
-  'Team EJ': { bg: '#0B3A6E', fg: '#F4D56A' },
+  'Team EJ': { bg: '#0D1928', fg: '#96D4FF' },
   'Team Vee': { bg: '#7A1F2B', fg: '#F7E7C1' },
   'Team Tone': { bg: '#211710', fg: '#FF9B4A' },
   'Team Ahmad': { bg: '#3B2A6E', fg: '#E4D7FF' },
@@ -37,7 +37,7 @@ export function TeamMark({ team, className }: { team: string; className?: string
       style={{ background: tone.bg, color: tone.fg }}
       aria-hidden="true"
     >
-      {logo.key === 'tone' ? <img className="h-full w-full rounded-md object-contain" src={import.meta.env.BASE_URL + logo.src} alt="" loading="lazy" /> : letters}
+      {(logo.key === 'tone' || logo.key === 'ej') ? <img className="h-full w-full rounded-md object-contain" src={import.meta.env.BASE_URL + logo.src} alt="" loading="lazy" /> : letters}
     </span>
   );
 }
