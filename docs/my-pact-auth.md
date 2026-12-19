@@ -13,9 +13,9 @@ My Pact can use Supabase Auth with Discord. Signed-out visitors can still previe
 ## Maintainer: activate after owner approval
 
 - Apply the reviewed auth-only migration 004 from pact-bot. Do not import league data or enable the live league database cutover as part of this step.
-- Set GitHub Actions repository variables on pact-stats: `VITE_PACT_AUTH=1`, `VITE_PACT_SUPABASE_URL=https://feysahzjwqfyeaqbvojo.supabase.co`, and `VITE_PACT_PUBLISHABLE_KEY` to the corresponding browser publishable key. Never use a service-role key.
+- The deploy workflow defaults to the Pact Elite project URL and browser publishable key, with `VITE_PACT_AUTH=1`. GitHub Actions repository variables with the same names override these defaults. Never use a service-role key. The browser publishable key is not a secret; RLS and RPC permissions enforce account isolation.
 - Rebuild and deploy. Test hosted Discord sign-in, verified and unlinked accounts, preferences after reload, a second account, and sign-out.
 - Have a PactBot admin explicitly reconfirm existing chat identity links (for example, tag PactBot and request that it link a Discord member to their gamertag). Self-reported chat links do not establish verified website identity.
-- Turn off `VITE_PACT_AUTH` and rebuild if login needs to be paused. Guest mode remains available.
+- Set the GitHub Actions repository variable `VITE_PACT_AUTH=0` and rebuild if login needs to be paused. Guest mode remains available.
 
 This setup is independent of live league reads and writes. The OAuth client secret belongs only in Supabase's provider settings.
