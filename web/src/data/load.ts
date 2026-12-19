@@ -43,6 +43,7 @@ function arr<T>(v: unknown): T[] {
 }
 
 export interface LeagueData {
+  live?: import('./leagueSnapshot').LeagueSnapshot;
   seasons: Record<SeasonKey, SeasonData>;
   consts: Consts;
 }

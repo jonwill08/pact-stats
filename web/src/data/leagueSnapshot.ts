@@ -19,6 +19,7 @@ function count(value: unknown) {
 }
 
 function flag(value: unknown) {
+  if (value === null) return null;
   check(typeof value === 'boolean');
   return value;
 }
@@ -52,7 +53,7 @@ export function parseSnapshot(payload: unknown) {
   const updated_at = text(row.updated_at);
   check(/^\d{4}-\d\d-\d\dT.*(Z|[+-]\d\d:\d\d)$/.test(updated_at) && Number.isFinite(Date.parse(updated_at)));
   const teams = rows(row.teams, (t) => ({
-    id: text(t.id), name: text(t.name), cap: count(t.cap), used: count(t.used),
+    id: text(t.id), name: text(t.name), cap: t.cap === null ? null : count(t.cap), used: t.used === null ? null : count(t.used),
     captain_player_id: optional(t.captain_player_id), captain_gamertag: optional(t.captain_gamertag),
   }));
   const ids = new Set(teams.map(t => t.id));
@@ -61,7 +62,8 @@ export function parseSnapshot(payload: unknown) {
     const status = text(c.status);
     const team_id = text(c.team_id);
     check(ids.has(team_id) && ['active', 'reserve', 'benched', 'pending'].includes(status));
-    check(c.availability !== 'available');
+    check(c.option === null || c.option === 'player' || c.option === 'team');
+    check(c.availability === null || ['signed', 'retired', 'withheld', 'unknown'].includes(text(c.availability)));
     return {
       ...person(c), team_id, status, years_left: c.years_left === null ? null : count(c.years_left),
       option: optional(c.option), no_trade: flag(c.no_trade), reserve: flag(c.reserve),
@@ -77,7 +79,7 @@ export function parseSnapshot(payload: unknown) {
   check(new Set(players).size === players.length);
   const transactions = rows(row.transactions, m => ({
     id: text(m.id), kind: text(m.kind), player_id: optional(m.player_id), team_id: optional(m.team_id),
-    date: optional(m.date), display_date: optional(m.display_date), display: text(m.display),
+    date: optional(m.date), display_date: optional(m.display_date), display: optional(m.display),
     note: optional(m.note), unresolved: flags(m.unresolved),
   }));
   check(new Set(transactions.map(m => m.id)).size === transactions.length);
@@ -92,7 +94,7 @@ export function snapshotReader(config: { enabled: boolean; origin: string; publi
   check(url.protocol === 'https:' && config.publishableKey.startsWith('sb_publishable_'));
   return async (signal: AbortSignal) => {
     const res = await request(url, {
-      signal, cache: 'no-store', credentials: 'omit', redirect: 'error',
+      signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]), cache: 'no-store', credentials: 'omit', redirect: 'error',
       headers: { apikey: config.publishableKey },
     });
     if (!res.ok) throw new Error('League snapshot unavailable');

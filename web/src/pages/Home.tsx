@@ -413,7 +413,7 @@ export function Home() {
                 <span aria-hidden="true">→</span>
               </a>
             </div>
-            <p className="mt-3 text-xs text-muted">Trade Machine stays off this preview. That tool is a later release.</p>
+
           </section>
         </div>
 

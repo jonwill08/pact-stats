@@ -62,3 +62,30 @@ test('failed reconnect and older revisions retain the last good snapshot until r
   assert.equal((await store.refresh()).current.revision, 42);
   assert.deepEqual(await store.refresh(), { current: sample(43), stale: false });
 });
+
+test('maps one signing across the book, budget, available players and move log', async () => {
+  const { seasonFields } = await import('../data/liveSeason.ts');
+  const before = seasonFields(sample());
+  const contract = { ...fixture.contracts[0], player_id: 'p2', gamertag: 'DemoWing' };
+  const after = seasonFields(parseSnapshot([{
+    ...fixture, revision: 43, teams: [{ ...fixture.teams[0], used: 4 }],
+    contracts: [...fixture.contracts, contract], free_agents: [],
+    transactions: [...fixture.transactions, { ...fixture.transactions[0], id: 'tx43', player_id: 'p2', display: 'Demo signs DemoWing' }],
+  }]));
+  assert.equal(before.FREE_AGENTS[0][0], 'DemoWing');
+  assert.equal(before.CONTRACTS4[0].used, 2);
+  assert.equal(after.CONTRACTS4[0].used, 4);
+  assert.equal(after.CONTRACTS4[0].rows[1][0], 'DemoWing');
+  assert.equal(after.FREE_AGENTS.length, 0);
+  assert.equal(after.TX.at(-1).who[0], 'Demo signs DemoWing');
+});
+
+test('unknown budgets and clauses are not converted to zero or false', () => {
+  const value = parseSnapshot([{ ...fixture,
+    teams: [{ ...fixture.teams[0], cap: null, used: null }],
+    contracts: [{ ...fixture.contracts[0], no_trade: null }],
+  }]);
+  assert.equal(value.teams[0].cap, null);
+  assert.equal(value.teams[0].used, null);
+  assert.equal(value.contracts[0].no_trade, null);
+});
