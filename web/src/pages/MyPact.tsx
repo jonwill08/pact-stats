@@ -15,6 +15,7 @@ import { qualifyMin, sortedStandings, teamResults, lastN } from '../lib/standing
 import { useEraViews } from './Legacy';
 import { TeamMark } from '../components/ui';
 import { CaptainDesk } from './CaptainDesk';
+import { EditorialDesk } from './EditorialDesk';
 import { FreeAgentPostForm } from '../components/FreeAgentPostForm';
 import { postFor, postLine } from '../lib/freeAgentPosts';
 import { loadVisiblePlayerPosts } from '../data/freeAgentPosts';
@@ -189,7 +190,7 @@ export function MyPact() {
       </ul>
     </section>}
     {canOpenDesk&&<div className="flex gap-1 rounded-xl border border-line bg-soft p-1" aria-label="My Pact dashboard"><button className={'hit flex-1 rounded-lg px-4 py-3 text-sm font-bold '+(!frontOffice?'bg-navy text-white':'text-muted')} aria-pressed={!frontOffice} onClick={()=>setDeskFor('')}>My career</button><button className={'hit flex-1 rounded-lg px-4 py-3 text-sm font-bold '+(frontOffice?'bg-navy text-white':'text-muted')} aria-pressed={frontOffice} onClick={()=>setDeskFor(account?.user_id+':desk')}>Front office</button></div>}
-    {frontOffice&&account?<div className="grid gap-4">{adminView&&!confirmedCaptain&&<label className="text-sm font-bold">Team<select className="ml-2 rounded-md border border-line bg-panel p-2 font-normal" value={adminTeam} onChange={e=>setAdminTeam(e.target.value)}><option value="">Choose a team</option>{consts.CONTRACTS4.map(sheet=><option key={sheet.team} value={sheet.team}>{sheet.team}</option>)}</select></label>}{deskTeam?<CaptainDesk key={deskId} account={account} team={deskTeam} adminView={adminView&&!confirmedCaptain}/>:<p className="text-sm text-muted">Choose a team to open its front office.</p>}</div>:<>
+    {frontOffice&&account?<div className="grid gap-4">{adminView&&!confirmedCaptain&&<label className="text-sm font-bold">Team<select className="ml-2 rounded-md border border-line bg-panel p-2 font-normal" value={adminTeam} onChange={e=>setAdminTeam(e.target.value)}><option value="">Choose a team</option>{consts.CONTRACTS4.map(sheet=><option key={sheet.team} value={sheet.team}>{sheet.team}</option>)}</select></label>}{adminView ? <EditorialDesk /> : null}{deskTeam?<CaptainDesk key={deskId} account={account} team={deskTeam} adminView={adminView&&!confirmedCaptain}/>:<p className="text-sm text-muted">Choose a team to open its front office.</p>}</div>:<>
     {editing && <section className="rounded-xl border border-line bg-soft p-4 sm:p-5">
       <PanelHead title="Your dashboard" sub={signed?"Account preferences sync across devices.":"Choose a gamertag and optionally follow a team. Guest picks stay on this device."}>
         <span className="rounded-full border border-line bg-panel px-3 py-1 text-xs font-semibold">{signed?"Account preferences":"Local preview"}</span>

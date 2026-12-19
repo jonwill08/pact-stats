@@ -14,7 +14,14 @@ function tagGames(seasons: Record<SeasonKey, SeasonData>, keys: SeasonKey[]): Ta
 
 export type StoryCategory = 'transaction' | 'game' | 'record' | 'award';
 export type SeasonPhase = 'offseason' | 'regular' | 'playoffs';
-export type StoryFilter = 'all' | StoryCategory;
+export type StoryFilter = 'all' | StoryCategory | 'editorial';
+export type StoryKind = 'wire' | 'editorial';
+export type ParagraphKind = 'fact' | 'opinion';
+
+export interface StoryParagraph {
+  kind: ParagraphKind;
+  text: string;
+}
 
 export interface Story {
   id: string;
@@ -31,6 +38,16 @@ export interface Story {
   supporting: Record<string, string | number | boolean | null>;
   artwork?: string;
   author?: string;
+  kind?: StoryKind;
+  authorId?: string;
+  authorDesk?: string;
+  authorColumn?: string;
+  authorBio?: string;
+  authorAvatar?: string;
+  paragraphs?: StoryParagraph[];
+  sourceEventIds?: string[];
+  leagueRevision?: number | null;
+  sampleSize?: string;
   /** Milliseconds for sort only. Absent when the source date is missing or is a range/bound. */
   sortTime?: number;
 }
@@ -660,7 +677,9 @@ export function buildNewsroom(
 }
 
 export function filterStories(stories: Story[], kind: StoryFilter) {
-  return kind === 'all' ? stories : stories.filter((s) => s.category === kind);
+  if (kind === 'all') return stories;
+  if (kind === 'editorial') return stories.filter((s) => s.kind === 'editorial');
+  return stories.filter((s) => s.category === kind);
 }
 
 export function findStory(feed: NewsroomFeed, id: string): Story | undefined {
@@ -673,12 +692,15 @@ export function lookupStory(
   seasons: Record<SeasonKey, SeasonData>,
   tx: Tx[],
   consts: Pick<Consts, 'AW' | 'AW2O' | 'AW3O'>,
+  extra: Story[] = [],
 ): Story | undefined {
-  const here = findStory(buildNewsroom(season, seasons, tx, consts), id);
+  const editorialHit = extra.find((s) => s.id === id);
+  if (editorialHit) return editorialHit;
+  const here = findStory(mergeEditorial(buildNewsroom(season, seasons, tx, consts), extra), id);
   if (here) return here;
   for (const k of SEASONS) {
     if (k === season) continue;
-    const hit = findStory(buildNewsroom(k, seasons, tx, consts), id);
+    const hit = findStory(mergeEditorial(buildNewsroom(k, seasons, tx, consts), extra), id);
     if (hit) return hit;
   }
   return undefined;
@@ -688,7 +710,9 @@ export function layoutNewsroom(stories: Story[], phase: SeasonPhase): NewsroomLa
   const dated = stories.filter((s) => s.sortTime != null);
   const pickTop = (): Story | null => {
     if (!stories.length) return null;
-    if (phase === 'offseason') return dated.find((s) => s.category === 'transaction') ?? stories[0];
+    if (phase === 'offseason') {
+      return dated.find((s) => s.kind === 'editorial') ?? dated.find((s) => s.category === 'transaction') ?? stories.find((s) => s.kind === 'editorial') ?? stories[0];
+    }
     if (phase === 'playoffs') {
       const finals = stories.find((s) => s.category === 'game' && s.supporting.playoff && /\bfinals?\b/i.test(String(s.supporting.label ?? '')));
       const champ = stories.find((s) => s.supporting.champion);
@@ -715,6 +739,29 @@ export function layoutNewsroom(stories: Story[], phase: SeasonPhase): NewsroomLa
 
 export function storyMentionsUpcoming(story: Story) {
   return /\b(upcoming|this week|slate|scheduled|preview)\b/i.test(`${story.headline} ${story.summary} ${story.body}`);
+}
+
+export function relatedStories(story: Story, pool: Story[], limit = 4) {
+  const players = new Set(story.relatedPlayers.map((n) => n.trim().toLowerCase()));
+  const teams = new Set(story.relatedTeams.map((n) => n.trim().toLowerCase()));
+  return pool
+    .filter((other) => other.id !== story.id)
+    .map((other) => {
+      const pc = other.relatedPlayers.filter((n) => players.has(n.trim().toLowerCase())).length;
+      const tc = other.relatedTeams.filter((n) => teams.has(n.trim().toLowerCase())).length;
+      return { other, score: pc * 2 + tc };
+    })
+    .filter((row) => row.score > 0)
+    .sort((a, b) => b.score - a.score || (b.other.sortTime ?? 0) - (a.other.sortTime ?? 0))
+    .slice(0, limit)
+    .map((row) => row.other);
+}
+
+export function mergeEditorial(feed: NewsroomFeed, editorial: Story[]): NewsroomFeed {
+  const used = new Set(feed.stories.map((s) => s.id));
+  const extra = editorial.filter((s) => s.season === feed.season && !used.has(s.id));
+  const stories = sortStories([...extra, ...feed.stories]);
+  return { ...feed, stories };
 }
 
 export function phaseCopy(phase: SeasonPhase, season: SeasonKey, emptyGames: boolean) {
