@@ -17,7 +17,7 @@ import {
 import type { RankMove } from '../lib/rankMove';
 import { Card, Empty, PageHead, PlayerLink } from '../components/ui';
 import { cx, fmt } from '../lib/format';
-import { LeagueGraphic } from '../components/LeagueGraphic';
+import { GraphicDownload } from '../components/LeagueGraphic';
 import { mediaGraphic } from '../lib/graphics';
 
 export function MoveMark({ move }: { move: RankMove }) {
@@ -331,8 +331,8 @@ export function AwardRaces() {
         sub={`Latest and previous game rankings from ${races.gamesLogged} logged regular-season games (${races.previousGamesLogged} in the previous snapshot). Projection cutoff: ${races.qualifyMin}+ games (not the official ballot minimum). Movement is reconstructed after each logged game, not archived weekly. ${RACE_DISCLAIMER}`}
       >
         <a href={newsHash(season, 'award')} className="hit rounded-md border border-line bg-soft px-3 py-1.5 text-sm font-semibold text-accent">Newsroom coverage →</a>
+        {(focus === 'mvp' || focus === 'dpoy') && <GraphicDownload graphic={mediaGraphic(focus, season, races.gamesLogged)} />}
       </PageHead>
-      {(focus === 'mvp' || focus === 'dpoy') && <LeagueGraphic graphic={mediaGraphic(focus, season, races.gamesLogged)} />}
 
       {races.boards[0] && (
         <div className="mb-4 overflow-x-auto">
