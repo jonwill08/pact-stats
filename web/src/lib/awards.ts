@@ -1,7 +1,7 @@
-import type { BoxPlayer, Game, PlayerAvg, SeasonData, SeasonKey } from '../types';
-import { fmt, gameScore, shortTeam } from './format';
-import { winPct } from './analytics';
-import { daysEarlier, latestSlateDate, parseSlateDate, rankMove, type RankMove } from './rankMove';
+import type { BoxPlayer, Game, PlayerAvg, SeasonData, SeasonKey } from '../types.ts';
+import { fmt, gameScore, shortTeam } from './format.ts';
+import { winPct } from './analytics.ts';
+import { daysEarlier, latestSlateDate, parseSlateDate, rankMove, type RankMove } from './rankMove.ts';
 
 export { rankMove, type RankMove };
 
@@ -23,8 +23,25 @@ export interface RaceCard {
   rows: RaceRow[];
 }
 
-/** Season 3 award race from published per-game numbers. Stat projection, not the league vote. */
-export function awardRace(current: SeasonData, prior: SeasonData, priorPlayers: Set<string>, qa: number, qp: number): RaceCard[] {
+export interface RaceListRow extends RaceRow {
+  team: string;
+  gp: number;
+  score: number;
+  lowerBetter?: boolean;
+}
+
+export interface RaceList {
+  id: string;
+  title: string;
+  how: string;
+  /** 0-based start into `rows` for the published window (All-Pact 2nd Team starts at 5). */
+  offset: number;
+  published: number;
+  rows: RaceListRow[];
+}
+
+/** Full qualified lists. Stat projection, not the league vote. */
+export function awardRaceLists(current: SeasonData, prior: SeasonData, priorPlayers: Set<string>, qa: number, qp: number): RaceList[] {
   const elig = current.players.filter((p) => p.gp >= qa && p.gs != null);
   const st = Object.fromEntries(current.standings.map((t) => [t.team, t]));
   const priorBy = Object.fromEntries(prior.players.map((p) => [p.player, p]));
@@ -32,69 +49,91 @@ export function awardRace(current: SeasonData, prior: SeasonData, priorPlayers: 
     const x = st[t];
     return x ? `${x.w}–${x.l}` : '';
   };
-  const line = (p: PlayerAvg, value: string, sub: string): RaceRow => ({
+  const line = (p: PlayerAvg, score: number, value: string, sub: string, lowerBetter?: boolean): RaceListRow => ({
     name: p.player,
+    team: p.team,
+    gp: p.gp,
+    score,
     value,
     sub: `${shortTeam(p.team)} · ${sub}`,
+    lowerBetter,
   });
   const mvp = elig
     .map((p) => ({ p, v: (p.gs || 0) + 4 * (winPct(st[p.team]) - 0.5) }))
-    .sort((a, b) => b.v - a.v)
-    .slice(0, 3);
+    .sort((a, b) => b.v - a.v);
   const dpoy = elig
     .map((p) => ({ p, v: p.stl + p.blk + 0.25 * p.reb }))
-    .sort((a, b) => b.v - a.v)
-    .slice(0, 3);
+    .sort((a, b) => b.v - a.v);
   const matchup = elig
     .filter((p) => p.mpm != null)
     .slice()
-    .sort((a, b) => (a.mpm || 0) - (b.mpm || 0))
-    .slice(0, 3);
-  const rookies = elig.filter((p) => !priorPlayers.has(p.player)).sort((a, b) => (b.gs || 0) - (a.gs || 0)).slice(0, 3);
+    .sort((a, b) => (a.mpm || 0) - (b.mpm || 0));
+  const rookies = elig.filter((p) => !priorPlayers.has(p.player)).sort((a, b) => (b.gs || 0) - (a.gs || 0));
   const mip = elig
     .filter((p) => priorBy[p.player] && priorBy[p.player].gp >= qp && priorBy[p.player].gs != null)
     .map((p) => ({ p, v: (p.gs || 0) - (priorBy[p.player].gs || 0), prev: priorBy[p.player].gs || 0 }))
-    .sort((a, b) => b.v - a.v)
-    .slice(0, 3);
+    .sort((a, b) => b.v - a.v);
   const byGs = elig.slice().sort((a, b) => (b.gs || 0) - (a.gs || 0));
-  const card = (title: string, how: string, rows: RaceRow[]): RaceCard => ({ title, how, rows });
+  const card = (id: string, title: string, how: string, rows: RaceListRow[], offset = 0, published = 5): RaceList => ({
+    id, title, how, rows, offset, published,
+  });
   return [
     card(
+      'mvp',
       'MVP',
       'Game Score per game, plus a boost for team record.',
-      mvp.map(({ p, v }) => line(p, fmt(v), `${fmt(p.pts)} pts · ${fmt(p.reb)} reb · ${fmt(p.ast)} ast · ${rec(p.team)}`)),
+      mvp.map(({ p, v }) => line(p, v, fmt(v), `${fmt(p.pts)} pts · ${fmt(p.reb)} reb · ${fmt(p.ast)} ast · ${rec(p.team)}`)),
     ),
     card(
+      'dpoy',
       'Defensive Player of the Year',
       'Steals and blocks per game, plus a little credit for rebounds.',
-      dpoy.map(({ p, v }) => line(p, fmt(v), `${fmt(p.stl)} stl · ${fmt(p.blk)} blk · ${fmt(p.reb)} reb`)),
+      dpoy.map(({ p, v }) => line(p, v, fmt(v), `${fmt(p.stl)} stl · ${fmt(p.blk)} blk · ${fmt(p.reb)} reb`)),
     ),
     card(
+      'matchup',
       'Matchup defense',
       'Points a player’s matchups score compared with their own usual. Lower is better.',
-      matchup.map((p) => line(p, (p.mpm || 0) > 0 ? `+${fmt(p.mpm)}` : fmt(p.mpm), `${p.mn} games · DRtg+ ${p.drp ?? '–'}`)),
+      matchup.map((p) => line(p, p.mpm || 0, (p.mpm || 0) > 0 ? `+${fmt(p.mpm)}` : fmt(p.mpm), `${p.mn} games · DRtg+ ${p.drp ?? '–'}`, true)),
     ),
     card(
+      'newcomer',
       'Newcomer of the Year',
       'Best Game Score per game among players new to the league.',
-      rookies.map((p) => line(p, fmt(p.gs), `${fmt(p.pts)} pts · ${fmt(p.reb)} reb · ${fmt(p.ast)} ast`)),
+      rookies.map((p) => line(p, p.gs || 0, fmt(p.gs), `${fmt(p.pts)} pts · ${fmt(p.reb)} reb · ${fmt(p.ast)} ast`)),
     ),
     card(
+      'mip',
       'Most Improved',
       `Biggest jump in Game Score from last season (qualified both years: ${qp}+ then, ${qa}+ now).`,
-      mip.map(({ p, v, prev }) => line(p, `${v >= 0 ? '+' : ''}${fmt(v)}`, `${fmt(prev)} → ${fmt(p.gs)} Game Score`)),
+      mip.map(({ p, v, prev }) => line(p, v, `${v >= 0 ? '+' : ''}${fmt(v)}`, `${fmt(prev)} → ${fmt(p.gs)} Game Score`)),
     ),
     card(
+      'all-pact-1',
       'All-Pact 1st Team',
       'Top 5 by Game Score per game.',
-      byGs.slice(0, 5).map((p) => line(p, fmt(p.gs), `${fmt(p.pts)} pts · ${fmt(p.reb)} reb · ${fmt(p.ast)} ast`)),
+      byGs.map((p) => line(p, p.gs || 0, fmt(p.gs), `${fmt(p.pts)} pts · ${fmt(p.reb)} reb · ${fmt(p.ast)} ast`)),
+      0,
+      5,
     ),
     card(
+      'all-pact-2',
       'All-Pact 2nd Team',
       'Next 5 by Game Score per game.',
-      byGs.slice(5, 10).map((p) => line(p, fmt(p.gs), `${fmt(p.pts)} pts · ${fmt(p.reb)} reb · ${fmt(p.ast)} ast`)),
+      byGs.map((p) => line(p, p.gs || 0, fmt(p.gs), `${fmt(p.pts)} pts · ${fmt(p.reb)} reb · ${fmt(p.ast)} ast`)),
+      5,
+      5,
     ),
   ];
+}
+
+/** Compact projection cards. Same formula as awardRaceLists, trimmed for the old Awards layout. */
+export function awardRace(current: SeasonData, prior: SeasonData, priorPlayers: Set<string>, qa: number, qp: number): RaceCard[] {
+  return awardRaceLists(current, prior, priorPlayers, qa, qp).map((c) => ({
+    title: c.title,
+    how: c.how,
+    rows: c.rows.slice(c.offset, c.offset + (c.title.startsWith('All-Pact') ? 5 : 3)),
+  }));
 }
 
 const MSHRINK = 3;

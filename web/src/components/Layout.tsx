@@ -71,6 +71,7 @@ const NAV: { id: string; label: string; pages: { id: string; label: string }[] }
     label: 'League',
     pages: [
       { id: 'league-news', label: 'Newsroom' },
+      { id: 'network-races', label: 'Award Races' },
       { id: 'league-awards', label: 'Awards' },
       { id: 'league-leaders', label: 'Leaders' },
       { id: 'league-rosters', label: 'Rosters' },

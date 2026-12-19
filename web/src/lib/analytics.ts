@@ -1,6 +1,6 @@
 import type { BoxPlayer, SeasonKey, Standing, TaggedGame } from '../types.ts';
 import { seasonsThroughKey } from '../types.ts';
-import { shot } from './format';
+import { shot } from './format.ts';
 
 export interface GLine {
   gk: string;

@@ -31,6 +31,10 @@ test('s4 hashes route to Season 4, unknown seasons fall back to the current one'
   const columnsFilter = parseRoute('#s4-league-news/columns');
   assert.equal(columnsFilter.kind, 'view');
   if (columnsFilter.kind === 'view') assert.equal(columnsFilter.filter, 'editorial');
+  assert.equal(parseRoute('#award-races').view, 'network-races');
+  assert.equal(parseRoute('#s4-network-races').view, 'network-races');
+  assert.equal(parseRoute('#s4-network-races').season, 's4');
+  assert.equal(viewHash('s3', 'network-races'), '#network-races');
   const story = parseRoute('#s4-story/tx-s4-team-cut-signed-cashoutac');
   assert.equal(story.kind, 'story');
   if (story.kind === 'story') {

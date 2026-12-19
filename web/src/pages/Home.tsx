@@ -17,6 +17,7 @@ import { buildNewsroom, mergeEditorial, newsroomMoves } from '../lib/newsroom';
 import { editorialToStory } from '../lib/editorial';
 import { usePublishedEditorial } from '../data/editorialFeed';
 import { LeagueStories } from './Newsroom';
+import { AwardRaceFrontrunners } from './AwardRaces';
 
 function Spark({ hist, lo, hi, maxLen }: { hist: number[]; lo: number; hi: number; maxLen: number }) {
   const W = 112;
@@ -67,7 +68,7 @@ function LeagueStoriesRail({ season }: { season: SeasonKey }) {
   return <LeagueStories stories={stories} href={viewHash(season, 'league-news')} />;
 }
 
-function SeasonBoard({ season, showStories = true }: { season: SeasonKey; showStories?: boolean }) {
+function SeasonBoard({ season, showStories = true, showRaces = true }: { season: SeasonKey; showStories?: boolean; showRaces?: boolean }) {
   const { seasons } = useLeague();
   const data = seasons[season];
   const live = isLive(season, data);
@@ -151,6 +152,8 @@ function SeasonBoard({ season, showStories = true }: { season: SeasonKey; showSt
           )}
         </div>
       </section>
+
+      {showRaces && <AwardRaceFrontrunners season={season} />}
 
       {showStories && <LeagueStoriesRail season={season} />}
 
@@ -345,6 +348,7 @@ export function Home() {
             <a className="hit font-semibold text-accent" href={viewHash(nextSeason ?? CURRENT, 'league-free-agents')}>Free agents</a>
             <a className="hit font-semibold text-accent" href={viewHash(offseason ? 's4' : champSeason, 'league-contracts')}>Contracts</a>
             <a className="hit font-semibold text-accent" href={viewHash(nextSeason ?? CURRENT, 'league-news')}>Newsroom</a>
+            <a className="hit font-semibold text-accent" href={viewHash(champSeason, 'network-races')}>Award Races</a>
             <a className="hit font-semibold text-accent" href={viewHash(nextSeason ?? CURRENT, 'league-moves')}>Transactions</a>
           </span>
         </div>
@@ -487,6 +491,9 @@ export function Home() {
           </section>
         )}
 
+        <AwardRaceFrontrunners season={champSeason} />
+        {nextSeason && <AwardRaceFrontrunners season={nextSeason} />}
+
         <div className="grid gap-4 lg:grid-cols-2">
           <section className="rounded-xl border border-line bg-panel p-4 shadow-card">
             <LeagueStories stories={stories} href={viewHash(nextSeason ?? CURRENT, 'league-news')} />
@@ -511,7 +518,7 @@ export function Home() {
           </section>
         </div>
 
-        <SeasonBoard season={champSeason} showStories={false} />
+        <SeasonBoard season={champSeason} showStories={false} showRaces={false} />
       </div>
     </div>
   );
