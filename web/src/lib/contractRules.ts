@@ -1,6 +1,10 @@
 import rules from '../data/rules.json' with { type: 'json' };
 
 export interface Deal {
+  playerId?: string;
+  roster_status?: string | null;
+  availability?: string | null;
+  unresolved?: readonly string[];
   display?: string;
   gamertag?: string | null;
   years_left?: number | null;
@@ -49,6 +53,7 @@ export function evaluateTeam(sheet: Sheet, context: Context) {
     findings.push(player ? { code, player } : { code });
   }
   let used = 0, roster = 0, incomplete = false;
+  let unknownStarters=false, unknownNTCs=false, unknownReserves=false;
   let playerOptions = 0, teamOptions = 0, starters = 0, ntcs = 0, reserves = 0, resigns = 0;
   if (sheet.cap != null && sheet.cap !== cap) report('cap_mismatch');
 
@@ -64,7 +69,10 @@ export function evaluateTeam(sheet: Sheet, context: Context) {
     const reserve = row.reserve ?? (row.status === 'reserve' || deal.includes('reserve'));
     if (!tag) report('unverified_identity', name);
     else if (!row.gamertag) report('alias_matched', name);
-    if (note && ['warn', 'bad'].includes(row.sheet_status ?? '')) report('sheet_warning', name);
+    if (note && ['warn', 'bad'].includes(row.sheet_status ?? '') || row.unresolved?.includes('sheet_warning')) report('sheet_warning', name);
+    if (row.status==='pending'||(row.status==='benched'&&row.bench_status!=='commissioner_benched')||(row.roster_status&&row.roster_status!=='roster'&&! (row.bench_status==='commissioner_benched')))report('pending_roster_status',name);
+    if(row.no_trade===null||row.guaranteed_starter===null||row.reserve===null)report('unknown_clauses',name);
+    for(const flag of row.unresolved??[])if(!['sheet_warning','unverified_identity','pending_prior_option','pending_resign'].includes(flag))report(flag,name);
     if (prior) report('pending_prior_option', name);
     if (row.confirmed_resign) resigns++;
     else if (row.returning_expired || /deal ended|back on a|signed back|back from|returning|after his .* ended/i.test(note + ' ' + deal)) {
@@ -88,9 +96,12 @@ export function evaluateTeam(sheet: Sheet, context: Context) {
       teamOptions++;
       if (years != null && years !== rules.teamOptionYears) report('team_option_years', name);
     }
-    if (reserve) reserves++;
-    if (row.guaranteed_starter ?? deal.includes('guaranteed starter')) starters++;
-    if (row.no_trade ?? /ntc|no[- ]trade/.test(deal)) ntcs++;
+    if(row.reserve===null)unknownReserves=true;
+    else if (reserve) reserves++;
+    if(row.guaranteed_starter===null)unknownStarters=true;
+    if(row.no_trade===null)unknownNTCs=true;
+    if (row.guaranteed_starter!==null&&(row.guaranteed_starter ?? deal.includes('guaranteed starter'))) starters++;
+    if (row.no_trade!==null&&(row.no_trade ?? /ntc|no[- ]trade/.test(deal))) ntcs++;
     const immediate = row.immediate_signing ?? /new to the league|no box scores/i.test(note);
     if (immediate && tag && !played.has(resolve(tag)) && !reserve) report('rookie_not_reserve', name);
   }
@@ -106,5 +117,5 @@ export function evaluateTeam(sheet: Sheet, context: Context) {
   if (ntcs > rules.noTradeMax) report('ntc_limit');
   if (resigns > rules.resignMax) report('resign_limit');
   return { version: rules.version, cap, roster, used: incomplete ? null : used,
-    remaining: incomplete ? null : cap - used, playerOptions, teamOptions, starters, ntcs, reserves, resigns, findings };
+    remaining: incomplete ? null : cap - used, playerOptions, teamOptions, starters:unknownStarters?null:starters, ntcs:unknownNTCs?null:ntcs, reserves:unknownReserves?null:reserves, resigns, findings };
 }

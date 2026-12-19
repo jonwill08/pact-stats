@@ -7,7 +7,7 @@ import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
 import { shortTeam } from '../lib/format';
 import { TeamMark } from '../components/ui';
-import { emptyPair, locked, readTrade, simulate, tradeBook, tradeHash, type Pair } from '../lib/trades';
+import { emptyPair, locked, readTrade, simulate, tradeSource, tradeHash, bookVersion, type TradeTeam, type Pair } from '../lib/trades';
 
 const messages: Record<string, string> = {
   roster_under: 'Below the four-player minimum', roster_over: 'Above the six-player limit',
@@ -20,27 +20,36 @@ const messages: Record<string, string> = {
   sheet_warning: 'Contract sheet flag', unknown_years: 'Unknown contract length',
   rookie_not_reserve: 'Check reserve eligibility', cap_mismatch: 'Check title bonus',
   posted_used_mismatch: 'Posted budget differs from contract years',
+  unknown_clauses:'Contract clauses are incomplete', pending_roster_status:'Roster status needs commissioner review',
+  resign_limit:'More than one confirmed re-signing',
 };
 
 export function TradeMachine() {
-  const { consts, seasons } = useLeague();
-  const route = useRoute();
-  const book = useMemo(() => tradeBook(consts.CONTRACTS4, consts.CAPT3), [consts]);
-  const [pair, setPair] = useState<Pair | null>(() => readTrade(route.raw, book));
-  const [copy, setCopy] = useState('');
+  const { consts, live, liveStale } = useLeague();
+  const route=useRoute();
+  const liveMode=import.meta.env.VITE_PACT_LIVE==='1';
+  const book=useMemo(()=>tradeSource(consts.CONTRACTS4,consts.CAPT3,liveMode,live,liveStale),[consts,liveMode,live,liveStale]);
+  if(route.season!=='s4'||!book||book.length<2)return <section className="rounded-xl border border-line bg-panel p-6">
+    <h1 className="font-display text-3xl font-bold uppercase">Trade Machine</h1>
+    <p className="my-3">Simulation paused until current contract terms can be verified. {liveStale?'Live updates are delayed.':''}</p>
+    <a className="font-bold text-accent" href="#s4-league-contracts">View contracts →</a>
+  </section>;
+  return <TradeWorkspace key={bookVersion(book)} book={book} revision={live?.revision}/>;
+}
+function TradeWorkspace({book,revision}:{book:TradeTeam[];revision?:number}){
+  const {consts,seasons}=useLeague();
+  // The address bar is updated without navigation while editing. Re-read it
+  // when a revision remounts this workspace rather than reusing stale row indices.
+  const [pair,setPair]=useState<Pair|null>(()=>readTrade(window.location.hash,book));
+  const [copy,setCopy]=useState('');
   const {profile}=useMyPactAuth();
   const captain=captainTeam(profile);
   const [saveStatus,setSaveStatus]=useState('');
-  if (route.season !== 's4' || !pair || book.length < 2 || import.meta.env.VITE_PACT_LIVE === '1') {
-    return <section className="rounded-xl border border-line bg-panel p-6">
-      <h1 className="font-display text-3xl font-bold uppercase">Trade Machine</h1>
-      <p className="my-3">{import.meta.env.VITE_PACT_LIVE === '1' || book.length < 2
-        ? 'Simulation paused until current contract terms can be verified.'
-        : 'This link is outdated or invalid. Start again with the current Season 4 contracts.'}</p>
-      <a className="font-bold text-accent" href={import.meta.env.VITE_PACT_LIVE === '1' || book.length < 2 ? '#s4-league-contracts' : '#s4-league-trade'}>
-        {import.meta.env.VITE_PACT_LIVE === '1' || book.length < 2 ? 'View contracts' : 'Start over'} →</a>
-    </section>;
-  }
+  if(!pair)return <section className="rounded-xl border border-line bg-panel p-6">
+    <h1 className="font-display text-3xl font-bold uppercase">Trade Machine</h1>
+    <p className="my-3" role="status">This scenario is outdated or invalid. League terms or the live revision changed. Start again with current contracts.</p>
+    <button className="hit rounded-lg bg-navy px-4 py-2 font-bold text-white" onClick={()=>{setPair(emptyPair());history.replaceState(null,'','#s4-league-trade');}}>Start over</button>
+  </section>;
   const context = {
     titles: Object.values(CHAMPION).reduce<Record<string, number>>((titles, team) => {
       if (team) titles[team] = (titles[team] ?? 0) + 1;
@@ -57,7 +66,7 @@ export function TradeMachine() {
     setPair(next);
     setCopy('');
     setSaveStatus('');
-    history.replaceState(null, '', next.some(p => p.out.length) ? tradeHash(book, next) : '#s4-league-trade');
+    history.replaceState(null, '', tradeHash(book, next));
   };
   const share = async () => {
     const url = new URL(tradeHash(book, pair), location.href).href;
@@ -65,7 +74,7 @@ export function TradeMachine() {
     catch { setCopy(url); }
   };
 
-  const canSave=!!profile&&!!captain&&pair.some(p=>book[p.team].team===captain);
+  const canSave=!!profile&&!!captain&&pair.some(p=>book[p.team].team===captain&&(revision==null||book[p.team].captain?.toLowerCase()===profile.gamertag?.toLowerCase()));
   const saveScenario=()=>{
     if(!profile||!canSave||!count)return;
     const key=deskKey(profile.user_id,captain,'trades');
@@ -77,7 +86,7 @@ export function TradeMachine() {
   return <div className="grid gap-5">
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p className="kicker">Season 4 · Front office</p>
+        <p className="kicker">Season 4 · Front office{revision!=null?' · Revision '+revision:''}</p>
         <h1 className="font-display text-4xl font-extrabold uppercase italic sm:text-5xl">Trade Machine</h1>
         <p className="mt-1 text-sm text-muted">Pick two teams and select the players each sends. Simulations leave league records unchanged.</p>
       </div>
@@ -118,6 +127,7 @@ export function TradeMachine() {
               {book.map((t, j) => <option key={t.team} value={j} disabled={pair[1-i].team === j}>{t.team}</option>)}
             </select>
           </div>
+          <p className="px-4 pt-2 text-xs text-muted">Posted budget: {team.used??'—'} / {team.cap??'—'} · Projections use recorded guaranteed years.</p>
           <div className="grid grid-cols-3 gap-1 px-4 py-4">
             {[
               ['Tokens used', before.used, after.used, after.cap],
@@ -144,7 +154,7 @@ export function TradeMachine() {
                 next[i] = { ...pick, out: selected ? pick.out.filter(x => x !== n) : [...pick.out, n] };
                 update(next);
               }} />
-              <span className="min-w-0 flex-1 break-words text-sm font-bold">{row.gamertag || 'Unverified player'}
+              <span className="min-w-0 flex-1 break-words text-sm font-bold">{row.gamertag || row.display || 'Unverified player'}
                 <span className="block text-xs font-normal text-muted">{[reason, row.no_trade && 'No-trade clause', row.deal?.split(' · signed')[0]].filter(Boolean).join(' · ')}</span>
               </span>
               <span className="text-sm font-semibold">{row.years_left ?? '?'} yr{row.years_left === 1 ? '' : 's'}</span>
@@ -164,6 +174,6 @@ export function TradeMachine() {
         </section>;
       })}
     </div>
-    <p className="text-xs text-muted">Limits exclude captains from roster and token totals. Unverified players count toward team totals but cannot be selected. The commissioner decides disputed terms.</p>
+    <p className="text-xs text-muted">Advisory only. Unknown terms are not treated as confirmed; recorded review items still require the commissioner. Limits exclude captains from roster and token totals. Unverified players count toward team totals but cannot be selected. The commissioner decides disputed terms.</p>
   </div>;
 }

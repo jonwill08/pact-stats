@@ -9,7 +9,7 @@ import {playerHash,teamHash,gameHash,viewHash} from '../lib/hash';
 import {tagGames} from '../lib/career';
 import {averages,freeAgentRows} from '../lib/freeAgents';
 import {teamResults,sortedStandings,lastN} from '../lib/standings';
-import {tradeBook,tradeHash,readTrade} from '../lib/trades';
+import {tradeSource,tradeHash,readTrade} from '../lib/trades';
 import rules from '../data/rules.json';
 
 const panel='min-w-0 rounded-xl border border-line bg-panel p-4 sm:p-5';
@@ -18,7 +18,7 @@ const action='hit text-sm font-bold text-accent hover:underline';
 const btn='hit rounded-lg border border-line bg-panel px-3 py-2 text-sm font-bold hover:text-accent';
 const num='font-display font-extrabold nums';
 export function CaptainDesk({account}:{account:AccountProfile}){
-  const {consts,seasons,live}=useLeague();
+  const {consts,seasons,live,liveStale}=useLeague();
   const team=captainTeam(account);
   const sheet=consts.CONTRACTS4.find(t=>t.team===team);
   const liveTeam=live?.teams.find(t=>t.name===team);
@@ -44,9 +44,10 @@ export function CaptainDesk({account}:{account:AccountProfile}){
   const rank=stats&&statSeason?sortedStandings(stats,statSeason).filter(s=>s.gp>0).findIndex(s=>s.team===team)+1:0;
   const results=stats?teamResults(stats,team):[];
   const duos=stats?teamDuos(stats,team).slice(0,3):[];
-  const book=tradeBook(consts.CONTRACTS4,consts.CAPT3);
+  const source=tradeSource(consts.CONTRACTS4,consts.CAPT3,import.meta.env.VITE_PACT_LIVE==='1',live,liveStale);
+  const book=source??[];
   const teamIndex=book.findIndex(t=>t.team===team);
-  const paused=import.meta.env.VITE_PACT_LIVE==='1'||teamIndex<0||book.length<2;
+  const paused=!source||teamIndex<0||book.length<2;
   const launch=teamIndex>=0&&book.length>=2?tradeHash(book,[{team:teamIndex,out:[]},{team:teamIndex===0?1:0,out:[]}]):'#s4-league-trade';
   const moves=live?live.transactions.filter(m=>m.team_id===liveTeam?.id).slice(-5).reverse().map(m=>({date:m.display_date||m.date||'Undated',type:m.kind,who:m.display||m.note||'Recorded move'})):consts.TX.filter(m=>m.team===team).slice(-5).reverse().map(m=>({date:m.d,type:m.type,who:m.who.join(' · ')}));
   if(!team||!sheet||(live&&(!liveTeam||liveTeam.captain_gamertag?.toLowerCase()!==account.gamertag?.toLowerCase()))) return <section className={panel}><h2 className={title}>Front office unavailable</h2><p className="mt-2 text-sm text-muted">Your verified captain assignment could not be matched to the current league data. Refresh your account or ask a league admin.</p></section>;
