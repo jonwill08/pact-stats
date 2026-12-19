@@ -1,0 +1,21 @@
+# My Pact Discord login
+
+My Pact can use Supabase Auth with Discord. Signed-out visitors can still preview a player and team on their device. Signed-in preferences are private and follow the account across devices. Only accounts confirmed by a PactBot admin receive a verified gamertag and captain status.
+
+## Owner: configure Discord OAuth
+
+1. Open [Discord Developer Portal](https://discord.com/developers/applications) and create a separate application named Pact Elite (or use your existing application).
+2. Open its OAuth2 settings. Add this exact redirect URL:
+   `https://feysahzjwqfyeaqbvojo.supabase.co/auth/v1/callback`
+3. Copy the OAuth2 Client ID and Client Secret directly into the Discord provider under Authentication in the [Pact Elite Supabase project](https://supabase.com/dashboard/project/feysahzjwqfyeaqbvojo). Enable the provider and save. Do not share the secret in Discord, GitHub, or an AI chat.
+4. Under Authentication > URL Configuration, set the Site URL to `https://jonwill08.github.io/pact-stats/` and allow this additional exact redirect: `https://jonwill08.github.io/pact-stats/?pact-auth=1`.
+
+## Maintainer: activate after owner approval
+
+- Apply the reviewed auth-only migration 004 from pact-bot. Do not import league data or enable the live league database cutover as part of this step.
+- Set GitHub Actions repository variables on pact-stats: `VITE_PACT_AUTH=1`, `VITE_PACT_SUPABASE_URL=https://feysahzjwqfyeaqbvojo.supabase.co`, and `VITE_PACT_PUBLISHABLE_KEY` to the corresponding browser publishable key. Never use a service-role key.
+- Rebuild and deploy. Test hosted Discord sign-in, verified and unlinked accounts, preferences after reload, a second account, and sign-out.
+- Have a PactBot admin explicitly reconfirm existing chat identity links (for example, tag PactBot and request that it link a Discord member to their gamertag). Self-reported chat links do not establish verified website identity.
+- Turn off `VITE_PACT_AUTH` and rebuild if login needs to be paused. Guest mode remains available.
+
+This setup is independent of live league reads and writes. The OAuth client secret belongs only in Supabase's provider settings.

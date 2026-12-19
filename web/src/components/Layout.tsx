@@ -1,3 +1,4 @@
+import { useMyPactAuth } from '../data/MyPactAuth';
 import { offseasonHome } from '../lib/homeSeason';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { type ReactNode } from 'react';
@@ -102,6 +103,7 @@ function seasonStatus(season: SeasonKey, data: SeasonData) {
 export function Layout({ children }: { children: ReactNode }) {
   const route = useRoute();
   const { seasons, consts } = useLeague();
+  const account=useMyPactAuth();
   const bareHome = route.kind === 'view' && route.view === 'home' && offseasonHome(route.raw, seasons.s4.games.length);
   const season = bareHome ? 's4' : route.season;
   const data = seasons[season];
@@ -201,7 +203,7 @@ export function Layout({ children }: { children: ReactNode }) {
               <div className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">NBA 2K27 crew league</div>
             </div>
           </a>
-          <a href={viewHash(season, "my-pact")} aria-current={view === "my-pact" ? "page" : undefined} className={cx("hit ml-auto rounded-md border px-2 py-2 text-xs font-bold hover:underline", view === "my-pact" ? "border-gold bg-baby text-navy" : "border-line bg-soft text-accent")}>My Pact</a>
+          <a href={viewHash(account.profile?.preferences.default_season || season, "my-pact")} aria-current={view === "my-pact" ? "page" : undefined} className={cx("hit ml-auto rounded-md border px-2 py-2 text-xs font-bold hover:underline", view === "my-pact" ? "border-gold bg-baby text-navy" : "border-line bg-soft text-accent")}>My Pact</a>
           <div className="ml-auto flex items-center gap-2">
             <div className="inline-flex rounded-md border border-line bg-soft p-0.5" role="group" aria-label="Season">
               {SEASONS.slice().reverse().map((s) => (

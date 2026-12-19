@@ -19,7 +19,7 @@ jobs:
         with: { python-version: "3.12" }
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: npm
           cache-dependency-path: web/package-lock.json
       - name: Compute stats and export bot data
@@ -31,6 +31,10 @@ jobs:
           python export_bot.py league.json
       - name: Build React app
         working-directory: web
+        env:
+          VITE_PACT_AUTH: ${{ vars.VITE_PACT_AUTH }}
+          VITE_PACT_SUPABASE_URL: ${{ vars.VITE_PACT_SUPABASE_URL }}
+          VITE_PACT_PUBLISHABLE_KEY: ${{ vars.VITE_PACT_PUBLISHABLE_KEY }}
         run: |
           npm ci
           npm run build
@@ -52,3 +56,4 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
