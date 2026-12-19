@@ -33,6 +33,33 @@ function Meter({value, label}: {value:number;label:string}) {
 }
 function EmptyText({children}: {children:ReactNode}) { return <p className="rounded-lg bg-soft p-4 text-sm text-muted">{children}</p>; }
 
+function GamertagRequest({players}:{players:string[]}) {
+  const auth=useMyPactAuth();
+  const request=auth.linkRequest;
+  const [tag,setTag]=useState(request?.gamertag||'');
+  useEffect(()=>{if(request)setTag(request.gamertag)},[request?.gamertag,request?.status]);
+  const pending=request?.status==='pending';
+  const declined=request?.status==='declined';
+  const ready=!!tag.trim()&&(!pending||tag.trim()!==request?.gamertag);
+  return <section className="min-w-0 rounded-xl border border-accent/40 bg-panel p-4 sm:p-6">
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div><h2 className={heading}>Link your gamertag</h2><p className="mt-1 max-w-xl text-sm text-muted">Enter your NBA 2K gamertag. A league admin will confirm the request in Discord, then your career and contract dashboard will follow your account automatically.</p></div>
+      {pending&&<span className="rounded-full border border-line bg-soft px-3 py-1 text-xs font-bold text-accent">Awaiting approval</span>}
+    </div>
+    {pending&&<p role="status" className="mt-4 rounded-lg bg-soft p-3 text-sm">Request sent for <strong>{request.gamertag}</strong>. Once approved, click Refresh account. You can correct the gamertag below if needed.</p>}
+    {declined&&<p role="status" className="mt-4 rounded-lg bg-soft p-3 text-sm">Your last request was declined. Check your spelling and submit again, or message a league admin.</p>}
+    {request?.status==='approved'&&<p role="status" className="mt-4 rounded-lg bg-soft p-3 text-sm">This request was approved previously. Refresh account, or ask an admin if your link no longer appears.</p>}
+    <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={e=>{e.preventDefault();if(ready)void auth.requestLink(tag);}}>
+      <label className="min-w-0 flex-[1_1_16rem] text-sm font-bold">Your gamertag
+        <input className="mt-2 block w-full rounded-lg border border-line bg-panel p-3 text-base font-normal text-fg" required maxLength={50} autoComplete="off" list="pact-player-tags" placeholder="Enter your exact gamertag" value={tag} disabled={auth.busy||auth.linkLoading} onChange={e=>setTag(e.target.value)} />
+        <datalist id="pact-player-tags">{players.map(player=><option key={player} value={player}/>)}</datalist>
+      </label>
+      <button type="submit" className="hit rounded-lg bg-navy px-5 py-3 font-bold text-white disabled:opacity-50" disabled={!ready||auth.busy||auth.linkLoading}>{auth.linkLoading?'Checking request…':pending?'Update request':'Request verification'}</button>
+    </form>
+    {auth.linkError&&<p role="alert" className="mt-3 text-sm text-bad">{auth.linkError}</p>}
+  </section>
+}
+
 export function MyPact() {
   const { seasons, consts } = useLeague();
   const { season } = useRoute();
@@ -55,9 +82,10 @@ export function MyPact() {
   const [chartStat,setChartStat] = useState<'pts'|'reb'|'ast'>('pts');
   const account = auth.profile;
   const signed = !!account;
-  const connected=!!(account?.linked&&account.gamertag&&players.includes(account.gamertag));
+  const connected=!!(account?.linked&&account.gamertag);
+  const hasLinkedStats=connected&&players.some(tag=>tag.toLowerCase()===account?.gamertag?.toLowerCase());
   const accountReady=!!account&&resolved?.profile===account;
-  const prefs = account ? accountReady ? resolved!.value : {player:connected?account.gamertag!:'',team:''}
+  const prefs = account ? accountReady ? resolved!.value : {player:hasLinkedStats?(players.find(tag=>tag.toLowerCase()===account.gamertag?.toLowerCase())||''):'',team:''}
     : auth.authenticated||auth.status==='loading' ? {player:'',team:''}:localPrefs;
   const locked=auth.busy||auth.status==='loading'||(auth.authenticated&&!accountReady);
   const sections=account?.preferences.sections??{logs:true,ranks:true,contracts:true};
@@ -117,13 +145,14 @@ export function MyPact() {
     </div>
     {auth.status!=='disabled'&&<section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-panel p-4">
       <div className="min-w-0"><p className="kicker">My Pact account</p><p className="mt-1 break-words font-bold">{connected?account?.gamertag:account?.linked?'Linked account':signed?'Discord connected':auth.status==='loading'?'Checking session…':'Sign in with Discord'}</p>
-        <p className="mt-1 text-sm text-muted">{connected?(confirmedCaptain?'Verified captain · '+account?.captain_team_name:'Verified gamertag · Preferences sync across devices'):signed?'Ask a league admin to confirm your gamertag with PactBot. You can still follow a player or team.':auth.authenticated?'Your session is active. Refresh to load your account.':'Keep your My Pact dashboard synced across devices.'}</p>
+        <p className="mt-1 text-sm text-muted">{connected?(confirmedCaptain?'Verified captain · '+account?.captain_team_name:hasLinkedStats?'Verified gamertag · Preferences sync across devices':'Verified gamertag · Your stats will appear once your player data is available'):signed?(account.link_status==='unverified'&&account.gamertag?'Your gamertag is awaiting roster verification. Ask an admin if your player data is missing.':'Connect your gamertag below to make this your personal player dashboard.'):auth.authenticated?'Your session is active. Refresh to load your account.':'Keep your My Pact dashboard synced across devices.'}</p>
         {auth.error&&<p role="status" className="mt-1 text-sm text-bad">{auth.error}</p>}
       </div>
       <div className="flex flex-wrap gap-2">
         {(signed||auth.authenticated)?<><button className={button} disabled={auth.busy} onClick={()=>void auth.refresh()}>Refresh account</button><button className={button} disabled={auth.busy} onClick={()=>void auth.signOut()}>Sign out</button></>:<button className="hit rounded-lg bg-[#5865f2] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50" disabled={auth.busy||auth.status==='loading'} onClick={()=>void auth.signIn()}>Sign in with Discord</button>}
       </div>
     </section>}
+    {signed&&!account.linked&&!account.gamertag&&account.link_status!=='no_discord_identity'&&<GamertagRequest key={account.user_id} players={players}/>}
     {editing && <section className="rounded-xl border border-line bg-soft p-4 sm:p-5">
       <PanelHead title="Your dashboard" sub={signed?"Account preferences sync across devices.":"Choose a gamertag and optionally follow a team. Guest picks stay on this device."}>
         <span className="rounded-full border border-line bg-panel px-3 py-1 text-xs font-semibold">{signed?"Account preferences":"Local preview"}</span>

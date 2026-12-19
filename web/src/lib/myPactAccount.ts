@@ -50,7 +50,22 @@ export async function playerId(tag:string) {
 export async function accountFavorites(profile:AccountProfile,players:string[],teams:string[]) {
   const ids=await Promise.all(players.map(async tag=>({tag,id:await playerId(tag)})));
   return {
-    player:profile.linked ? players.find(tag=>tag===profile.gamertag)||'' : ids.find(p=>p.id===profile.preferences.favorite_player_id)?.tag||'',
+    player:profile.linked ? players.find(tag=>tag.toLowerCase()===profile.gamertag?.toLowerCase())||'' : ids.find(p=>p.id===profile.preferences.favorite_player_id)?.tag||'',
     team:teams.find(t=>teamId(t)===profile.preferences.favorite_team_id)||'',
   };
+}
+
+export type LinkRequest = {gamertag:string; status:'pending'|'approved'|'declined'; requested_at:string};
+export function parseLinkRequest(payload:unknown):LinkRequest|null {
+  if(payload===null)return null;
+  const p=obj(payload);
+  const gamertag=validateGamertag(p.gamertag);
+  if(!['pending','approved','declined'].includes(String(p.status))||typeof p.requested_at!=='string'||!Number.isFinite(Date.parse(p.requested_at)))throw Error('Invalid link request');
+  return {gamertag,status:p.status as LinkRequest['status'],requested_at:p.requested_at};
+}
+export function validateGamertag(input:unknown):string {
+  if(typeof input!=='string')throw Error('Enter a gamertag.');
+  const tag=input.trim();
+  if(!tag||Array.from(tag).length>50||/[\u0000-\u001f\u007f]/u.test(tag))throw Error('Enter a gamertag between 1 and 50 characters.');
+  return tag;
 }
