@@ -1,8 +1,10 @@
+import { playerHonors, TROPHIES } from '../lib/trophies';
+import { TrophyArt } from '../components/TrophyArt';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
 import { SEASONS, SEASON_NAME } from '../types';
-import { gameHash, playerHash, teamHash, viewHash } from '../lib/hash';
+import { gameHash, playerHash, teamHash, trophyHash, viewHash } from '../lib/hash';
 import { preferences, preferenceKey, recentGames, latestStats, playerMembership, qualifiedRank, performanceGames } from '../lib/myPact';
 import { fmt, shortTeam } from '../lib/format';
 import { career, tagGames } from '../lib/career';
@@ -76,12 +78,8 @@ export function MyPact() {
   const goals = marks.next.filter(x=>x.player===player).slice(0,3);
   const legacy = useEraViews().find(x=>x.era.seasons.includes(statSeason));
   const legacyRow = legacy?.rows.find(x=>x.player===player);
-  const honors = [
-    ...([['s3',consts.S3CHAMPS],['s2',consts.S2CHAMPS],['s1',consts.S1CHAMPS]] as const).filter(([,tags])=>tags.includes(player)).map(([s])=>({s,name:'Champion'})),
-    ...consts.AW3O.filter(a=>!a.pending&&a.w?.includes(player)).map(a=>({s:'s3',name:a.name})),
-    ...consts.AW2O.filter(a=>!a.pending&&a.w?.includes(player)).map(a=>({s:'s2',name:a.name})),
-    ...consts.AW.filter(a=>!a.team&&a.players.some(x=>x[0]===player)).map(a=>({s:'s1',name:a.name})),
-  ].sort((a,b)=>b.s.localeCompare(a.s));
+  const honors = playerHonors(consts,player);
+  const previewTrophies = [...TROPHIES, {id:"other",cell:10,short:"Other honors"} as const].filter(t=>honors.some(h=>h.id===t.id)).slice(0,3);
   const activity = consts.TX.filter(tx=>(player&&tx.who.includes(player))||(team&&tx.team===team)).slice(-5).reverse();
   const hasPicks = !!(player||team);
   return <div className="grid gap-5">
@@ -202,8 +200,12 @@ export function MyPact() {
             {member.captain&&team===member.team&&season==='s4'&&<div className="mt-4 border-t border-line pt-3"><p className="mb-2 text-xs font-bold uppercase text-muted">Captain planning</p><a className={action} href="#s4-league-trade">Trade Machine →</a></div>}
           </section>}
           {player&&<section className={panel}>
-            <PanelHead title="Trophy case" sub={honors.length+' recorded honors'}><a href={viewHash(season,'records-legacy')} className={action}>Legacy →</a></PanelHead>
-            {honors.length?<div className="space-y-2">{honors.slice(0,6).map((a,i)=><div className="flex justify-between gap-2 rounded-lg border border-line bg-soft px-3 py-2" key={i}><span className="font-semibold text-sm">{a.name}</span><span className="shrink-0 text-xs font-bold text-accent">{a.s.toUpperCase()}</span></div>)}{honors.length>6&&<p className="text-xs text-muted">+{honors.length-6} more on the player profile</p>}</div>:<EmptyText>No recorded awards or titles yet.</EmptyText>}
+            <PanelHead title="Trophy case" sub={honors.length+' recorded honors'}><a className={action} href={trophyHash(season,player)}>Open case →</a></PanelHead>
+            <a href={trophyHash(season,player)} className="trophy-mini hit block rounded-xl p-3 text-center">
+              <div className="grid gap-1" style={{gridTemplateColumns:"repeat("+Math.max(1,previewTrophies.length)+",minmax(0,1fr))"}}>{previewTrophies.map(t=><div key={t.id} className="min-w-0"><TrophyArt cell={t.cell}/><p className="text-xs font-bold text-white/90">{t.short} <span className="text-[#f5c874]">×{honors.filter(h=>h.id===t.id).length}</span></p></div>)}</div>
+              {honors.length===0?<div className="mx-auto max-w-[120px]"><TrophyArt cell={0} locked/><p className="text-xs text-white/70">Start your collection</p></div>:null}
+              <p className="mt-3 border-t border-white/15 pt-2 text-xs font-bold text-[#f5c874]">View full collection →</p>
+            </a>
           </section>}
           <section className={panel}>
             <PanelHead title="League activity" sub="Recent published moves · All seasons"><a className={action} href={viewHash('s4','league-moves')}>All →</a></PanelHead>

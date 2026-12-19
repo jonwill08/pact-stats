@@ -4,7 +4,7 @@ import { type ReactNode } from 'react';
 import { CURRENT, SEASON_NAME, SEASONS, type SeasonKey } from '../types';
 import { useLeague } from '../data/LeagueContext';
 import { cx, shortTeam } from '../lib/format';
-import { gameHash, parseRoute, playerHash, teamHash, viewHash } from '../lib/hash';
+import { gameHash, parseRoute, playerHash, teamHash, trophyHash, viewHash } from '../lib/hash';
 import { useRoute } from '../lib/useRoute';
 import { Logo } from './ui';
 import { buildBracket } from '../lib/bracket';
@@ -82,6 +82,7 @@ const NAV: { id: string; label: string; pages: { id: string; label: string }[] }
 function goSeason(next: SeasonKey) {
   const r = parseRoute(location.hash);
   if (r.kind === 'player') location.hash = playerHash(next, r.name);
+  else if (r.kind === 'trophies') location.hash = trophyHash(next, r.name);
   else if (r.kind === 'team') location.hash = teamHash(next, r.team);
   else if (r.kind === 'game') location.hash = viewHash(next, 'games-scores');
   else if (r.view === 'league-trade' && next !== 's4') location.hash = viewHash(next, next === 's1' ? 'league-rosters' : 'league-contracts');
@@ -104,7 +105,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const bareHome = route.kind === 'view' && route.view === 'home' && offseasonHome(route.raw, seasons.s4.games.length);
   const season = bareHome ? 's4' : route.season;
   const data = seasons[season];
-  const view = route.kind === 'view' ? route.view : route.kind === 'player' ? 'players-stats' : route.kind === 'team' ? 'teams-stats' : 'games-scores';
+  const view = route.kind === 'view' ? route.view : (route.kind === 'player' || route.kind === 'trophies') ? 'players-stats' : route.kind === 'team' ? 'teams-stats' : 'games-scores';
   const tab = NAV.find((n) => n.pages.some((p) => p.id === view)) ?? NAV[0];
   const sub = tab.pages.filter(p => p.id !== 'league-trade' || season === 's4').filter((p) => season !== 's1' || (p.id !== 'league-contracts' && p.id !== 'league-moves' && p.id !== 'league-offseason'));
   const games = data.games.slice(-12).reverse();

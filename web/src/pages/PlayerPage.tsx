@@ -3,7 +3,7 @@ import { POS, SEASON_NAME, SEASONS, type NbaComp, type NbaLine, type PlayerAvg }
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
 import { fmt, gameScore, shot, shortTeam, signed } from '../lib/format';
-import { gameHash, playerHash, viewHash } from '../lib/hash';
+import { gameHash, playerHash, trophyHash, viewHash } from '../lib/hash';
 import { qualifyMin } from '../lib/standings';
 import { playsLike, qualifiedIn, simPool } from '../lib/similar';
 import { CHAMPION } from '../lib/awards';
@@ -161,6 +161,7 @@ export function PlayerPage({ name }: { name: string }) {
       <div>
         <a href={viewHash(season, 'players-stats')} className="text-xs font-semibold uppercase tracking-wider text-muted hover:text-accent">Players</a>
         <PageHead kicker={pos} title={name} sub={[p.team, nick, `${reg ? reg.gp + ' regular-season games' : ''}`, SEASON_NAME[season]].filter(Boolean).join(' · ')}>
+          <a href={trophyHash(season,name)} className="hit rounded-md border border-line bg-soft px-3 py-1.5 text-sm font-semibold text-accent">Trophy case</a>
           <button type="button" className="hit rounded-md bg-fg px-3 py-1.5 text-sm font-semibold text-bg" onClick={share}>{copied ? 'Link copied' : 'Share'}</button>
         </PageHead>
         {consts.TAGS[name] && <p className="-mt-2 mb-3"><span className="rounded bg-bad px-2 py-0.5 text-xs font-bold tracking-[0.14em] text-white">{consts.TAGS[name]}</span></p>}

@@ -6,6 +6,7 @@ function isSeasonKey(s: string): s is SeasonKey {
 
 export type Route =
   | { kind: 'view'; season: SeasonKey; view: string; raw: string }
+  | { kind: 'trophies'; season: SeasonKey; name: string; raw: string }
   | { kind: 'player'; season: SeasonKey; name: string; raw: string }
   | { kind: 'team'; season: SeasonKey; team: string; raw: string }
   | { kind: 'game'; season: SeasonKey; key: string; raw: string };
@@ -43,6 +44,7 @@ export function parseRoute(hash: string): Route {
   const season = (m && isSeasonKey(m[1]) ? m[1] : CURRENT) as SeasonKey;
   h = h.replace(/^s\d+-?/, '');
   if (h.startsWith('league-trade/')) return { kind: 'view', season, view: 'league-trade', raw };
+  if (h.startsWith('trophy-case/')) return { kind: 'trophies', season, name: decode(h.slice('trophy-case/'.length)), raw };
   if (h.startsWith('p/')) return { kind: 'player', season, name: decode(h.slice(2)), raw };
   if (h.startsWith('t/')) return { kind: 'team', season, team: decode(h.slice(2)), raw };
   if (h.startsWith('game-')) return { kind: 'game', season, key: h.slice('game-'.length), raw };
@@ -65,4 +67,8 @@ export function teamHash(season: SeasonKey, team: string) {
 
 export function gameHash(season: SeasonKey, key: string) {
   return season === CURRENT ? `#game-${key}` : `#${season}-game-${key}`;
+}
+
+export function trophyHash(season: SeasonKey, name: string) {
+  return viewHash(season, 'trophy-case/' + encodeURIComponent(name));
 }
