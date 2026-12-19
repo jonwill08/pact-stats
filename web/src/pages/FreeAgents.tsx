@@ -1,8 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useLeague } from '../data/LeagueContext';
 import { useFreeAgentPosts } from '../data/freeAgentPosts';
-import { useMyPactAuth } from '../data/MyPactAuth';
-import { FreeAgentPostForm } from '../components/FreeAgentPostForm';
 import { postFor, postLine } from '../lib/freeAgentPosts';
 import { Card, PageHead, PlayerLink, Seg, TeamLink } from '../components/ui';
 import { tagGames } from '../lib/career';
@@ -32,10 +30,7 @@ interface Row extends FaRow {
 
 export function FreeAgents() {
   const { seasons, consts } = useLeague();
-  const auth = useMyPactAuth();
-  const loaded = useFreeAgentPosts();
-  const [savedPosts, setSavedPosts] = useState<typeof loaded.posts | null>(null);
-  const posts = savedPosts ?? loaded.posts;
+  const { posts, error: postError } = useFreeAgentPosts();
   const views = useEraViews();
   const [view, setView] = useState<View>('career');
   const [key, setKey] = useState<Key>('gs');
@@ -132,8 +127,6 @@ export function FreeAgents() {
   }
 
   const note = consts.FREE_AGENTS_NOTE;
-  const myTag = auth.profile?.linked ? auth.profile.gamertag || '' : '';
-  const iAmFree = !!myTag && consts.FREE_AGENTS.some((row) => (row[1] || '').toLowerCase() === myTag.toLowerCase());
   return (
     <div>
       <PageHead
@@ -145,8 +138,7 @@ export function FreeAgents() {
       </PageHead>
 
       {note && <p className="mb-3 text-xs text-muted">Original snapshot: {note} See the <a className="text-accent hover:underline" href="#league-offseason">offseason projection</a> for who each team can still re-sign.</p>}
-      {loaded.error && <p className="mb-3 text-sm text-muted">{loaded.error}</p>}
-      <div className="mb-4"><FreeAgentPostForm key={myTag + (postFor(posts, myTag)?.build || '') + (postFor(posts, myTag)?.role || '')} posts={posts} freeAgent={iAmFree} onSaved={setSavedPosts} /></div>
+      {postError && <p className="mb-3 text-sm text-muted">{postError}</p>}
       <p className="mb-2 text-xs text-muted sm:hidden">Swipe the table. The player column stays put.</p>
 
       <div className="scroll-table rounded-lg border border-line bg-panel">

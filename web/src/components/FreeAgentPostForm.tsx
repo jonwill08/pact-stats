@@ -4,7 +4,7 @@ import { saveFreeAgentPost } from '../data/freeAgentPosts';
 import { FA_POSITIONS, postFor, type FreeAgentPost } from '../lib/freeAgentPosts';
 import { Card } from './ui';
 
-export function FreeAgentPostForm({ posts, freeAgent, onSaved }: { posts: FreeAgentPost[]; freeAgent: boolean; onSaved: (posts: FreeAgentPost[]) => void }) {
+export function FreeAgentPostForm({ posts, onSaved }: { posts: FreeAgentPost[]; onSaved: (posts: FreeAgentPost[]) => void }) {
   const auth = useMyPactAuth();
   const tag = auth.profile?.linked ? auth.profile.gamertag : '';
   const existing = postFor(posts, tag);
@@ -15,7 +15,7 @@ export function FreeAgentPostForm({ posts, freeAgent, onSaved }: { posts: FreeAg
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
 
-  if (!auth.authenticated || !tag || !freeAgent) return null;
+  if (!auth.authenticated || !tag) return null;
 
   function toggle(pos: string) {
     setPositions((current) => current.includes(pos) ? current.filter((item) => item !== pos) : current.length >= 3 ? current : [...current, pos]);
@@ -37,8 +37,8 @@ export function FreeAgentPostForm({ posts, freeAgent, onSaved }: { posts: FreeAg
 
   return (
     <Card>
-      <h2 className="font-display text-xl font-bold uppercase">Your free-agent post</h2>
-      <p className="mt-1 text-sm text-muted">Captains see this on the free-agent list. Leave every field blank and save to clear it.</p>
+      <h2 className="font-display text-xl font-bold uppercase">Your build</h2>
+      <p className="mt-1 text-sm text-muted">Positions, build, and preferred role. Free agents also show this on the free-agent list. Leave every field blank and save to clear it.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {FA_POSITIONS.map((pos) => (
           <button key={pos} type="button" aria-pressed={positions.includes(pos)} className={`hit rounded-md border px-2.5 py-1 text-xs font-semibold ${positions.includes(pos) ? 'border-accent bg-accent text-ink' : 'border-line text-muted'}`} onClick={() => toggle(pos)}>{pos}</button>

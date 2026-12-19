@@ -17,7 +17,7 @@ function config() {
 export async function loadFreeAgentPosts(signal?: AbortSignal): Promise<FreeAgentPost[]> {
   const ready = config();
   if (!ready) return [];
-  const res = await fetch(`${ready.origin}/rest/v1/rpc/free_agent_posts`, {
+  const res = await fetch(`${ready.origin}/rest/v1/rpc/player_posts`, {
     method: 'POST',
     signal,
     cache: 'no-store',
@@ -41,7 +41,7 @@ function getClient() {
 export async function saveFreeAgentPost(build: string, positions: string[], role: string, note: string) {
   const draft = draftPost(build, positions, role, note);
   const client = await getClient();
-  const { data, error } = await client.rpc('save_free_agent_post', {
+  const { data, error } = await client.rpc('save_player_post', {
     p_build: draft.build,
     p_positions: draft.positions,
     p_role: draft.role,
