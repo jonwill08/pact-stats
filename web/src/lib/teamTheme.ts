@@ -24,6 +24,17 @@ export function paletteForTeam(team: string | null | undefined): TeamPalette {
   return PALETTE[key] ?? '';
 }
 
+export type HeaderLogo = { key: 'pact' | 'algorithm' | 'cut' | 'ahmad'; src: string; alt: string };
+
+/** Header mark follows the selected team. Teams without a logo keep the league mark. */
+export function headerLogoForTeam(team: string | null | undefined): HeaderLogo {
+  const palette = paletteForTeam(team);
+  if (palette === 'algorithm') return { key: 'algorithm', src: 'images/algorithm-logo.png', alt: 'Team Algorithm' };
+  if (palette === 'cut') return { key: 'cut', src: 'images/cut-logo.png', alt: 'Team Cut' };
+  if (palette === 'ahmad') return { key: 'ahmad', src: 'images/beasley-elite-logo.png', alt: 'Beasley Elite' };
+  return { key: 'pact', src: 'images/pact-elite-logo.png', alt: 'Pact Elite' };
+}
+
 export function datasetForTeam(team: string | null | undefined): string {
   const palette = paletteForTeam(team);
   if (palette) return palette;

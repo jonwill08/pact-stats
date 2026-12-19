@@ -4,11 +4,13 @@ import { cx, shortTeam } from '../lib/format';
 import { gameHash, playerHash, teamHash } from '../lib/hash';
 import { useRoute } from '../lib/useRoute';
 import { useLeague } from '../data/LeagueContext';
+import { headerLogoForTeam } from '../lib/teamTheme';
 
-export function PactMark({ className }: { className?: string }) {
+export function PactMark({ className, team }: { className?: string; team?: string }) {
+  const logo = headerLogoForTeam(team);
   return (
-    <span className={cx('pact-mark', className)}>
-      <img src={import.meta.env.BASE_URL + 'images/pact-elite-logo.png'} alt="Pact Elite" />
+    <span className={cx('pact-mark', className)} data-logo={logo.key}>
+      <img src={import.meta.env.BASE_URL + logo.src} alt={logo.alt} />
     </span>
   );
 }

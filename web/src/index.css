@@ -433,8 +433,15 @@ body {
   display: block;
   height: 2.75rem;
   width: auto;
+  max-width: 6.75rem;
+  object-fit: contain;
 }
-[data-theme='dark'] .pact-mark {
+.pact-mark[data-logo='algorithm'] img {
+  height: 3.15rem;
+  max-width: 5.75rem;
+}
+/* Navy league mark would otherwise vanish on dark surfaces. */
+[data-theme='dark'] .pact-mark[data-logo='pact'] {
   background: #ffffff;
   border-radius: 999px;
   padding: 0.18rem 0.28rem;

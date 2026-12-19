@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import {
   datasetForTeam,
   favoriteTeamFromAccount,
+  headerLogoForTeam,
   paletteForTeam,
   resolveThemeTeam,
   rosterTeamForPlayer,
@@ -99,4 +100,13 @@ test('default scheme uses the logo navy, baby blue, gold, and white', () => {
   assert.match(css, /--bg:\s*#160b28/i);
   assert.match(css, /--bg:\s*#1a0c14/i);
   assert.doesNotMatch(css, /#081b38 48%/i);
+});
+
+test('header logo follows the selected team and falls back to the league mark', () => {
+  assert.equal(headerLogoForTeam('').src, 'images/pact-elite-logo.png');
+  assert.equal(headerLogoForTeam('Team EJ').src, 'images/pact-elite-logo.png');
+  assert.equal(headerLogoForTeam('Team Algorithm').src, 'images/algorithm-logo.png');
+  assert.equal(headerLogoForTeam('Team Cut').src, 'images/cut-logo.png');
+  assert.equal(headerLogoForTeam('Team Ahmad').src, 'images/beasley-elite-logo.png');
+  assert.equal(headerLogoForTeam('Beasley Elite').src, 'images/beasley-elite-logo.png');
 });
