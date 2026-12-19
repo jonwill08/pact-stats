@@ -3,7 +3,7 @@ export type ThemeName = 'light' | 'dark';
 
 export const THEME_COLOR: Record<ThemeName, string> = {
   light: '#FFFFFF',
-  dark: '#081B38',
+  dark: '#171019',
 };
 
 /** First visits default to light. An explicit saved dark choice is kept. */

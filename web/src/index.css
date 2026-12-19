@@ -6,47 +6,47 @@
 [data-theme='light'] {
   color-scheme: light;
   --white: #ffffff;
-  --ice: #e0f2ff;
-  --baby: #89cff0;
-  --gold: #d4a017;
-  --navy: #081b38;
+  --ice: #ffeaf6;
+  --baby: #ffa4dc;
+  --gold: #ef54ae;
+  --navy: #171019;
   --bg: #ffffff;
   --elev: #ffffff;
   --panel: #ffffff;
-  --fg: #081b38;
-  --muted: #5e6b7e;
-  --line: #d5e6f2;
-  --accent: #1a6f96;
-  --soft: #e0f2ff;
+  --fg: #171019;
+  --muted: #71596b;
+  --line: #f0d6e6;
+  --accent: #a61b69;
+  --soft: #ffeaf6;
   --ink: #ffffff;
-  --gold-ink: #786426;
-  --focus: #081b38;
+  --gold-ink: #9e175e;
+  --focus: #171019;
   --good: #157a42;
   --bad: #c4271d;
-  --head: #081b38;
+  --head: #171019;
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
   --white: #ffffff;
-  --ice: #e0f2ff;
-  --baby: #89cff0;
-  --gold: #d4a017;
-  --navy: #081b38;
-  --bg: #081b38;
-  --elev: #0c2344;
-  --panel: #102a4f;
-  --fg: #f4fbff;
-  --muted: #94a7b9;
-  --line: #2a4a6e;
-  --accent: #89cff0;
-  --soft: #16365c;
-  --ink: #081b38;
-  --gold-ink: #d4a017;
-  --focus: #89cff0;
+  --ice: #ffeaf6;
+  --baby: #ffa4dc;
+  --gold: #ef54ae;
+  --navy: #171019;
+  --bg: #171019;
+  --elev: #211722;
+  --panel: #2b1c2a;
+  --fg: #fff7fc;
+  --muted: #c6aec0;
+  --line: #503448;
+  --accent: #ffa4dc;
+  --soft: #402239;
+  --ink: #171019;
+  --gold-ink: #ff99d8;
+  --focus: #ffa4dc;
   --good: #3dce7a;
   --bad: #ff6d64;
-  --head: #061428;
+  --head: #100b11;
 }
 
 html {
@@ -88,7 +88,7 @@ body {
   outline-offset: 2px;
 }
 
-/* Brand gold is for marks and large emphasis. Small gold labels use gold-ink so they stay readable on ice and white. */
+/* Keep the shared accent utilities readable on both themes. */
 .text-gold,
 .\!text-gold {
   color: var(--gold-ink) !important;
@@ -190,7 +190,7 @@ body {
   z-index: 1;
   background: var(--panel);
   font-weight: 600;
-  box-shadow: 8px 0 10px -8px rgba(8, 27, 56, 0.45);
+  box-shadow: 8px 0 10px -8px rgba(23, 16, 25, 0.45);
 }
 .scroll-table th:first-child {
   z-index: 3;
@@ -221,18 +221,18 @@ body {
 .hero-arena {
   position: relative;
   overflow: hidden;
-  color: #f7fbff;
+  color: #fff9fd;
   background:
-    radial-gradient(ellipse 70% 80% at 78% 18%, rgba(212, 160, 23, 0.38), transparent 46%),
-    radial-gradient(ellipse 55% 70% at 12% 0%, rgba(137, 207, 240, 0.28), transparent 50%),
-    linear-gradient(180deg, #04101f 0%, #081b38 48%, #0b2748 100%);
+    radial-gradient(ellipse 70% 80% at 78% 18%, rgba(255, 101, 185, 0.38), transparent 46%),
+    radial-gradient(ellipse 55% 70% at 12% 0%, rgba(246, 110, 193, 0.28), transparent 50%),
+    linear-gradient(180deg, #100912 0%, #171019 48%, #38162f 100%);
 }
 .hero-arena::before {
   content: '';
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(4, 16, 31, 0.78) 0%, rgba(4, 16, 31, 0.28) 48%, rgba(4, 16, 31, 0.08) 100%),
+    linear-gradient(90deg, rgba(19, 9, 18, 0.78) 0%, rgba(19, 9, 18, 0.28) 48%, rgba(19, 9, 18, 0.08) 100%),
     repeating-linear-gradient(90deg, transparent 0 46px, rgba(255, 255, 255, 0.035) 46px 47px);
   pointer-events: none;
 }
@@ -279,9 +279,9 @@ body {
 }
 .hero-content { min-height: clamp(24rem, 34vw, 32rem); padding-block: 3rem; }
 .hero-content h1 { font-size: clamp(2rem, 5vw, 5rem); letter-spacing: 0; }
-.hero-gold { color: #ffcf54; }
+.hero-gold { color: #ff99d8; }
 @media (max-width: 639px) {
-  .hero-arena { background: #051328; }
+  .hero-arena { background: #170e19; }
   .hero-photo {
     width: 100%;
     height: min(70vw, 21rem);
@@ -291,4 +291,24 @@ body {
   .hero-arena:not(:has(.hero-photo:not([hidden]))) .hero-content { padding-top: 2rem; }
   .hero-content h1 { font-size: clamp(2rem, 9vw, 3rem); }
   .hero-content a { text-transform: none; }
+}
+
+/* Frame the original 2048px square artwork without changing the supplied file. */
+.league-logo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  mix-blend-mode: multiply;
+}
+.league-logo img {
+  position: absolute;
+  width: 160%;
+  max-width: none;
+  left: -35%;
+  top: -35%;
+  filter: brightness(.74) contrast(2.1) saturate(1.45);
+}
+[data-theme='dark'] .league-logo { mix-blend-mode: screen; }
+[data-theme='dark'] .league-logo img {
+  filter: invert(1) hue-rotate(180deg) brightness(2.8) saturate(.74);
 }
