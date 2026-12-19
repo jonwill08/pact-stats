@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { SEASON_NAME, type SeasonKey } from '../types';
+import { SEASON_NAME, type SeasonData, type SeasonKey } from '../types';
 import { useLeague } from '../data/LeagueContext';
 import { authorHash, newsHash, teamHash } from '../lib/hash';
 import { cx, shortTeam } from '../lib/format';
@@ -12,13 +12,20 @@ import { Card, Empty, TeamLink, TeamMark } from '../components/ui';
 import { MoveMark, RankSpark } from './AwardRaces';
 import { JournalistMark } from '../components/JournalistMark';
 
+type PowerCoverage = { board: ReturnType<typeof buildPowerBoard>; stock: StockBoard; fraud: FraudColumn; outlook: OutlookBoard };
+const coverageCache = new WeakMap<Record<SeasonKey, SeasonData>, Map<SeasonKey, PowerCoverage>>();
 function usePower(season: SeasonKey) {
   const { seasons } = useLeague();
-  const board = useMemo(() => buildPowerBoard(season, seasons), [season, seasons]);
-  const stock = useMemo(() => buildStockBoard(season, seasons, board), [season, seasons, board]);
-  const fraud = useMemo(() => buildFraudWatch(season, seasons, board), [season, seasons, board]);
-  const outlook = useMemo(() => buildOutlook(season, seasons), [season, seasons]);
-  return { board, stock, fraud, outlook };
+  return useMemo(() => {
+    let bySeason = coverageCache.get(seasons);
+    if (!bySeason) coverageCache.set(seasons, bySeason = new Map());
+    const existing = bySeason.get(season);
+    if (existing) return existing;
+    const board = buildPowerBoard(season, seasons);
+    const coverage = { board, stock: buildStockBoard(season, seasons, board), fraud: buildFraudWatch(season, seasons, board), outlook: buildOutlook(season, seasons) };
+    bySeason.set(season, coverage);
+    return coverage;
+  }, [season, seasons]);
 }
 
 function CalculatedMark() {
@@ -207,7 +214,7 @@ export function FraudDesk({ fraud }: { fraud: FraudColumn }) {
         <JournalistMark id={fraud.authorId} className="h-10 w-10" />
         <div>
           <h2 className="font-display text-2xl font-extrabold uppercase italic tracking-wide">Fraud Watch</h2>
-          <p className="text-xs text-muted">{fraud.author} · {fraud.column} · Opinion · not an official rating</p>
+          <p className="text-xs text-muted">{fraud.column} · Automated analysis · not an official rating</p>
         </div>
         <CalculatedMark />
       </div>
@@ -303,7 +310,7 @@ function CoverageLinks({ season, team, player }: { season: SeasonKey; team?: str
   const stockHit = [...stock.up, ...stock.down].find((e) =>
     (player && e.kind === 'player' && e.name === player) || (team && e.kind === 'team' && e.name === team),
   );
-  const fraudHit = fraud.items.find((i) => i.subject === player || i.subject === team || i.team === team);
+  const fraudHit = fraud.items.find((i) => i.subject === player || (i.kind === 'team' && i.subject === team));
   return (
     <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold">
       <a className="hit text-accent" href={newsHash(season, 'rankings')}>Power Rankings</a>
@@ -320,7 +327,7 @@ function CoverageLinks({ season, team, player }: { season: SeasonKey; team?: str
 export function PlayerStockLine({ name, season, team }: { name: string; season: SeasonKey; team?: string }) {
   const { stock, fraud } = usePower(season);
   const hit = [...stock.up, ...stock.down].find((e) => e.kind === 'player' && e.name === name);
-  const fraudHit = fraud.items.find((i) => i.subject === name || (team && (i.subject === team || i.team === team)));
+  const fraudHit = fraud.items.find((i) => i.subject === name || (team && i.kind === 'team' && i.subject === team));
   return (
     <Card>
       <div className="flex flex-wrap items-end justify-between gap-2">
@@ -343,7 +350,7 @@ export function MyPactPowerLine({ team, season, player }: { team: string; season
   const stockHit = [...stock.up, ...stock.down].find((e) =>
     (player && e.kind === 'player' && e.name === player) || e.kind === 'team' && e.name === team,
   );
-  const fraudHit = fraud.items.find((i) => i.subject === player || i.subject === team || i.team === team);
+  const fraudHit = fraud.items.find((i) => i.subject === player || (i.kind === 'team' && i.subject === team));
   return (
     <section className="rounded-xl border border-line bg-panel p-4">
       <div className="flex flex-wrap items-end justify-between gap-2">

@@ -343,7 +343,7 @@ function strengthLine(id: ComponentId, row: RawRow, ctx: { leagueSos: number; le
   }
   if (id === 'sos') {
     if (sos - leagueSos >= 20) {
-      return `${name} drew the toughest logged field at ${sos} mean opponent Elo, ${sosVsLeague(sos, leagueSos)} the ${leagueSos} league mean, which is the only number helping a ${row.record} mix.`;
+      return `${name} faced a strong logged field at ${sos} mean opponent Elo, ${sosVsLeague(sos, leagueSos)} the ${leagueSos} league mean, which is one factor helping a ${row.record} mix.`;
     }
     if (sos > leagueSos) {
       return `${name} is ${row.record} against a ${sos} mean opponent Elo, ${sosVsLeague(sos, leagueSos)} the ${leagueSos} league mean, so this record has not been padded by a light field.`;
@@ -377,7 +377,7 @@ function concernLine(id: ComponentId, row: RawRow, ctx: { leagueSos: number; lea
     return `${name} is ${form.line} in its last ${form.games} logged games, ${signedNet(form.margin)} points per game in that stretch, and that ${cold ? 'skid' : 'recent stretch'} is the hole this ranking is marking.`;
   }
   if (id === 'elo') {
-    return `${name}'s Elo is ${Math.round(row.rating)} after ${row.gp} games, below the ${leagueElo} league mean, so the rating itself has not caught a ${row.record} club's recent boxes.`;
+    return `${name}'s Elo is ${Math.round(row.rating)} after ${row.gp} games, ${Math.round(row.rating) < leagueElo ? "below" : "at or above"} the ${leagueElo} league mean, but it is the weakest relative component of a ${row.record} club.`;
   }
   if (id === 'net') {
     return `${name} is ${signedNet(row.components.net)} points per 100 possessions at ${row.record}, and that efficiency is the leak this mix is punishing.`;
@@ -408,13 +408,14 @@ function signedScore(id: ComponentId, z: RankComponents) {
   return id === 'badLosses' ? -z[id] : z[id];
 }
 
-function pickStrength(z: RankComponents): ComponentId {
-  const ids = Object.keys(WEIGHTS) as ComponentId[];
+function pickStrength(z: RankComponents, present: RawRow['present']): ComponentId {
+  const ids = (Object.keys(WEIGHTS) as ComponentId[]).filter(id => present[id]);
   return ids.reduce((best, id) => (signedScore(id, z) > signedScore(best, z) ? id : best));
 }
 
-function pickConcern(z: RankComponents, strengthId: ComponentId): ComponentId {
-  const ids = (Object.keys(WEIGHTS) as ComponentId[]).filter((id) => id !== strengthId);
+function pickConcern(z: RankComponents, strengthId: ComponentId, present: RawRow['present']): ComponentId {
+  const ids = (Object.keys(WEIGHTS) as ComponentId[]).filter((id) => id !== strengthId && present[id]);
+  if (!ids.length) return strengthId;
   return ids.reduce((best, id) => (signedScore(id, z) < signedScore(best, z) ? id : best));
 }
 
@@ -497,8 +498,8 @@ export function buildPowerBoard(season: SeasonKey, seasons: Record<SeasonKey, Se
 
   const rows: TeamRanking[] = current.map((r) => {
     const prev = previous.find((p) => p.team === r.team);
-    const strengthId = pickStrength(r.z);
-    const concernId = pickConcern(r.z, strengthId);
+    const strengthId = pickStrength(r.z, r.present);
+    const concernId = pickConcern(r.z, strengthId, r.present);
     return {
       team: r.team,
       rank: r.rank,
@@ -513,8 +514,8 @@ export function buildPowerBoard(season: SeasonKey, seasons: Record<SeasonKey, Se
       rating: r.rating,
       history: histories.get(r.team) || [],
       scoreHistory: scoreHist.get(r.team) || [],
-      strength: { id: strengthId, label: COMPONENT_LABEL[strengthId], note: strengthLine(strengthId, r, mixCtx) },
-      concern: { id: concernId, label: COMPONENT_LABEL[concernId], note: concernLine(concernId, r, mixCtx) },
+      strength: { id: strengthId, label: COMPONENT_LABEL[strengthId], note: r.gp ? strengthLine(strengthId, r, mixCtx) : "Awaiting first logged game." },
+      concern: { id: concernId, label: COMPONENT_LABEL[concernId], note: r.gp ? concernLine(concernId, r, mixCtx) : "Not enough season data to assess." },
       analysis: analysisLine(r.rank, r, season),
       components: r.components,
       z: r.z,

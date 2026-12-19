@@ -1,10 +1,10 @@
 import type { SeasonData, SeasonKey } from '../types.ts';
 import { SEASON_NAME } from '../types.ts';
-import { qualifyMin, teamResults } from './standings.ts';
+import { qualifyMin } from './standings.ts';
 import { regularSeasonGames } from './awardRaces.ts';
 import { JOURNALIST_BY_ID } from './journalists.ts';
 import { ratings, teamStats } from './teamStats.ts';
-import { buildPowerBoard, type PowerBoard } from './powerRankings.ts';
+import { buildPowerBoard, standingsOrder, type PowerBoard } from './powerRankings.ts';
 
 export const FRAUD_MIN_GAMES = 5;
 export const FRAUD_DISCLAIMER =
@@ -34,11 +34,6 @@ export interface FraudColumn {
 
 const DAX = JOURNALIST_BY_ID['dax-bramble'];
 
-function tsPct(pts: number, fga: number, fta: number) {
-  const den = 2 * (fga + 0.44 * fta);
-  return den ? (100 * pts) / den : 0;
-}
-
 export function buildFraudWatch(season: SeasonKey, seasons: Record<SeasonKey, SeasonData>, board?: PowerBoard): FraudColumn {
   const data = seasons[season];
   const reg = regularSeasonGames(data.games);
@@ -67,16 +62,12 @@ export function buildFraudWatch(season: SeasonKey, seasons: Record<SeasonKey, Se
 
   const stats = teamStats(reg, false);
   const ranked = power.rows;
-  const standingsPos = (team: string) => {
-    const row = data.standings.find((s) => s.team === team);
-    if (!row) return 99;
-    const ordered = data.standings.slice().sort((a, b) => (b.gp ? b.w / b.gp : 0) - (a.gp ? a.w / a.gp : 0) || b.w - a.w);
-    return ordered.findIndex((s) => s.team === team) + 1;
-  };
+  const ordered = standingsOrder(reg, ranked.map(r => r.team));
+  const standingsPos = (team: string) => ordered.indexOf(team) + 1;
 
   for (const row of ranked) {
     const place = standingsPos(row.team);
-    if (Math.abs(row.rank - place) >= 2 && row.gp >= FRAUD_MIN_GAMES) {
+    if (place > 0 && row.rank - place >= 2 && row.gp >= FRAUD_MIN_GAMES) {
       items.push({
         subject: row.team,
         kind: 'team',
@@ -109,23 +100,21 @@ export function buildFraudWatch(season: SeasonKey, seasons: Record<SeasonKey, Se
   const qualified = data.players.filter((p) => p.gp >= Math.max(need, FRAUD_MIN_GAMES) && p.gs != null);
   const byPts = qualified.slice().sort((a, b) => (b.pts ?? 0) - (a.pts ?? 0));
   for (const p of byPts.slice(0, 8)) {
-    const res = teamResults({ ...data, games: reg }, p.team).filter((x) => x.me.players.some((pl) => pl.p === p.player));
+    const res = reg.flatMap(g => {
+      if (g.sides.length !== 2) return [];
+      const i = g.sides.findIndex(s => s.players.some(pl => pl.p === p.player));
+      return i < 0 ? [] : [{ w: g.sides[i].pts > g.sides[1-i].pts }];
+    });
     if (res.length < FRAUD_MIN_GAMES) continue;
-    const w = res.filter((x) => x.w).length;
-    const ts = tsPct(
-      p.pts * p.gp,
-      p.fgma ? Number(p.fgma.split('/')[1] || 0) * p.gp : 0,
-      p.ftma ? Number(p.ftma.split('/')[1] || 0) * p.gp : 0,
-    );
+    const w = res.filter(x => x.w).length;
     const empty = (p.pts ?? 0) >= 14 && w / res.length <= 0.45;
     const cold = (p.pts ?? 0) >= 15 && p.ts != null && p.ts < 50;
     if (!empty && !cold) continue;
     const facts = [
       `${p.player} averages ${p.pts.toFixed(1)} points on ${p.team} across ${p.gp} games.`,
-      `When ${p.player} is in the logged box, ${p.team} is ${w}–${res.length - w}.`,
+      `Across teams, when ${p.player} is in the logged box, their teams are ${w}–${res.length - w}.`,
     ];
     if (p.ts != null) facts.push(`True shooting ${p.ts.toFixed(1)} percent.`);
-    else if (ts) facts.push(`Estimated true shooting ${ts.toFixed(1)} percent.`);
     items.push({
       subject: p.player,
       team: p.team,
@@ -147,7 +136,7 @@ export function buildFraudWatch(season: SeasonKey, seasons: Record<SeasonKey, Se
   }
 
   const paragraphs: FraudColumn['paragraphs'] = [
-    { kind: 'fact', text: `Dax Bramble opened the ${sample} ledger.` },
+    { kind: 'fact', text: `Calculated from the ${sample} ledger.` },
   ];
   for (const item of unique) {
     paragraphs.push({ kind: 'fact', text: item.facts.join(' ') });
