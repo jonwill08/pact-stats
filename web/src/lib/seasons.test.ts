@@ -17,6 +17,8 @@ test('s4 hashes route to Season 4, unknown seasons fall back to the current one'
   setCurrentSeason('s3');
   assert.equal(parseRoute('#s4-home').season, 's4');
   assert.equal(parseRoute('#s4-games-bracket').season, 's4');
+  assert.equal(parseRoute('#s4-league-news').view, 'league-news');
+  assert.equal(parseRoute('#news').view, 'league-news');
   const p = parseRoute('#s4-p/VenmoNote');
   assert.equal(p.kind, 'player');
   assert.equal(p.season, 's4');

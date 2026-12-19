@@ -21,6 +21,7 @@ import { PlayoffRuns } from './pages/PlayoffRuns';
 import { Offseason } from './pages/Offseason';
 import { FreeAgents } from './pages/FreeAgents';
 import { Awards, Contracts, Leaders, Rosters, Transactions } from './pages/LeaguePages';
+import { Newsroom } from './pages/Newsroom';
 
 // Personal and front-office dashboards are separate entry points. Keep their
 // larger interactive components off the initial standings/home load.
@@ -118,6 +119,9 @@ function Router() {
         break;
       case 'league-moves':
         page = <Transactions />;
+        break;
+      case 'league-news':
+        page = <Newsroom />;
         break;
       default:
         page = (

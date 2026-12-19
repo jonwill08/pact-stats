@@ -7,7 +7,7 @@ import { offseasonHome } from '../lib/homeSeason';
 
 type State = { current: LeagueSnapshot | null; stale: boolean };
 const initial: State = { current: null, stale: false };
-const routes = ['league-contracts', 'league-rosters', 'league-free-agents', 'league-moves', 'home', 'my-pact', 'league-trade'];
+const routes = ['league-contracts', 'league-rosters', 'league-free-agents', 'league-moves', 'league-news', 'home', 'my-pact', 'league-trade'];
 
 export function LiveLeague({ data, render }: { data: LeagueData; render: (value: LeagueData) => ReactNode }) {
   const route = useRoute();

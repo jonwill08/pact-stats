@@ -322,6 +322,7 @@ export function Home() {
           <span className="ml-auto flex flex-wrap gap-3 normal-case tracking-normal">
             <a className="hit font-semibold text-accent" href={viewHash(nextSeason ?? CURRENT, 'league-free-agents')}>Free agents</a>
             <a className="hit font-semibold text-accent" href={viewHash(offseason ? 's4' : champSeason, 'league-contracts')}>Contracts</a>
+            <a className="hit font-semibold text-accent" href={viewHash(nextSeason ?? CURRENT, 'league-news')}>Newsroom</a>
             <a className="hit font-semibold text-accent" href={viewHash(nextSeason ?? CURRENT, 'league-moves')}>Transactions</a>
           </span>
         </div>
@@ -466,7 +467,10 @@ export function Home() {
 
         <div className="grid gap-4 lg:grid-cols-2">
           <section className="rounded-xl border border-line bg-panel p-4 shadow-card">
-            <h2 className="font-display text-2xl font-extrabold uppercase italic tracking-wide">League stories</h2>
+            <div className="flex items-end justify-between gap-2">
+              <h2 className="font-display text-2xl font-extrabold uppercase italic tracking-wide">League stories</h2>
+              <a href={viewHash(nextSeason ?? CURRENT, 'league-news')} className="hit text-sm font-semibold text-accent">Newsroom →</a>
+            </div>
             <ol className="mt-3 space-y-3">
               {finalsGame?.recap && (
                 <li>
