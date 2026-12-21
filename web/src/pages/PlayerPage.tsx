@@ -8,13 +8,14 @@ import { qualifyMin } from '../lib/standings';
 import { playsLike, qualifiedIn, simPool } from '../lib/similar';
 import { archetype, rivalries, scoutReport } from '../lib/profiles';
 import { CHAMPION } from '../lib/awards';
-import { Card, Empty, PageHead, PlayerLink, StatCell, TeamLink, placeLabel } from '../components/ui';
+import { Card, Empty, PageHead, PlayerLink, StatCell, TeamLink, TeamMark, TeamWatermark, placeLabel } from '../components/ui';
 import { GameLog, type LogRow } from '../components/GameLog';
 import { BestRunCard, bestPlayoffRun } from './PlayoffRuns';
 import { TeammateCard } from './Duos';
 import { PlayerMilestoneLine } from './Milestones';
 import { PlayerStreakLine } from './Streaks';
 import { LegacyCard } from './Legacy';
+import { careerCardTeam } from '../lib/teamTheme';
 import { playerMembership } from '../lib/myPact';
 import { PlayerAwardRaces } from './AwardRaces';
 import { PlayerStockLine } from './PowerRankings';
@@ -86,10 +87,10 @@ export function PlayerPage({ name }: { name: string }) {
     return (
       <div className="grid min-w-0 gap-4">
         {membership&&(membership.team||membership.freeAgent||membership.conflict)&&<section className="mp-hero p-5 sm:p-8">
-          <p className="mp-eyebrow">Season 4 · Player profile</p><h1 className="mp-name mt-2 break-words">{name}</h1>
-          <p className="mt-2 text-white/90 font-semibold">{membership.conflict?'Contract sheets need review':membership.team?<><TeamLink team={membership.team} season="s4" className="text-white"/> · {membership.captain?'Captain':'Listed roster'}</>: 'Listed free agent'}</p>
+          <TeamWatermark team={careerCardTeam(name,membership,'')}/><div className="relative z-10 min-w-0"><p className="mp-eyebrow">Season 4 · Player profile</p><h1 className="mp-name mt-2 break-words">{name}</h1>
+          <p className="mt-2 flex flex-wrap items-center gap-2 text-white/90 font-semibold">{careerCardTeam(name,membership,'')&&<TeamMark team={membership.team} className="h-8 w-8"/>}{membership.conflict?'Contract sheets need review':membership.team?<><TeamLink team={membership.team} season="s4" className="text-white"/> · {membership.captain?'Captain':'Listed roster'}</>: 'Listed free agent'}</p>
           {membership.deal&&<p className="mt-2 text-sm text-white/80">{membership.deal.row[2]} · {membership.deal.row[3]||'Unknown years'} remaining</p>}
-          <div className="mt-4 flex flex-wrap gap-2"><a className="hit rounded-lg bg-baby px-4 py-2 font-bold text-navy" href={trophyHash(season,name)}>Trophy case →</a>{membership.team&&<a className="hit rounded-lg border border-white/30 px-4 py-2 font-bold text-white" href="#s4-league-contracts">Contracts →</a>}</div>
+          <div className="mt-4 flex flex-wrap gap-2"><a className="hit rounded-lg bg-baby px-4 py-2 font-bold text-navy" href={trophyHash(season,name)}>Trophy case →</a>{membership.team&&<a className="hit rounded-lg border border-white/30 px-4 py-2 font-bold text-white" href="#s4-league-contracts">Contracts →</a>}</div></div>
         </section>}
         <Empty>
           {name} has no {SEASON_NAME[season]} line.
@@ -185,7 +186,7 @@ export function PlayerPage({ name }: { name: string }) {
         </PageHead>
         {consts.TAGS[name] && <p className="-mt-2 mb-3"><span className="rounded bg-bad px-2 py-0.5 text-xs font-bold tracking-[0.14em] text-white">{consts.TAGS[name]}</span></p>}
         <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
-          <TeamLink team={p.team} className="font-semibold" />
+          {p.team&&<TeamMark team={p.team} className="h-9 w-9"/>}<TeamLink team={p.team} className="font-semibold" />
           {captainOf && <span className="rounded bg-soft px-2 py-0.5 text-xs font-semibold">Captain</span>}
           {oldCap && !captainOf && <span className="text-xs text-muted">Captain of {oldCap}</span>}
           {consts.FORMER[name] && <span className="text-xs text-muted">Former captain of {consts.FORMER[name]}</span>}

@@ -15,7 +15,7 @@ import {
   type SeasonRaces,
 } from '../lib/awardRaces';
 import type { RankMove } from '../lib/rankMove';
-import { Card, Empty, PageHead, PlayerLink } from '../components/ui';
+import { Card, Empty, PageHead, PlayerLink, TeamMark } from '../components/ui';
 import { cx, fmt } from '../lib/format';
 import { GraphicDownload } from '../components/LeagueGraphic';
 import { mediaGraphic } from '../lib/graphics';
@@ -71,7 +71,7 @@ function LadderList({ rows, empty, season }: { rows: LadderRow[]; empty: string;
       {rows.map((r) => (
         <li key={r.name + r.rank} className="flex min-w-0 items-center justify-between gap-2 text-sm">
           <span className="flex min-w-0 items-center gap-2">
-            <span className="nums w-5 shrink-0 text-xs text-muted">{r.rank}</span>
+            <span className="nums w-5 shrink-0 text-xs text-muted">{r.rank}</span>{r.team&&<TeamMark team={r.team} className="h-7 w-7"/>}
             <span className="min-w-0">
               <span className="flex min-w-0 items-center gap-1.5">
                 <PlayerLink name={r.name} season={season} className="min-w-0 truncate" />
@@ -102,7 +102,7 @@ function BoardCard({ board, season }: { board: RaceBoard; season: SeasonKey }) {
         <div className="mt-3 flex items-center justify-between gap-3 rounded-md bg-soft px-3 py-2">
           <div>
             <div className="text-[10px] font-semibold uppercase tracking-wider text-muted">Current</div>
-            <PlayerLink name={board.rows[0].name} season={season} />
+            <span className="flex items-center gap-2">{board.rows[0].team&&<TeamMark team={board.rows[0].team} className="h-9 w-9"/>}<PlayerLink name={board.rows[0].name} season={season} /></span>
           </div>
           <RankSpark history={board.rows[0].history} />
         </div>
@@ -124,7 +124,7 @@ function BoardCard({ board, season }: { board: RaceBoard; season: SeasonKey }) {
           <ul className="mt-2 space-y-1 text-sm">
             {board.emerging.map((e) => (
               <li key={e.name}>
-                <PlayerLink name={e.name} season={season} />
+                <span className="flex items-center gap-2">{e.team&&<TeamMark team={e.team} className="h-6 w-6"/>}<PlayerLink name={e.name} season={season} /></span>
                 <span className="block text-xs text-muted">{e.note}</span>
               </li>
             ))}
@@ -181,7 +181,7 @@ export function AwardRaceFrontrunners({ season, compact = false }: { season: Sea
               <span>{row.raceTitle}</span>
               <MoveMark move={row.move} />
             </div>
-            <PlayerLink name={row.name} season={season} className="mt-1 block" />
+            <span className="mt-1 flex items-center gap-2">{row.team&&<TeamMark team={row.team} className="h-8 w-8"/>}<PlayerLink name={row.name} season={season} /></span>
             <div className="mt-1 flex items-center justify-between gap-2">
               <span className="nums text-xs text-muted">{row.value}</span>
               <RankSpark history={row.history} />

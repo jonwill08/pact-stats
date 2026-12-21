@@ -34,15 +34,26 @@ export function paletteForTeam(team: string | null | undefined): TeamPalette {
 
 export type HeaderLogo = { key: 'pact' | 'algorithm' | 'cut' | 'ahmad' | 'tone' | 'ej'; src: string; alt: string };
 
-/** Header mark follows the selected team. Teams without a logo keep the league mark. */
-export function headerLogoForTeam(team: string | null | undefined): HeaderLogo {
+/** Team artwork never falls back to the league identity. */
+export function teamLogoForTeam(team: string | null | undefined): HeaderLogo | null {
   const palette = paletteForTeam(team);
   if (palette === 'algorithm') return { key: 'algorithm', src: 'images/algorithm-logo.png', alt: 'Team Algorithm' };
   if (palette === 'ej') return { key: 'ej', src: 'images/ej-wrist-syndicate-logo.webp', alt: 'Wrist The Syndicate (Team EJ)' };
   if (palette === 'tone') return { key: 'tone', src: 'images/tone-crashout-logo.webp', alt: 'Team Crashout (Team Tone)' };
   if (palette === 'cut') return { key: 'cut', src: 'images/cut-logo.png', alt: 'Team Cut' };
   if (palette === 'ahmad') return { key: 'ahmad', src: 'images/beasley-elite-logo.png', alt: 'Beasley Elite' };
-  return { key: 'pact', src: 'images/pact-elite-logo.png', alt: 'Pact Elite' };
+  return null;
+}
+
+/** The site header may use league branding when no team artwork exists. */
+export function headerLogoForTeam(team: string | null | undefined): HeaderLogo {
+  return teamLogoForTeam(team) ?? { key: 'pact', src: 'images/pact-elite-logo.png', alt: 'Pact Elite' };
+}
+
+/** The career hero uses actual current membership, not a viewer preference. */
+export function careerCardTeam(player: string, membership: { team: string; conflict: boolean; freeAgent: boolean }, followed: string): string {
+  if (!player) return followed;
+  return membership.conflict || membership.freeAgent ? '' : membership.team;
 }
 
 export function datasetForTeam(team: string | null | undefined): string {

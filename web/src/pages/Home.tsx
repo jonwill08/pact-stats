@@ -121,7 +121,7 @@ function SeasonBoard({ season, showStories = true, showRaces = true, showPower =
             <Card className="lift">
               <div className="kicker">Game of the season</div>
               <div className="mt-1 font-display text-2xl font-extrabold uppercase leading-none">
-                <PlayerLink name={pulse.best.n} />
+                <span className="flex items-center gap-2">{pulse.best.team&&<TeamMark team={pulse.best.team} className="h-10 w-10"/>}<PlayerLink name={pulse.best.n} /></span>
               </div>
               <p className="nums mt-2 text-sm text-muted">
                 {fmt(pulse.best.gs, 1)} GmSc · {pulse.best.pts} pts, {pulse.best.reb} reb, {pulse.best.ast} ast on {pulse.best.fg} vs {shortTeam(pulse.best.opp)} ({pulse.best.label}).
@@ -168,7 +168,7 @@ function SeasonBoard({ season, showStories = true, showRaces = true, showPower =
               <li key={x.key + x.player} className="grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-2 text-sm">
                 <span className="nums text-muted">{i + 1}</span>
                 <span>
-                  <PlayerLink name={x.player} />
+                  <span className="flex items-center gap-2">{x.team&&<TeamMark team={x.team} className="h-7 w-7"/>}<PlayerLink name={x.player} /></span>
                   <span className="mt-0.5 block text-xs text-muted">{x.pts} pts · {x.reb} reb · {x.ast} ast · {x.fg} FG · {x.res} vs {shortTeam(x.opp)}</span>
                 </span>
                 <span className="nums font-mono font-semibold">{x.gs.toFixed(1)}</span>

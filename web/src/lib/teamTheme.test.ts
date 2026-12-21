@@ -5,6 +5,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   datasetForTeam,
+  careerCardTeam,
+  teamLogoForTeam,
   favoriteTeamFromAccount,
   headerLogoForTeam,
   paletteForTeam,
@@ -122,4 +124,22 @@ test('header logo follows the selected team and falls back to the league mark', 
   assert.equal(headerLogoForTeam('Team Crashout').key, 'tone');
   assert.equal(headerLogoForTeam('Team Ahmad').src, 'images/beasley-elite-logo.png');
   assert.equal(headerLogoForTeam('Beasley Elite').src, 'images/beasley-elite-logo.png');
+});
+
+test('player team artwork uses actual logos and never substitutes Pact', () => {
+  for (const name of ['Algorithm','Ahmad','Cut','Tone','EJ']) {
+    const logo = teamLogoForTeam('Team '+name);
+    assert.ok(logo && logo.key !== 'pact');
+    assert.ok(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../public', logo.src)).length > 0);
+  }
+  for (const name of ['Team Tre','Team Mace','Team Vee','',undefined]) assert.equal(teamLogoForTeam(name), null);
+});
+
+test('career cards ignore favorites for players and avoid ambiguous or free-agent branding', () => {
+  const member = {team:'Team EJ', conflict:false, freeAgent:false};
+  assert.equal(careerCardTeam('omgimsobricked', member, 'Team Tone'), 'Team EJ');
+  assert.equal(careerCardTeam('Player', {...member, conflict:true}, 'Team Tone'), '');
+  assert.equal(careerCardTeam('Player', {...member, freeAgent:true}, 'Team Tone'), '');
+  assert.equal(careerCardTeam('Player', {...member, team:''}, 'Team Tone'), '');
+  assert.equal(careerCardTeam('', member, 'Team Tone'), 'Team Tone');
 });
