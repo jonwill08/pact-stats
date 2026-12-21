@@ -4,7 +4,7 @@ import { cx, shortTeam } from '../lib/format';
 import { gameHash, playerHash, teamHash } from '../lib/hash';
 import { useRoute } from '../lib/useRoute';
 import { useLeague } from '../data/LeagueContext';
-import { headerLogoForTeam } from '../lib/teamTheme';
+import { headerLogoForTeam, teamLogoForTeam } from '../lib/teamTheme';
 
 export function PactMark({ className, team }: { className?: string; team?: string }) {
   const logo = headerLogoForTeam(team);
@@ -30,15 +30,26 @@ export function TeamMark({ team, className }: { team: string; className?: string
   const short = shortTeam(team);
   const tone = TEAM_MARK[team] ?? { bg: '#081B38', fg: '#F4D56A' };
   const letters = short.slice(0, 2).toUpperCase();
-  const logo = headerLogoForTeam(team);
+  const logo = teamLogoForTeam(team);
   return (
     <span
       className={cx('inline-flex shrink-0 items-center justify-center rounded-md font-display text-[11px] font-extrabold uppercase tracking-wide', className)}
       style={{ background: tone.bg, color: tone.fg }}
       aria-hidden="true"
     >
-      {(logo.key === 'tone' || logo.key === 'ej') ? <img className="h-full w-full rounded-md object-contain" src={import.meta.env.BASE_URL + logo.src} alt="" loading="lazy" /> : letters}
+      {logo ? <img className="h-full w-full rounded-md object-contain" src={import.meta.env.BASE_URL + logo.src} alt="" loading="lazy" /> : letters}
     </span>
+  );
+}
+
+/** Decorative team art for player and captain heroes. No league-logo fallback. */
+export function TeamWatermark({ team }: { team?: string }) {
+  if (!team) return null;
+  const logo = teamLogoForTeam(team);
+  return (
+    <div className="mp-watermark" aria-hidden="true" data-logo={logo?.key ?? 'initials'}>
+      {logo ? <img src={import.meta.env.BASE_URL + logo.src} alt="" /> : <span className="mp-watermark-initials">{shortTeam(team).slice(0, 2).toUpperCase()}</span>}
+    </div>
   );
 }
 

@@ -13,14 +13,14 @@ import { career, tagGames } from '../lib/career';
 import { careerMilestones } from '../lib/milestones';
 import { qualifyMin, sortedStandings, teamResults, lastN } from '../lib/standings';
 import { useEraViews } from './Legacy';
-import { TeamMark } from '../components/ui';
+import { TeamMark, TeamWatermark } from '../components/ui';
 import { CaptainDesk } from './CaptainDesk';
 import { EditorialDesk } from './EditorialDesk';
 import { FreeAgentPostForm } from '../components/FreeAgentPostForm';
 import { displayNote, postLine } from '../lib/freeAgentPosts';
 import { loadVisiblePlayerPosts } from '../data/freeAgentPosts';
 import { captainTeam } from '../lib/captainDesk';
-import { notifyFavoritesChanged } from '../lib/teamTheme';
+import { careerCardTeam, notifyFavoritesChanged } from '../lib/teamTheme';
 import { useThemeTeam } from '../data/TeamTheme';
 import { MyPactAwardRaces } from './AwardRaces';
 import { MyPactPowerLine } from './PowerRankings';
@@ -157,6 +157,7 @@ export function MyPact() {
   const recent = performanceGames(seasons[statSeason],player);
   const max = Math.max(1,...recent.map(x=>x.line[chartStat]));
   const team = followed || (season==='s4' ? member.team : data.players.find(p=>p.player===player)?.team || '');
+  const heroTeam = careerCardTeam(player, member, team);
   const standing = data.standings.find(t=>t.team===team);
   const place = sortedStandings(data,season).filter(t=>t.gp>0).findIndex(t=>t.team===team)+1;
   const sheet = season==='s4' ? consts.CONTRACTS4.find(t=>t.team===team) : undefined;
@@ -225,11 +226,11 @@ export function MyPact() {
     {!hasPicks && <section className="mp-hero p-6 sm:p-10"><p className="mp-eyebrow">Your story starts here</p><h2 className="mp-name">Make Pact yours.</h2><p className="mt-3 max-w-md text-sm text-white/80">Follow your career, track league milestones and keep up with the roster you care about.</p>{!editing&&<button className="mt-4 rounded-lg bg-baby px-4 py-2 font-bold text-navy" onClick={()=>setEditing(true)}>Choose your player</button>}</section>}
     {hasPicks && <>
       <section className="mp-hero p-5 sm:p-8">
-        <div className="mp-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL+'images/pact-elite-logo.png'} alt=""/></div>
+        <TeamWatermark team={heroTeam}/>
         <div className="relative z-10 min-w-0">
           <div className="flex flex-wrap items-center gap-2"><span className="mp-eyebrow">{player?'Career dashboard':'Team dashboard'}</span><span className="rounded-full border border-white/20 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white/80">{connected?"Verified account":signed?"Following":"Local preview"}</span></div>
           <h2 className="mp-name mt-3 break-words">{player||team}</h2>
-          <p className="mt-2 flex flex-wrap items-center gap-2 text-sm font-semibold text-white/85">{member.team&&<TeamMark team={member.team} className="h-7 w-7"/>}
+          <p className="mt-2 flex flex-wrap items-center gap-2 text-sm font-semibold text-white/85">{heroTeam&&<TeamMark team={heroTeam} className="h-7 w-7"/>}
             {player ? (member.conflict?'Contract sheets need review':member.team?member.team+((signed?confirmedCaptain:member.captain)?' · Captain':' · Season 4 roster'):member.freeAgent?'Free agent':'No verified Season 4 team') : 'Following '+team}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">

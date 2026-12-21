@@ -4,6 +4,9 @@ import { useRoute } from '../lib/useRoute';
 import { SEASONS, SEASON_NAME } from '../types';
 import { trophyHash, playerHash, viewHash } from '../lib/hash';
 import { playerHonors, TROPHIES, type Honor, type Trophy } from '../lib/trophies';
+import { playerMembership } from '../lib/myPact';
+import { careerCardTeam } from '../lib/teamTheme';
+import { TeamMark } from '../components/ui';
 import { TrophyArt } from '../components/TrophyArt';
 
 const shelves = [
@@ -31,7 +34,7 @@ function TrophyTile({item,honors,expanded,onClick}: {item:Item;honors:Honor[];ex
 }
 
 export function TrophyCase({name}:{name:string}) {
-  const {seasons,consts}=useLeague();
+  const {seasons,consts,live}=useLeague();
   const {season}=useRoute();
   const names=useMemo(()=>[...new Set([
     ...SEASONS.flatMap(s=>[...seasons[s].players,...seasons[s].po_players].map(p=>p.player)),
@@ -50,6 +53,8 @@ export function TrophyCase({name}:{name:string}) {
   const featured=earned[0];
   const seasonWithProfile=SEASONS.slice(0,SEASONS.indexOf(season)+1).reverse().find(s=>[...seasons[s].players,...seasons[s].po_players].some(p=>p.player===name)) ||
     SEASONS.find(s=>[...seasons[s].players,...seasons[s].po_players].some(p=>p.player===name));
+  const current = playerMembership(live?{...consts,CAPT3:Object.fromEntries(live.teams.filter(t=>t.captain_gamertag).map(t=>[t.name,t.captain_gamertag!]))}:consts,name);
+  const team = careerCardTeam(name,current,'');
   return <div className="grid gap-5">
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div><a className="text-xs font-bold uppercase tracking-wider text-accent hover:underline" href={viewHash(season,'my-pact')}>My Pact</a>
@@ -64,7 +69,7 @@ export function TrophyCase({name}:{name:string}) {
       <section className="trophy-showcase">
         <div className="relative z-10 min-w-0 p-5 sm:p-8">
           <p className="trophy-kicker">Pact Elite · Career collection</p>
-          <h2 className="mp-name mt-3 text-white">{name}</h2>
+          <div className="mt-3 flex items-center gap-3">{team&&<TeamMark team={team} className="h-12 w-12 sm:h-16 sm:w-16"/>}<h2 className="mp-name min-w-0 break-words text-white">{name}</h2></div>
           <p className="mt-3 text-sm text-white/70">All recorded seasons</p>
           <div className="mt-5 flex flex-wrap gap-5 sm:gap-8">
             {[['Honors',honors.length],['Championships',honors.filter(h=>h.id==='champion').length],['Award types',earned.length]].map(([label,value])=><div key={label}><p className="font-display text-4xl font-extrabold nums text-[#f5c874]">{value}</p><p className="text-xs font-bold uppercase tracking-wide text-white/75">{label}</p></div>)}

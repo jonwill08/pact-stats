@@ -8,7 +8,7 @@ import {
   type LabPlayer, type StatKey,
 } from '../lib/analytics';
 import { fmt, shortTeam } from '../lib/format';
-import { Card, PageHead, PlayerLink, Seg } from '../components/ui';
+import { Card, PageHead, PlayerLink, Seg, TeamMark } from '../components/ui';
 
 function usePool() {
   const { seasons } = useLeague();
@@ -254,8 +254,8 @@ export function Compare() {
             </select>
           </div>
           <div className="mb-3 flex flex-wrap gap-4 text-sm">
-            <span><i className="mr-1 inline-block h-2 w-2 bg-accent" />{pa.n} ({shortTeam(pa.team)}, {pa.gp} gm)</span>
-            <span><i className="mr-1 inline-block h-2 w-2 bg-fg/70" />{pb.n} ({shortTeam(pb.team)}, {pb.gp} gm)</span>
+            <span className="inline-flex items-center gap-2">{pa.team&&<TeamMark team={pa.team} className="h-9 w-9"/>}<i className="inline-block h-2 w-2 bg-accent" />{pa.n} ({shortTeam(pa.team)}, {pa.gp} gm)</span>
+            <span className="inline-flex items-center gap-2">{pb.team&&<TeamMark team={pb.team} className="h-9 w-9"/>}<i className="inline-block h-2 w-2 bg-fg/70" />{pb.n} ({shortTeam(pb.team)}, {pb.gp} gm)</span>
           </div>
           <div className="space-y-2">
             {COMPARE.map((k) => {
