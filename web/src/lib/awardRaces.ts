@@ -328,6 +328,16 @@ export function buildSeasonRaces(
   };
 }
 
+/** One hot night is not a race: nobody is called a frontrunner before this many games. */
+export const FRONTRUNNER_MIN_GP = 3;
+
+const HEADLINE_AWARDS = ['MVP', 'Defensive Player of the Year', 'Newcomer of the Year', 'Most Improved'];
+
+/** Voted winners of the headline awards. Empty until the season's results are recorded. */
+export function headlineWinners(official: OfficialWinner[]): OfficialWinner[] {
+  return HEADLINE_AWARDS.flatMap((name) => official.filter((a) => a.name === name && a.winners.length));
+}
+
 export function raceFrontrunners(races: SeasonRaces): (LadderRow & { raceId: string; raceTitle: string })[] {
   const ids = ['mvp', 'dpoy', 'newcomer', 'mip'];
   const out: (LadderRow & { raceId: string; raceTitle: string })[] = [];

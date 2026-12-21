@@ -85,7 +85,7 @@ export function MyPactAuthProvider({children}:{children:ReactNode}) {
           if(stopped)return;
           const url=new URL(location.href);
           for(const key of ['pact-auth','code','error','error_code','error_description'])url.searchParams.delete(key);
-          history.replaceState(null,'',url.pathname+url.search);
+          history.replaceState(history.state,'',url.pathname+url.search);
           location.hash='#'+preferred+'-my-pact';
         }
       }catch{

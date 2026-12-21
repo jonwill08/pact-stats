@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { SeasonKey } from '../types';
 import { cx, shortTeam } from '../lib/format';
 import { gameHash, playerHash, teamHash } from '../lib/hash';
+import { sharePath, type ShareKind } from '../lib/share';
 import { useRoute } from '../lib/useRoute';
 import { useLeague } from '../data/LeagueContext';
 import { headerLogoForTeam, teamLogoForTeam } from '../lib/teamTheme';
@@ -10,7 +11,7 @@ export function PactMark({ className, team }: { className?: string; team?: strin
   const logo = headerLogoForTeam(team);
   return (
     <span className={cx('pact-mark', className)} data-logo={logo.key}>
-      <img src={import.meta.env.BASE_URL + logo.src} alt={logo.alt} />
+      <img src={import.meta.env.BASE_URL + logo.mark} alt={logo.alt} />
     </span>
   );
 }
@@ -37,7 +38,7 @@ export function TeamMark({ team, className }: { team: string; className?: string
       style={{ background: tone.bg, color: tone.fg }}
       aria-hidden="true"
     >
-      {logo ? <img className="h-full w-full rounded-md object-contain" src={import.meta.env.BASE_URL + logo.src} alt="" loading="lazy" /> : letters}
+      {logo ? <img className="h-full w-full rounded-md object-contain" src={import.meta.env.BASE_URL + logo.mark} alt="" loading="lazy" /> : letters}
     </span>
   );
 }
@@ -64,6 +65,23 @@ export function PageHead({ kicker, title, sub, children }: { kicker?: string; ti
       {children}
     </div>
   );
+}
+
+/** Copies a link that shows its own preview in Discord. */
+export function ShareButton({ kind, season, id }: { kind: ShareKind; season: SeasonKey; id: string }) {
+  const [copied, setCopied] = useState(false);
+  async function share() {
+    // Preview pages exist only in the built site.
+    const url = import.meta.env.DEV ? location.href : new URL(import.meta.env.BASE_URL + sharePath(kind, season, id), location.origin).href;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      window.prompt('Copy this link', url);
+    }
+  }
+  return <button type="button" className="hit rounded-md bg-fg px-3 py-1.5 text-sm font-semibold text-bg" onClick={share}>{copied ? 'Link copied' : 'Share'}</button>;
 }
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {

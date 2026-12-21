@@ -7,6 +7,7 @@
     "dev": "vite",
     "prebuild": "node ../scripts/stage-data.mjs",
     "build": "tsc --noEmit && vite build",
+    "postbuild": "node --experimental-strip-types ../scripts/build-share-pages.mjs",
     "preview": "vite preview",
     "test": "node --experimental-strip-types --test src/lib/*.test.ts"
   },

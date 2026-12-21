@@ -478,6 +478,18 @@ body {
   background: var(--elev);
   color: var(--muted);
 }
+/* Player names read from the left, next to the position. */
+.box th:nth-child(2),
+.box td:nth-child(2) {
+  text-align: left;
+}
+/* Two tables sit side by side here: tighten them so free throws are not cut off. */
+@media (min-width: 1024px) {
+  .box th,
+  .box td {
+    padding-inline: 4px;
+  }
+}
 .box td:first-child,
 .box th:first-child {
   background: var(--panel);

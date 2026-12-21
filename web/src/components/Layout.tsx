@@ -7,6 +7,7 @@ import { CURRENT, SEASON_NAME, SEASONS, type SeasonKey } from '../types';
 import { useLeague } from '../data/LeagueContext';
 import { cx, shortTeam } from '../lib/format';
 import { authorHash, awardsHash, gameHash, newsHash, parseRoute, playerHash, teamHash, trophyHash, viewHash } from '../lib/hash';
+import { NAV } from '../lib/nav';
 import { useRoute } from '../lib/useRoute';
 import { PactMark } from './ui';
 import { buildBracket } from '../lib/bracket';
@@ -23,65 +24,6 @@ function NavIcon({ id, className }: { id: string; className?: string }) {
   if (id === 'records') return <svg {...common}><path d="M8 20h8M12 16v4" /><path d="M7 4h10v4.2A5 5 0 0 1 12 13a5 5 0 0 1-5-4.8V4Z" /><path d="M7 6H4.8A2.8 2.8 0 0 0 7.6 9.6M17 6h2.2A2.8 2.8 0 0 1 16.4 9.6" /></svg>;
   return <svg {...common}><path d="M5 19V9.5L12 5l7 4.5V19" /><path d="M9 19v-6h6v6" /></svg>;
 }
-
-const NAV: { id: string; label: string; pages: { id: string; label: string }[] }[] = [
-  { id: 'home', label: 'Home', pages: [{ id: 'home', label: 'Home' }] },
-  {
-    id: 'players',
-    label: 'Players',
-    pages: [
-      { id: 'players-stats', label: 'Stats' },
-      { id: 'players-duos', label: 'Duos' },
-      { id: 'players-map', label: 'Player map' },
-      { id: 'players-ladder', label: 'Impact ladder' },
-      { id: 'players-compare', label: 'Compare' },
-    ],
-  },
-  {
-    id: 'teams',
-    label: 'Teams',
-    pages: [{ id: 'teams-stats', label: 'Team stats' }],
-  },
-  {
-    id: 'games',
-    label: 'Games',
-    pages: [
-      { id: 'games-scores', label: 'Box scores' },
-      { id: 'games-playoffs', label: 'Playoffs' },
-      { id: 'games-bracket', label: 'Bracket' },
-      { id: 'games-matchups', label: 'Matchups' },
-    ],
-  },
-  {
-    id: 'records',
-    label: 'Records',
-    pages: [
-      { id: 'records-book', label: 'Record book' },
-      { id: 'records-milestones', label: 'Milestones' },
-      { id: 'records-streaks', label: 'Streaks' },
-      { id: 'records-legacy', label: 'Legacy' },
-      { id: 'records-runs', label: 'Playoff runs' },
-      { id: 'records-fame', label: 'Instant Classics' },
-      { id: 'records-stinkers', label: 'Hall of Stinkers' },
-      { id: 'records-ass', label: 'Generationally Ass' },
-    ],
-  },
-  {
-    id: 'league',
-    label: 'League',
-    pages: [
-      { id: 'league-news', label: 'Newsroom' },
-      { id: 'league-awards', label: 'Awards' },
-      { id: 'league-leaders', label: 'Leaders' },
-      { id: 'league-rosters', label: 'Rosters' },
-      { id: 'league-contracts', label: 'Contracts' },
-      { id: 'league-trade', label: 'Trade Machine' },
-      { id: 'league-moves', label: 'Transactions' },
-      { id: 'league-offseason', label: 'Offseason' },
-      { id: 'league-free-agents', label: 'Free agents' },
-    ],
-  },
-];
 
 function goSeason(next: SeasonKey) {
   const r = parseRoute(location.hash);

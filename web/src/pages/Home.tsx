@@ -12,6 +12,9 @@ import { hall } from '../lib/records';
 import { Card, GameLink, PlayerLink, TeamLink, TeamMark } from '../components/ui';
 import { buildBracket } from '../lib/bracket';
 import { gameHash, viewHash } from '../lib/hash';
+import { recentMoves } from '../lib/recentMoves';
+import { sheetWarnings } from '../lib/sheetWarnings';
+import { liveTradeBook, tradeBook } from '../lib/trades';
 import { freeAgentRows } from '../lib/freeAgents';
 import { buildNewsroom, mergeEditorial, newsroomMoves } from '../lib/newsroom';
 import { editorialToStory } from '../lib/editorial';
@@ -88,10 +91,10 @@ function SeasonBoard({ season, showStories = true, showRaces = true, showPower =
   return (
     <div className="grid gap-8">
       <section>
-        <div className="kicker">This week</div>
+        <div className="kicker">{live ? 'This week' : 'Season recap'}</div>
         <h2 className="mt-1 font-display text-4xl font-extrabold uppercase leading-none tracking-wide">{SEASON_NAME[season]}</h2>
         <p className="mt-2 text-sm text-muted">
-          {games.length} {games.length === 1 ? 'game' : 'games'} logged{live ? ' · regular season still going' : champ ? ` · champions: ${champ}` : ''}. Ratings, standings and the latest slate.
+          {games.length} {games.length === 1 ? 'game' : 'games'} logged{live ? ' · regular season still going' : champ ? ` · champions: ${champ}` : ''}. {live ? 'Ratings, standings and the latest slate.' : 'Final ratings, standings and the last games played.'}
         </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           {pulse.hot && (
@@ -267,7 +270,11 @@ export function Home() {
     () => mergeEditorial(buildNewsroom(nextSeason ?? CURRENT, seasons, newsroomMoves(consts.TX, live), consts), extra).stories.slice(0, 4),
     [nextSeason, seasons, consts, live, extra],
   );
-  const moves = consts.TX.slice().reverse().slice(0, 5);
+  const moves = useMemo(() => recentMoves(consts.TX).slice(0, 5), [consts.TX]);
+  const warnings = useMemo(() => {
+    const sheets = live ? liveTradeBook(live) : tradeBook(consts.CONTRACTS4, consts.CAPT3);
+    return Object.fromEntries(sheets.map((t) => [t.team, sheetWarnings(t, consts)]));
+  }, [consts, live]);
   const showFeature = !!(bareHome && champ);
 
   if (!showFeature) {
@@ -432,6 +439,11 @@ export function Home() {
                       </div>
                     </dl>
                     <div className="token-bar mt-3" aria-hidden="true"><span style={{ width: `${pct}%` }} /></div>
+                    {books.season === 's4' && !!warnings[c.team]?.length && (
+                      <ul className="mt-2 space-y-1 text-xs font-semibold text-bad">
+                        {warnings[c.team].map((w) => <li key={w}>⚠ {w}</li>)}
+                      </ul>
+                    )}
                   </article>
                 );
               })}

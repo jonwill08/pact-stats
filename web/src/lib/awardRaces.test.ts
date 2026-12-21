@@ -8,6 +8,7 @@ import {
   defaultAwardTab,
   awardHonorLeaders,
   gamesBeforeLast,
+  headlineWinners,
   officialAwardsOf,
   playerRaceLines,
   priorPlayersOf,
@@ -268,4 +269,15 @@ test('career award leaders count official honors once, excluding titles and pend
     AW3O: [{ name: 'All-Pact 1st Team', w: ['Star', 'Guard'] }],
   } as unknown as Consts;
   assert.deepEqual(awardHonorLeaders(c).map(r => [r.player, r.total]), [['Star', 3], ['Guard', 1]]);
+});
+
+test('headline winners come from the vote, in order, and stay empty until recorded', () => {
+  const official = [
+    { name: 'Most Improved', winners: ['Riser'] },
+    { name: 'Finals MVP', winners: ['Closer'] },
+    { name: 'MVP', winners: ['Voted'] },
+    { name: 'Newcomer of the Year', winners: [] },
+  ];
+  assert.deepEqual(headlineWinners(official).map((a) => a.winners[0]), ['Voted', 'Riser']);
+  assert.deepEqual(headlineWinners([]), []);
 });

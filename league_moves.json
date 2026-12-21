@@ -234,7 +234,7 @@
    ["shuHEEM", "shuHEEM", "3 yrs (1 left)", "1 yr", "ok", "Season 3 deal (2 left) with the finished year off."],
    ["Ziggy", "ZiggyAlk", "3 yrs (1 left)", "1 yr", "ok", "Season 3 deal (2 left) with the finished year off."],
    ["Symmph (SG/SF)", "Symmph", "2 yrs · guaranteed starter · NTC (1 left)", "1 yr", "ok", "Came from EJ for omgimsobricked in Season 3. Final year."],
-   ["san1052", null, "2 yrs + team option · signed Dec 17", "2 yrs", "bad", "Team options are only allowed on a 1-year deal that becomes a 1+1, so a 2-year deal can't carry one. No box scores under this name. If he's new to the league, the rules say a player signed right away has to be on a reserve contract."]
+   ["san1052", null, "2 yrs + team option · signed Dec 17", "2 yrs", "warn", "No box scores under this name. If he's new to the league, the rules say a player signed right away has to be on a reserve contract."]
   ]},
   {"team": "Team Cut", "used": 12, "cap": 12, "note": "Pre-Season 4 update, posted Dec 17 · 10:25 AM as Team Bru/Moh. Says 2 roster spots left.", "rows": [
    ["jolo117", "jolo117", "4 yrs (2 left)", "2 yrs", "ok", "Season 3 deal (4 yrs, 3 left) with the finished year off. Posted with 🪝🔒."],
