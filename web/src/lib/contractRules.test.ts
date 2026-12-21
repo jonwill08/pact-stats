@@ -40,9 +40,10 @@ test('overages stay advisory and prior options do not count as new', () => {
   assert.equal(result.playerOptions, 3);
   assert.equal(result.remaining, -2);
   for (const code of ['roster_over','ntc_limit','starter_limit','over_cap','player_option_limit',
-    'team_option_limit','team_option_years','pending_prior_option','resign_limit']) {
+    'pending_prior_option','resign_limit']) {
     assert.ok(result.findings.some(f => f.code === code), code);
   }
+  assert.equal(result.findings.some(f => f.code.startsWith('team_option')), false);
 });
 
 test('only an immediate verified rookie without a reserve deal gets flagged', () => {

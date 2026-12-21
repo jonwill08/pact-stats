@@ -414,7 +414,7 @@ export function buildFrontOffice(
       const verified = deals.length ? deals.filter((d) => d.gamertag).length / deals.length : 0;
       const knownYears = deals.length ? deals.filter((d) => d.years_left != null).length / deals.length : 0;
       const violationCodes = new Set(evalResult.findings.map((f) => f.code).filter((c) =>
-        ['roster_over', 'roster_under', 'over_cap', 'player_option_limit', 'team_option_limit', 'reserve_limit', 'starter_limit', 'ntc_limit', 'resign_limit'].includes(c),
+        ['roster_over', 'roster_under', 'over_cap', 'player_option_limit', 'reserve_limit', 'starter_limit', 'ntc_limit', 'resign_limit'].includes(c),
       ));
       construction = 10 * inRange + 5 * verified + 5 * knownYears - 3 * violationCodes.size;
       findings.push(...evalResult.findings.map((f) => f.code + (f.player ? ':' + f.player : '')));

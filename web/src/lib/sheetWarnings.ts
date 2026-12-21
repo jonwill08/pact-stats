@@ -24,12 +24,8 @@ export function sheetWarnings(team: TradeTeam, consts: Honors): string[] {
     over_cap: `${result.used} tokens, cap ${result.cap}`,
     starter_limit: `${result.starters} guaranteed starters, max ${rules.starterMax}`,
     player_option_limit: `${result.playerOptions} player options, max ${rules.playerOptionMax}`,
-    team_option_limit: `${result.teamOptions} team options, max ${rules.teamOptionMax}`,
     ntc_limit: `${result.ntcs} no-trade clauses, max ${rules.noTradeMax}`,
     reserve_limit: `${result.reserves} reserves, max ${rules.reserveMax}`,
   };
-  return result.findings.flatMap((f) => {
-    if (f.code === 'team_option_years') return [`${f.player}: team options need a 1-year deal`];
-    return text[f.code] ? [text[f.code]] : [];
-  });
+  return result.findings.flatMap((f) => (text[f.code] ? [text[f.code]] : []));
 }

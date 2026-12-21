@@ -12,9 +12,8 @@ import { emptyPair, locked, readTrade, simulate, tradeSource, tradeHash, bookVer
 const messages: Record<string, string> = {
   roster_under: 'Below the four-player minimum', roster_over: 'Above the six-player limit',
   over_cap: 'Over the token cap', starter_limit: 'More than three guaranteed starters',
-  player_option_limit: 'More than two player options', team_option_limit: 'More than one team option',
+  player_option_limit: 'More than two player options',
   ntc_limit: 'More than two no-trade clauses', reserve_limit: 'More than two reserves',
-  team_option_years: 'Team option requires a one-year deal',
   player_option_ineligible: 'Check player option eligibility', pending_prior_option: 'Prior option ruling pending',
   pending_resign: 'Re-sign ruling pending', unverified_identity: 'Unverified gamertag',
   sheet_warning: 'Contract sheet flag', unknown_years: 'Unknown contract length',
@@ -140,12 +139,12 @@ function TradeWorkspace({book,revision}:{book:TradeTeam[];revision?:number}){
               ['Roster', before.roster, after.roster, rules.rosterMax],
               ['Starters', before.starters, after.starters, rules.starterMax],
               ['Player options', before.playerOptions, after.playerOptions, rules.playerOptionMax],
-              ['Team options', before.teamOptions, after.teamOptions, rules.teamOptionMax],
+              ['Team options', before.teamOptions, after.teamOptions, null],
               ['No-trade', before.ntcs, after.ntcs, rules.noTradeMax],
             ].map(([label, from, to, limit]) => <div key={label} className="py-1">
               <div className="text-xs text-muted">{label}</div>
               <div className="nums font-display text-lg font-bold"><span className="text-muted">{from ?? '—'} → </span>
-                <span className={Number(to) > Number(limit) ? 'text-bad' : 'text-accent'}>{to ?? '—'}</span> / {limit}</div>
+                <span className={limit != null && Number(to) > Number(limit) ? 'text-bad' : 'text-accent'}>{to ?? '—'}</span>{limit != null && ` / ${limit}`}</div>
             </div>)}
           </div>
           <div className="flex justify-between bg-soft px-4 py-2 text-xs font-bold uppercase tracking-wide">

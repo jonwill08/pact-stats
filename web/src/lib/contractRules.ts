@@ -92,10 +92,8 @@ export function evaluateTeam(sheet: Sheet, context: Context) {
       playerOptions++;
       if (tag && !awards.has(resolve(tag))) report('player_option_ineligible', name);
     }
-    if (kind === 'team' && !prior) {
-      teamOptions++;
-      if (years != null && years !== rules.teamOptionYears) report('team_option_years', name);
-    }
+    // Team options are counted for display only: a team may hold any number, on any deal.
+    if (kind === 'team' && !prior) teamOptions++;
     if(row.reserve===null)unknownReserves=true;
     else if (reserve) reserves++;
     if(row.guaranteed_starter===null)unknownStarters=true;
@@ -111,7 +109,6 @@ export function evaluateTeam(sheet: Sheet, context: Context) {
   if (roster > rules.rosterMax) report('roster_over');
   if (roster < rules.rosterMin) report('roster_under');
   if (playerOptions > rules.playerOptionMax) report('player_option_limit');
-  if (teamOptions > rules.teamOptionMax) report('team_option_limit');
   if (reserves > rules.reserveMax) report('reserve_limit');
   if (starters > rules.starterMax) report('starter_limit');
   if (ntcs > rules.noTradeMax) report('ntc_limit');

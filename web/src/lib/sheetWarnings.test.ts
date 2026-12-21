@@ -15,8 +15,8 @@ test('a seventh player and a blown cap are named with their limits', () => {
   assert.deepEqual(sheetWarnings(sheet([1, 2, 3, 4, 5, 6, 7].map((n) => deal(n, { years_left: 2 }))), honors), ['14 tokens, cap 12', '7 players, max 6']);
 });
 
-test('a team option on a longer deal names the player', () => {
-  assert.deepEqual(sheetWarnings(sheet([deal(1, { deal: '2 yrs + team option', years_left: 2 })]), honors), ['P1: team options need a 1-year deal']);
+test('team options are never a breach, whatever the number or length', () => {
+  assert.deepEqual(sheetWarnings(sheet([1, 2, 3, 4].map((n) => deal(n, { deal: '2 yrs + team option', years_left: 2 }))), honors), []);
 });
 
 test('unverified tags and open rulings are not called breaches', () => {
