@@ -32,22 +32,22 @@ export function paletteForTeam(team: string | null | undefined): TeamPalette {
   return PALETTE[key] ?? '';
 }
 
-export type HeaderLogo = { key: 'pact' | 'algorithm' | 'cut' | 'ahmad' | 'tone' | 'ej'; src: string; alt: string };
+export type HeaderLogo = { key: 'pact' | 'algorithm' | 'cut' | 'ahmad' | 'tone' | 'ej'; src: string; /** Small copy for icons and the header. */ mark: string; alt: string };
 
 /** Team artwork never falls back to the league identity. */
 export function teamLogoForTeam(team: string | null | undefined): HeaderLogo | null {
   const palette = paletteForTeam(team);
-  if (palette === 'algorithm') return { key: 'algorithm', src: 'images/algorithm-logo.png', alt: 'Team Algorithm' };
-  if (palette === 'ej') return { key: 'ej', src: 'images/ej-wrist-syndicate-logo.webp', alt: 'Wrist The Syndicate (Team EJ)' };
-  if (palette === 'tone') return { key: 'tone', src: 'images/tone-crashout-logo.webp', alt: 'Team Crashout (Team Tone)' };
-  if (palette === 'cut') return { key: 'cut', src: 'images/cut-logo.png', alt: 'Team Cut' };
-  if (palette === 'ahmad') return { key: 'ahmad', src: 'images/beasley-elite-logo.png', alt: 'Beasley Elite' };
+  if (palette === 'algorithm') return { key: 'algorithm', src: 'images/algorithm-logo.webp', mark: 'images/algorithm-logo-mark.webp', alt: 'Team Algorithm' };
+  if (palette === 'ej') return { key: 'ej', src: 'images/ej-wrist-syndicate-logo.webp', mark: 'images/ej-wrist-syndicate-logo-mark.webp', alt: 'Wrist The Syndicate (Team EJ)' };
+  if (palette === 'tone') return { key: 'tone', src: 'images/tone-crashout-logo.webp', mark: 'images/tone-crashout-logo-mark.webp', alt: 'Team Crashout (Team Tone)' };
+  if (palette === 'cut') return { key: 'cut', src: 'images/cut-logo.webp', mark: 'images/cut-logo-mark.webp', alt: 'Team Cut' };
+  if (palette === 'ahmad') return { key: 'ahmad', src: 'images/beasley-elite-logo.webp', mark: 'images/beasley-elite-logo-mark.webp', alt: 'Beasley Elite' };
   return null;
 }
 
 /** The site header may use league branding when no team artwork exists. */
 export function headerLogoForTeam(team: string | null | undefined): HeaderLogo {
-  return teamLogoForTeam(team) ?? { key: 'pact', src: 'images/pact-elite-logo.png', alt: 'Pact Elite' };
+  return teamLogoForTeam(team) ?? { key: 'pact', src: 'images/pact-elite-logo.webp', mark: 'images/pact-elite-logo-mark.webp', alt: 'Pact Elite' };
 }
 
 /** The career hero uses actual current membership, not a viewer preference. */

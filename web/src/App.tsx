@@ -1,8 +1,9 @@
 import { MyPactAuthProvider } from './data/MyPactAuth';
 import { TeamThemeProvider } from './data/TeamTheme';
-import { lazy, Suspense } from 'react';
-import { LeagueProvider } from './data/LeagueContext';
+import { lazy, Suspense, useEffect } from 'react';
+import { LeagueProvider, useLeague } from './data/LeagueContext';
 import { Layout } from './components/Layout';
+import { pageTitle } from './lib/pageTitle';
 import { useRoute } from './lib/useRoute';
 import { Empty } from './components/ui';
 import { Home } from './pages/Home';
@@ -33,6 +34,11 @@ const TrophyCase=lazy(()=>import('./pages/TrophyCase').then(m=>({default:m.Troph
 
 function Router() {
   const route = useRoute();
+  const { seasons } = useLeague();
+  const title = pageTitle(route, seasons);
+  useEffect(() => {
+    document.title = title;
+  }, [title]);
   let page;
   if (route.kind === 'player') page = <PlayerPage key={route.raw} name={route.name} />;
   else if (route.kind === 'trophies') page = <TrophyCase key={route.raw} name={route.name} />;

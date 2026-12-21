@@ -6,7 +6,7 @@ import { SEASON_NAME, SEASONS } from '../types';
 import { fmt, ord, shortTeam, shot, signed } from '../lib/format';
 import { gameHash, viewHash, teamHash } from '../lib/hash';
 import { gbOf, isLive, lastN, schedLen, sortedStandings, streakOf, teamResults, unplayedBetween } from '../lib/standings';
-import { Card, Empty, GameLink, PageHead, PlayerLink, StatCell, TeamLink } from '../components/ui';
+import { Card, Empty, GameLink, PageHead, PlayerLink, ShareButton, StatCell, TeamLink } from '../components/ui';
 import { GameLog } from '../components/GameLog';
 import { SeasonRosterCard } from '../components/SeasonRosterCard';
 import { TeamPowerLine } from './PowerRankings';
@@ -125,7 +125,9 @@ export function TeamPage({ team }: { team: string }) {
     <div className="grid gap-4">
       <div>
         <a href={viewHash(season, 'home')} className="text-xs font-semibold uppercase tracking-wider text-muted hover:text-accent">Standings</a>
-        <PageHead kicker={s.crew || SEASON_NAME[season]} title={team} sub={[capt ? `Captain ${capt}` : '', SEASON_NAME[season]].filter(Boolean).join(' · ')} />
+        <PageHead kicker={s.crew || SEASON_NAME[season]} title={team} sub={[capt ? `Captain ${capt}` : '', SEASON_NAME[season]].filter(Boolean).join(' · ')}>
+          <ShareButton kind="team" season={season} id={team} />
+        </PageHead>
       </div>
       <TeamPowerLine team={team} season={season} />
       <TeamFrontOfficeLine team={team} season={season} />

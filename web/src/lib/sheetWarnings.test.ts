@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import type { Deal } from './contractRules.ts';
+import { sheetWarnings } from './sheetWarnings.ts';
+
+const honors = { AW: [], AW2O: [], AW3O: [] };
+const deal = (n: number, extra: Partial<Deal> = {}): Deal => ({ display: `P${n}`, gamertag: `P${n}`, years_left: 1, deal: '1 yr', ...extra });
+const sheet = (contracts: Deal[]) => ({ team: 'Team Vee', captain: 'Cap', cap: 12, used: null, contracts });
+
+test('a legal sheet has no warnings', () => {
+  assert.deepEqual(sheetWarnings(sheet([1, 2, 3, 4].map((n) => deal(n))), honors), []);
+});
+
+test('a seventh player and a blown cap are named with their limits', () => {
+  assert.deepEqual(sheetWarnings(sheet([1, 2, 3, 4, 5, 6, 7].map((n) => deal(n, { years_left: 2 }))), honors), ['14 tokens, cap 12', '7 players, max 6']);
+});
+
+test('a team option on a longer deal names the player', () => {
+  assert.deepEqual(sheetWarnings(sheet([deal(1, { deal: '2 yrs + team option', years_left: 2 })]), honors), ['P1: team options need a 1-year deal']);
+});
+
+test('unverified tags and open rulings are not called breaches', () => {
+  const rows = [deal(1, { gamertag: null }), deal(2, { note: 'Signed back after his deal ended.' }), deal(3), deal(4)];
+  assert.deepEqual(sheetWarnings(sheet(rows), honors), []);
+});

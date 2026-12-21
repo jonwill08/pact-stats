@@ -49,7 +49,7 @@ function TradeWorkspace({book,revision}:{book:TradeTeam[];revision?:number}){
   if(!pair)return <section className="rounded-xl border border-line bg-panel p-6">
     <h1 className="font-display text-3xl font-bold uppercase">Trade Machine</h1>
     <p className="my-3" role="status">This scenario is outdated or invalid. League terms or the live revision changed. Start again with current contracts.</p>
-    <button className="hit rounded-lg bg-navy px-4 py-2 font-bold text-white" onClick={()=>{setPair(emptyPair());history.replaceState(null,'','#s4-league-trade');}}>Start over</button>
+    <button className="hit rounded-lg bg-navy px-4 py-2 font-bold text-white" onClick={()=>{setPair(emptyPair());history.replaceState(history.state,'','#s4-league-trade');}}>Start over</button>
   </section>;
   const context = {
     titles: Object.values(CHAMPION).reduce<Record<string, number>>((titles, team) => {
@@ -67,7 +67,7 @@ function TradeWorkspace({book,revision}:{book:TradeTeam[];revision?:number}){
     setPair(next);
     setCopy('');
     setSaveStatus('');
-    history.replaceState(null, '', tradeHash(book, next));
+    history.replaceState(history.state, '', tradeHash(book, next));
   };
   const share = async () => {
     const url = new URL(tradeHash(book, pair), location.href).href;

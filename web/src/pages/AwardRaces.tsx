@@ -6,6 +6,8 @@ import { useRoute } from '../lib/useRoute';
 import { awardsHash, newsHash } from '../lib/hash';
 import {
   buildSeasonRaces,
+  FRONTRUNNER_MIN_GP,
+  headlineWinners,
   officialAwardsOf,
   playerRaceLines,
   raceFrontrunners,
@@ -151,8 +153,35 @@ function BoardCard({ board, season }: { board: RaceBoard; season: SeasonKey }) {
 }
 
 export function AwardRaceFrontrunners({ season, compact = false }: { season: SeasonKey; compact?: boolean }) {
+  const { seasons, consts } = useLeague();
   const races = useSeasonRaces(season);
   const href = awardsHash(season, 'races');
+  const winners = headlineWinners(officialAwardsOf(season, consts));
+  if (winners.length) {
+    const teamOf = (name: string) => seasons[season].players.find((p) => p.player === name)?.team;
+    return (
+      <section className={compact ? '' : 'rounded-lg border border-line bg-panel p-4 shadow-card'}>
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <div className="kicker">Official results</div>
+            <h2 className="font-display text-2xl font-extrabold uppercase italic tracking-wide">{SEASON_NAME[season]} award winners</h2>
+          </div>
+          <a href={awardsHash(season, 'official')} className="hit text-sm font-semibold text-accent">All awards →</a>
+        </div>
+        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+          {winners.map((award) => (
+            <li key={award.name} className="rounded-md border border-line bg-soft px-3 py-2">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-gold">{award.name}</div>
+              {award.winners.map((name) => {
+                const team = teamOf(name);
+                return <span key={name} className="mt-1 flex items-center gap-2">{team && <TeamMark team={team} className="h-8 w-8" />}<PlayerLink name={name} season={season} /></span>;
+              })}
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
   if (!races.started) {
     return (
       <Card>
@@ -163,7 +192,7 @@ export function AwardRaceFrontrunners({ season, compact = false }: { season: Sea
       </Card>
     );
   }
-  const leads = raceFrontrunners(races);
+  const leads = raceFrontrunners(races).filter((row) => row.gp >= FRONTRUNNER_MIN_GP);
   return (
     <section className={compact ? '' : 'rounded-lg border border-line bg-panel p-4 shadow-card'}>
       <div className="flex flex-wrap items-end justify-between gap-2">
@@ -174,6 +203,7 @@ export function AwardRaceFrontrunners({ season, compact = false }: { season: Sea
         </div>
         <a href={href} className="hit text-sm font-semibold text-accent">Full ladders →</a>
       </div>
+      {!leads.length && <p className="mt-3 text-sm text-muted">Frontrunners appear once someone leading a race has played {FRONTRUNNER_MIN_GP} games.</p>}
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">
         {leads.map((row) => (
           <li key={row.name + row.raceId} className="rounded-md border border-line bg-soft px-3 py-2">

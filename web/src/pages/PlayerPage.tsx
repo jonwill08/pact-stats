@@ -8,7 +8,7 @@ import { qualifyMin } from '../lib/standings';
 import { playsLike, qualifiedIn, simPool } from '../lib/similar';
 import { archetype, rivalries, scoutReport } from '../lib/profiles';
 import { CHAMPION } from '../lib/awards';
-import { Card, Empty, PageHead, PlayerLink, StatCell, TeamLink, TeamMark, TeamWatermark, placeLabel } from '../components/ui';
+import { Card, Empty, PageHead, PlayerLink, ShareButton, StatCell, TeamLink, TeamMark, TeamWatermark, placeLabel } from '../components/ui';
 import { GameLog, type LogRow } from '../components/GameLog';
 import { BestRunCard, bestPlayoffRun } from './PlayoffRuns';
 import { TeammateCard } from './Duos';
@@ -70,7 +70,6 @@ export function PlayerPage({ name }: { name: string }) {
     }
     return POS.filter((k) => M[k]).map((k) => ({ k, a: M[k] }));
   }, [data.games, name]);
-  const [copied, setCopied] = useState(false);
   if (consts.HIDDEN[name]) {
     return (
       <div className="py-16 text-center">
@@ -161,17 +160,6 @@ export function PlayerPage({ name }: { name: string }) {
     });
   });
 
-  async function share() {
-    const url = location.href;
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
-    } catch {
-      window.prompt('Copy this link', url);
-    }
-  }
-
   const gsr = reg && q && reg.gs != null ? rank(qual, name, 'gs', true) : null;
 
   return (
@@ -182,7 +170,7 @@ export function PlayerPage({ name }: { name: string }) {
         <a href={viewHash(season, 'players-stats')} className="text-xs font-semibold uppercase tracking-wider text-muted hover:text-accent">Players</a>
         <PageHead kicker={pos} title={name} sub={[p.team, nick, `${reg ? reg.gp + ' regular-season games' : ''}`, SEASON_NAME[season]].filter(Boolean).join(' · ')}>
           <a href={trophyHash(season,name)} className="hit rounded-md border border-line bg-soft px-3 py-1.5 text-sm font-semibold text-accent">Trophy case</a>
-          <button type="button" className="hit rounded-md bg-fg px-3 py-1.5 text-sm font-semibold text-bg" onClick={share}>{copied ? 'Link copied' : 'Share'}</button>
+          <ShareButton kind="player" season={season} id={name} />
         </PageHead>
         {consts.TAGS[name] && <p className="-mt-2 mb-3"><span className="rounded bg-bad px-2 py-0.5 text-xs font-bold tracking-[0.14em] text-white">{consts.TAGS[name]}</span></p>}
         <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
@@ -212,11 +200,6 @@ export function PlayerPage({ name }: { name: string }) {
             ))}
           </div>
         )}
-        <div className="mt-4 grid gap-4">
-          <PlayerAwardRaces name={name} season={season} />
-          <PlayerStockLine name={name} season={season} team={p.team} />
-          <PlayerValueLine name={name} season={season} />
-        </div>
       </div>
 
       {reg && (
@@ -356,6 +339,14 @@ export function PlayerPage({ name }: { name: string }) {
           <p className="mt-2 text-xs text-muted">Position is the lineup slot in the box score. Slot 1 is PG through slot 5, center.</p>
         </Card>
       )}
+      <details className="rounded-lg border border-line bg-panel p-4 shadow-card">
+        <summary className="hit cursor-pointer font-display text-xl font-bold uppercase">Projections and contract value</summary>
+        <div className="mt-3 grid gap-4">
+          <PlayerAwardRaces name={name} season={season} />
+          <PlayerStockLine name={name} season={season} team={p.team} />
+          <PlayerValueLine name={name} season={season} />
+        </div>
+      </details>
       {CHAMPION[season] && p.team === CHAMPION[season] && <p className="text-xs text-gold">Played for the {SEASON_NAME[season]} champions.</p>}
       <CareerCenter name={name} season={season} />
       <LegacyCard name={name} />

@@ -1,3 +1,4 @@
+import { recentMoves } from '../lib/recentMoves';
 import { useMemo, useState } from 'react';
 import { CURRENT, SEASONS, SEASON_NAME, prevSeason, type Contract, type SeasonKey, type TaggedGame } from '../types';
 import { useLeague } from '../data/LeagueContext';
@@ -376,7 +377,7 @@ export function Transactions() {
   const [team, setTeam] = useState('All');
   if (season === 's1') return <div><PageHead kicker="League" title="Transactions" /><Empty>The transaction log starts in the Season 2 offseason.</Empty></div>;
   const teams = ['All', ...new Set(consts.TX.map((t) => t.team))];
-  const rows = consts.TX.slice().reverse().filter((t) => team === 'All' || t.team === team);
+  const rows = recentMoves(consts.TX).filter((t) => team === 'All' || t.team === team);
   return (
     <div>
       <PageHead kicker="League" title="Transactions" sub={live ? "Published moves · newest dated first; same-day sequence may be approximate." : "Offseason moves from the league Discord, newest first. Times are Eastern."} />

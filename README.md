@@ -31,6 +31,7 @@ are ignored by the exporter. `ALIAS` still fails to extract; that is expected.
 - `knowledge/league_notes.md` — published next to `league.json`
 - `knowledge/nba_seasons.csv` — NBA player-season rate profiles used for comps. Source: [Basketball-Reference](https://www.basketball-reference.com/leagues/) season totals, 1979-80 on. Refresh with `python3 scripts/fetch_nba_seasons.py` (not part of the site build).
 - `web/` — the React app
+- `scripts/build-share-pages.mjs` — runs after `vite build` and writes `share/<season>/<player|team|game>/<name>.html`. Chat apps ignore everything after the `#` in a link, so the Share buttons copy these pages instead: they carry the Discord preview and send people on to the real page.
 
 `compute2.py` adds an optional `nba` object on each regular-season player (closest NBA season and two runner-ups). `export_bot.py` copies player fields through, so `league.json` may include that object. No existing key is renamed or removed.
 

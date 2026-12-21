@@ -114,16 +114,16 @@ test('default scheme uses the logo navy, baby blue, gold, and white', () => {
 });
 
 test('header logo follows the selected team and falls back to the league mark', () => {
-  assert.equal(headerLogoForTeam('').src, 'images/pact-elite-logo.png');
-  assert.equal(headerLogoForTeam('Team Vee').src, 'images/pact-elite-logo.png');
+  assert.equal(headerLogoForTeam('').src, 'images/pact-elite-logo.webp');
+  assert.equal(headerLogoForTeam('Team Vee').src, 'images/pact-elite-logo.webp');
   assert.equal(headerLogoForTeam('Team EJ').src, 'images/ej-wrist-syndicate-logo.webp');
   assert.equal(headerLogoForTeam('Wrist The Syndicate').key, 'ej');
-  assert.equal(headerLogoForTeam('Team Algorithm').src, 'images/algorithm-logo.png');
-  assert.equal(headerLogoForTeam('Team Cut').src, 'images/cut-logo.png');
+  assert.equal(headerLogoForTeam('Team Algorithm').src, 'images/algorithm-logo.webp');
+  assert.equal(headerLogoForTeam('Team Cut').src, 'images/cut-logo.webp');
   assert.equal(headerLogoForTeam('Team Tone').src, 'images/tone-crashout-logo.webp');
   assert.equal(headerLogoForTeam('Team Crashout').key, 'tone');
-  assert.equal(headerLogoForTeam('Team Ahmad').src, 'images/beasley-elite-logo.png');
-  assert.equal(headerLogoForTeam('Beasley Elite').src, 'images/beasley-elite-logo.png');
+  assert.equal(headerLogoForTeam('Team Ahmad').src, 'images/beasley-elite-logo.webp');
+  assert.equal(headerLogoForTeam('Beasley Elite').src, 'images/beasley-elite-logo.webp');
 });
 
 test('player team artwork uses actual logos and never substitutes Pact', () => {
@@ -131,6 +131,8 @@ test('player team artwork uses actual logos and never substitutes Pact', () => {
     const logo = teamLogoForTeam('Team '+name);
     assert.ok(logo && logo.key !== 'pact');
     assert.ok(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../public', logo.src)).length > 0);
+    const mark = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../public', logo.mark)).length;
+    assert.ok(mark > 0 && mark < 25_000, `${logo.mark} should stay icon-sized`);
   }
   for (const name of ['Team Tre','Team Mace','Team Vee','',undefined]) assert.equal(teamLogoForTeam(name), null);
 });

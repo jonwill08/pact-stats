@@ -7,7 +7,7 @@ import { computeElo, h2h, matchupMatrix, rateOf, seasonsThrough } from '../lib/a
 import { cx, shortTeam } from '../lib/format';
 import { sortedStandings } from '../lib/standings';
 import { CHAMPION } from '../lib/awards';
-import { Card, Empty, GameLink, PageHead, PlayerLink, TeamLink, teamPillClass } from '../components/ui';
+import { Card, Empty, GameLink, PageHead, PlayerLink, ShareButton, TeamLink, teamPillClass } from '../components/ui';
 import { useThemeTeam } from '../data/TeamTheme';
 import { CURRENT, SEASONS, prevSeason, type Game, type SeasonKey } from '../types';
 import { GraphicDownload } from '../components/LeagueGraphic';
@@ -198,7 +198,10 @@ export function GamePage({ gameKey }: { gameKey: string }) {
       <a href={viewHash(season, 'games-scores')} className="text-xs font-semibold uppercase tracking-wider text-muted hover:text-accent">Box scores</a>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <div className="kicker">{g.playoff ? 'Playoffs' : 'Final'} · {g.label}{g.date ? ` · ${g.date}` : ''}</div>
-        <GraphicDownload graphic={gameGraphic(season, g.key, `${g.label}: ${a?.team ?? ''} ${a?.pts ?? ''}–${b?.pts ?? ''} ${b?.team ?? ''}`.trim())} />
+        <div className="flex flex-wrap items-center gap-2">
+          <GraphicDownload graphic={gameGraphic(season, g.key, `${g.label}: ${a?.team ?? ''} ${a?.pts ?? ''}–${b?.pts ?? ''} ${b?.team ?? ''}`.trim())} />
+          {a && b && <ShareButton kind="game" season={season} id={g.key} />}
+        </div>
       </div>
       <div className="mt-2 grid gap-4 sm:grid-cols-2">
         {g.sides.map((s) => {
