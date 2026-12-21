@@ -7,7 +7,7 @@ import type { Consts } from '../types.ts';
 export const TEAM_THEME_KEY = 'pact.team';
 export const TEAM_THEME_EVENT = 'pact-team-theme';
 
-export type TeamPalette = 'algorithm' | 'ahmad' | 'cut' | 'tone' | 'ej' | '';
+export type TeamPalette = 'algorithm' | 'ahmad' | 'cut' | 'tone' | 'ej' | 'vee' | '';
 
 const PALETTE: Record<string, TeamPalette> = {
   algorithm: 'algorithm',
@@ -25,6 +25,9 @@ const PALETTE: Record<string, TeamPalette> = {
   'team ej': 'ej',
   'wrist the syndicate': 'ej',
   'the syndicate': 'ej',
+  vee: 'vee',
+  'team vee': 'vee',
+  'team v': 'vee',
 };
 
 export function paletteForTeam(team: string | null | undefined): TeamPalette {
@@ -32,13 +35,14 @@ export function paletteForTeam(team: string | null | undefined): TeamPalette {
   return PALETTE[key] ?? '';
 }
 
-export type HeaderLogo = { key: 'pact' | 'algorithm' | 'cut' | 'ahmad' | 'tone' | 'ej'; src: string; /** Small copy for icons and the header. */ mark: string; alt: string };
+export type HeaderLogo = { key: 'pact' | 'algorithm' | 'cut' | 'ahmad' | 'tone' | 'ej' | 'vee'; src: string; /** Small copy for icons and the header. */ mark: string; alt: string };
 
 /** Team artwork never falls back to the league identity. */
 export function teamLogoForTeam(team: string | null | undefined): HeaderLogo | null {
   const palette = paletteForTeam(team);
   if (palette === 'algorithm') return { key: 'algorithm', src: 'images/algorithm-logo.webp', mark: 'images/algorithm-logo-mark.webp', alt: 'Team Algorithm' };
   if (palette === 'ej') return { key: 'ej', src: 'images/ej-wrist-syndicate-logo.webp', mark: 'images/ej-wrist-syndicate-logo-mark.webp', alt: 'Wrist The Syndicate (Team EJ)' };
+  if (palette === 'vee') return { key: 'vee', src: 'images/vee-astronaut-logo.webp', mark: 'images/vee-astronaut-logo-mark.webp', alt: 'Team Vee' };
   if (palette === 'tone') return { key: 'tone', src: 'images/tone-crashout-logo.webp', mark: 'images/tone-crashout-logo-mark.webp', alt: 'Team Crashout (Team Tone)' };
   if (palette === 'cut') return { key: 'cut', src: 'images/cut-logo.webp', mark: 'images/cut-logo-mark.webp', alt: 'Team Cut' };
   if (palette === 'ahmad') return { key: 'ahmad', src: 'images/beasley-elite-logo.webp', mark: 'images/beasley-elite-logo-mark.webp', alt: 'Beasley Elite' };

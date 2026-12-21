@@ -18,7 +18,7 @@ export function PactMark({ className, team }: { className?: string; team?: strin
 
 const TEAM_MARK: Record<string, { bg: string; fg: string }> = {
   'Team EJ': { bg: '#0D1928', fg: '#96D4FF' },
-  'Team Vee': { bg: '#7A1F2B', fg: '#F7E7C1' },
+  'Team Vee': { bg: '#111317', fg: '#FFC53D' },
   'Team Tone': { bg: '#211710', fg: '#FF9B4A' },
   'Team Ahmad': { bg: '#3B2A6E', fg: '#E4D7FF' },
   'Team Cut': { bg: '#8A3B12', fg: '#FFE2C4' },

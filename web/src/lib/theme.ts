@@ -1,11 +1,12 @@
 export const THEME_KEY = 'pact-theme';
 export type ThemeName = 'light' | 'dark';
 
-function paletteKey(team: string | null | undefined): '' | 'algorithm' | 'ahmad' | 'cut' | 'tone' | 'ej' {
+function paletteKey(team: string | null | undefined): '' | 'algorithm' | 'ahmad' | 'cut' | 'tone' | 'ej' | 'vee' {
   const key = String(team || '').trim().toLowerCase();
   if (key === 'algorithm' || key === 'team algorithm') return 'algorithm';
   if (key === 'ahmad' || key === 'team ahmad' || key === 'beasley elite') return 'ahmad';
   if (['ej', 'team ej', 'wrist the syndicate', 'the syndicate'].includes(key)) return 'ej';
+  if (['vee', 'team vee', 'team v'].includes(key)) return 'vee';
   if (['tone', 'team tone', 'crashout', 'team crashout'].includes(key)) return 'tone';
   if (key === 'cut' || key === 'team cut') return 'cut';
   return '';
@@ -24,9 +25,11 @@ export const THEME_COLOR: Record<string, string> = {
   'dark-tone': '#100E0D',
   'light-ej': '#F1F7FB',
   'dark-ej': '#060D17',
+  'light-vee': '#F5F5F3',
+  'dark-vee': '#08090B',
 };
 
-/** Algorithm, Ahmad, Cut, Tone, and EJ use a dark base. Every other visit starts light. */
+/** Algorithm, Ahmad, Cut, Tone, EJ, and Vee use a dark base. Every other visit starts light. */
 export function baseThemeForTeam(team: string | null | undefined): ThemeName {
   return paletteKey(team) ? 'dark' : 'light';
 }
