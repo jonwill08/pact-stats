@@ -1,5 +1,9 @@
-/** Every menu page. The header, mobile bar and browser tab titles all read this list. */
-export const NAV: { id: string; label: string; pages: { id: string; label: string }[] }[] = [
+/** A tab inside a menu page. `was` is the page id it had when it was its own menu page, so shared links keep working. */
+export type PageTab = { id: string; label: string; was?: string };
+export type NavPage = { id: string; label: string; tabs?: PageTab[] };
+
+/** Every menu page. The header, mobile bar, tabbed pages and browser tab titles all read this list. */
+export const NAV: { id: string; label: string; pages: NavPage[] }[] = [
   { id: 'home', label: 'Home', pages: [{ id: 'home', label: 'Home' }] },
   {
     id: 'players',
@@ -7,9 +11,15 @@ export const NAV: { id: string; label: string; pages: { id: string; label: strin
     pages: [
       { id: 'players-stats', label: 'Stats' },
       { id: 'players-duos', label: 'Duos' },
-      { id: 'players-map', label: 'Player map' },
-      { id: 'players-ladder', label: 'Impact ladder' },
-      { id: 'players-compare', label: 'Compare' },
+      {
+        id: 'players-compare',
+        label: 'Compare',
+        tabs: [
+          { id: 'head-to-head', label: 'Head to head' },
+          { id: 'map', label: 'Player map', was: 'players-map' },
+          { id: 'ladder', label: 'Impact ladder', was: 'players-ladder' },
+        ],
+      },
     ],
   },
   {
@@ -36,9 +46,15 @@ export const NAV: { id: string; label: string; pages: { id: string; label: strin
       { id: 'records-streaks', label: 'Streaks' },
       { id: 'records-legacy', label: 'Legacy' },
       { id: 'records-runs', label: 'Playoff runs' },
-      { id: 'records-fame', label: 'Instant Classics' },
-      { id: 'records-stinkers', label: 'Hall of Stinkers' },
-      { id: 'records-ass', label: 'Generationally Ass' },
+      {
+        id: 'records-games',
+        label: 'Best & worst games',
+        tabs: [
+          { id: 'classics', label: 'Instant Classics', was: 'records-fame' },
+          { id: 'stinkers', label: 'Hall of Stinkers', was: 'records-stinkers' },
+          { id: 'ass', label: 'Generationally Ass', was: 'records-ass' },
+        ],
+      },
     ],
   },
   {
@@ -57,3 +73,23 @@ export const NAV: { id: string; label: string; pages: { id: string; label: strin
     ],
   },
 ];
+
+const PAGES = NAV.flatMap((n) => n.pages);
+
+export function pageTabs(view: string): PageTab[] {
+  return PAGES.find((p) => p.id === view)?.tabs ?? [];
+}
+
+/** Resolves `page`, `page/tab` and retired page ids. Null when the path isn't a tabbed page. */
+export function findTab(path: string): { view: string; tab: string } | null {
+  for (const { id, tabs } of PAGES) {
+    if (!tabs) continue;
+    const old = tabs.find((t) => t.was === path);
+    if (old) return { view: id, tab: old.id };
+    if (path === id || path.startsWith(id + '/')) {
+      const tab = tabs.find((t) => t.id === path.slice(id.length + 1)) ?? tabs[0];
+      return { view: id, tab: tab.id };
+    }
+  }
+  return null;
+}

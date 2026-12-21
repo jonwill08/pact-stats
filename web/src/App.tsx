@@ -9,13 +9,13 @@ import { Empty } from './components/ui';
 import { Home } from './pages/Home';
 import { Players } from './pages/Players';
 import { Duos } from './pages/Duos';
-import { Compare, Ladder, PlayerMap } from './pages/Lab';
+import { Compare } from './pages/Lab';
 import { GamePage, Games, Matchups, Playoffs } from './pages/Games';
 import { Bracket } from './pages/Bracket';
 import { PlayerPage } from './pages/PlayerPage';
 import { TeamPage } from './pages/TeamPage';
 import { TeamStats } from './pages/TeamStats';
-import { Hall, RecordBook } from './pages/Records';
+import { BestWorst, RecordBook } from './pages/Records';
 import { Milestones } from './pages/Milestones';
 import { Streaks } from './pages/Streaks';
 import { Legacy } from './pages/Legacy';
@@ -58,14 +58,8 @@ function Router() {
       case 'players-duos':
         page = <Duos />;
         break;
-      case 'players-map':
-        page = <PlayerMap />;
-        break;
-      case 'players-ladder':
-        page = <Ladder />;
-        break;
       case 'players-compare':
-        page = <Compare />;
+        page = <Compare tab={route.tab} />;
         break;
       case 'teams-stats':
         page = <TeamStats />;
@@ -97,14 +91,8 @@ function Router() {
       case 'records-legacy':
         page = <Legacy />;
         break;
-      case 'records-fame':
-        page = <Hall mode="fame" />;
-        break;
-      case 'records-stinkers':
-        page = <Hall mode="stink" />;
-        break;
-      case 'records-ass':
-        page = <Hall mode="ass" />;
+      case 'records-games':
+        page = <BestWorst tab={route.tab} />;
         break;
       case 'league-awards':
         page = <Awards />;
@@ -141,9 +129,11 @@ function Router() {
         );
     }
   }
+  // Tabs of one page share a key, so filters carry over when switching between them.
+  const pageId = route.kind === 'view' && route.tab ? `${route.season}:${route.view}` : route.raw;
   return (
     <Layout>
-      <div key={route.raw}><Suspense fallback={<p role="status" className="py-10 text-center text-sm text-muted">Loading page…</p>}>{page}</Suspense></div>
+      <div key={pageId}><Suspense fallback={<p role="status" className="py-10 text-center text-sm text-muted">Loading page…</p>}>{page}</Suspense></div>
     </Layout>
   );
 }

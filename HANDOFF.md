@@ -84,7 +84,7 @@ node extract.js && python3 export_bot.py league.json   # confirms the bot export
 - **Don't rename or reformat the constants `extract.js` reads** (listed above); the bot export silently loses data if you do.
 - **Load order matters.** Some `const`s (e.g. `TX`, `CAPT3`) are defined after the router first runs. Anything that opens a card or team page from the URL at page load is deferred with `setTimeout(...,0)` to avoid temporal-dead-zone errors. Keep that pattern.
 - **Routing is by URL hash:**
-  - views: `#home`, `#players-stats`, `#games-scores`, `#records-fame`, `#league-awards`, …
+  - views: `#home`, `#players-stats`, `#games-scores`, `#records-games`, `#league-awards`, …
   - season prefix for non-current seasons: `#s2-home`
   - player cards: `#p/<gamertag>`, team pages: `#t/<team>`
   - Opening a card pushes a history entry, so the browser back button closes it.

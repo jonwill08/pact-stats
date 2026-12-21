@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import type { SeasonKey } from '../types';
 import { cx, shortTeam } from '../lib/format';
-import { gameHash, playerHash, teamHash } from '../lib/hash';
+import { gameHash, playerHash, teamHash, viewHash } from '../lib/hash';
+import { pageTabs } from '../lib/nav';
 import { sharePath, type ShareKind } from '../lib/share';
 import { useRoute } from '../lib/useRoute';
 import { useLeague } from '../data/LeagueContext';
@@ -109,6 +110,18 @@ export function Seg({ label, value, options, onChange }: { label: string; value:
         </button>
       ))}
     </div>
+  );
+}
+
+/** Links between the tabs of one menu page. The tabs themselves are listed in lib/nav.ts. */
+export function PageTabs({ view, tab, label }: { view: string; tab: string; label: string }) {
+  const { season } = useRoute();
+  return (
+    <nav aria-label={label} className="mb-3 flex gap-1 rounded-md border border-line bg-elev p-1">
+      {pageTabs(view).map((t) => (
+        <a key={t.id} href={viewHash(season, `${view}/${t.id}`)} aria-current={tab === t.id ? 'page' : undefined} className={cx('hit flex flex-1 items-center justify-center rounded px-2 py-2 text-center text-sm font-semibold leading-tight', tab === t.id ? 'bg-accent text-ink' : 'text-muted hover:text-fg')}>{t.label}</a>
+      ))}
+    </nav>
   );
 }
 

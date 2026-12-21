@@ -1,4 +1,5 @@
 import { CURRENT, SEASONS, type SeasonKey } from '../types.ts';
+import { findTab } from './nav.ts';
 
 function isSeasonKey(s: string): s is SeasonKey {
   return (SEASONS as string[]).includes(s);
@@ -13,7 +14,7 @@ export function awardsHash(season: SeasonKey, tab?: AwardTab) {
 }
 
 export type Route =
-  | { kind: 'view'; season: SeasonKey; view: string; raw: string; filter?: NewsFilter; awardTab?: AwardTab }
+  | { kind: 'view'; season: SeasonKey; view: string; raw: string; filter?: NewsFilter; awardTab?: AwardTab; tab?: string }
   | { kind: 'trophies'; season: SeasonKey; name: string; raw: string }
   | { kind: 'player'; season: SeasonKey; name: string; raw: string }
   | { kind: 'team'; season: SeasonKey; team: string; raw: string }
@@ -123,7 +124,10 @@ export function parseRoute(hash: string): Route {
   if (awards) return { kind: 'view', season, view: 'league-awards', awardTab: awards[1] as AwardTab | undefined, raw };
   const news = /^(?:league-news|news|newsroom)(?:\/([\w-]+))?$/.exec(h);
   if (news) return { kind: 'view', season, view: 'league-news', filter: parseNewsFilter(news[1]), raw };
-  return { kind: 'view', season, view: ALIAS[h] ?? h, raw };
+  const view = ALIAS[h] ?? h;
+  const tabbed = findTab(view);
+  if (tabbed) return { kind: 'view', season, ...tabbed, raw };
+  return { kind: 'view', season, view, raw };
 }
 
 export function viewHash(season: SeasonKey, view: string) {

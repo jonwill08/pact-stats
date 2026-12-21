@@ -6,7 +6,7 @@ import { tagGames } from '../lib/career';
 import { hall, recordBook } from '../lib/records';
 import { SEASON_NAME } from '../types';
 import { viewHash } from '../lib/hash';
-import { Card, Empty, GameLink, PageHead, PlayerLink, Seg } from '../components/ui';
+import { Card, Empty, GameLink, PageHead, PageTabs, PlayerLink, Seg } from '../components/ui';
 
 function useCut() {
   const { seasons } = useLeague();
@@ -77,25 +77,26 @@ export function RecordBook() {
   );
 }
 
-export function Hall({ mode }: { mode: 'fame' | 'stink' | 'ass' }) {
+export function BestWorst({ tab = 'classics' }: { tab?: string }) {
   const cut = useCut();
   const rows = useMemo(() => hall(cut.games, cut.all), [cut.games, cut.all]);
-  const title = mode === 'fame' ? 'Instant Classics' : mode === 'stink' ? 'Hall of Stinkers' : 'Generationally Ass';
-  const list = mode === 'fame' ? rows.slice().reverse().slice(0, 10) : mode === 'stink' ? rows.filter((x) => x.grade !== 'F').slice(0, 10) : rows.filter((x) => x.grade === 'F');
-  const blurb = mode === 'fame'
+  const list = tab === 'classics' ? rows.slice().reverse().slice(0, 10) : tab === 'stinkers' ? rows.filter((x) => x.grade !== 'F').slice(0, 10) : rows.filter((x) => x.grade === 'F');
+  const blurb = tab === 'classics'
     ? 'The 10 best single games by Game Score.'
-    : mode === 'stink'
+    : tab === 'stinkers'
       ? 'The 10 worst single games by Game Score, not counting F grades.'
       : 'Every game where 2K handed out an F.';
   const scope = `${cut.phase === 'po' ? 'Playoffs' : 'Regular season'}${cut.all ? ', all seasons.' : ', this season.'}`;
   return (
     <div>
-      <PageHead kicker="Records" title={title} sub={`${blurb} ${scope}`} />
+      <PageHead kicker="Records" title="Best & worst games" sub="The greatest single-game lines in the league, and the ones people wish we'd forget." />
+      <PageTabs view="records-games" tab={tab} label="Best and worst games" />
+      <p className="mb-3 text-sm text-muted">{blurb} {scope}</p>
       <Scope cut={cut} />
       {!rows.length ? <Empty>No games in this cut.</Empty> : !list.length ? <Empty>Nobody has earned an F in this cut.</Empty> : (
         <ol className="space-y-2">
           {list.map((x, i) => (
-            <li key={x.key + x.player + i} className={`grid grid-cols-[2rem_1fr_auto] items-center gap-3 rounded-lg border bg-panel px-3 py-2 ${mode === 'fame' ? 'border-l-4 border-l-good border-line' : 'border-l-4 border-l-bad border-line'}`}>
+            <li key={x.key + x.player + i} className={`grid grid-cols-[2rem_1fr_auto] items-center gap-3 rounded-lg border bg-panel px-3 py-2 ${tab === 'classics' ? 'border-l-4 border-l-good border-line' : 'border-l-4 border-l-bad border-line'}`}>
               <span className="nums font-display text-xl font-bold text-muted">{i + 1}</span>
               <span>
                 <PlayerLink name={x.player} season={x.season} /> <span className="rounded border border-line px-1 font-mono text-[11px]">{x.grade}</span>

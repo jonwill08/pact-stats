@@ -8,7 +8,7 @@ import {
   type LabPlayer, type StatKey,
 } from '../lib/analytics';
 import { fmt, shortTeam } from '../lib/format';
-import { Card, PageHead, PlayerLink, Seg, TeamMark } from '../components/ui';
+import { Card, PageHead, PageTabs, PlayerLink, Seg, TeamMark } from '../components/ui';
 
 function usePool() {
   const { seasons } = useLeague();
@@ -24,7 +24,9 @@ function usePool() {
   return { all, setAll, season, games, def, min, setMin, pool, teams, countGames: games.length };
 }
 
-function Filters({ lab, highlight, setHighlight }: { lab: ReturnType<typeof usePool>; highlight?: string; setHighlight?: (t: string) => void }) {
+type Lab = ReturnType<typeof usePool>;
+
+function Filters({ lab, highlight, setHighlight }: { lab: Lab; highlight?: string; setHighlight?: (t: string) => void }) {
   return (
     <div className="mb-4 flex flex-wrap items-center gap-3">
       <Seg label="Seasons" value={lab.all ? 'all' : 'season'} onChange={(id) => lab.setAll(id === 'all')} options={[{ id: 'season', label: 'This season' }, { id: 'all', label: 'All-time' }]} />
@@ -48,8 +50,7 @@ function Filters({ lab, highlight, setHighlight }: { lab: ReturnType<typeof useP
   );
 }
 
-export function PlayerMap() {
-  const lab = usePool();
+function PlayerMap({ lab }: { lab: Lab }) {
   const [preset, setPreset] = useState(0);
   const [hi, setHi] = useState('');
   const [sel, setSel] = useState<string | null>(null);
@@ -108,7 +109,6 @@ export function PlayerMap() {
 
   return (
     <div>
-      <PageHead kicker="Players" title="Player map" sub="Four ways to see how every player gets it done. Tap a dot to pin a player. Numbers come from the box scores, not a separate rating." />
       <Filters lab={lab} highlight={hi} setHighlight={setHi} />
       <div className="mb-3 flex flex-wrap gap-2">
         {PRESETS.map((p, i) => (
@@ -182,15 +182,13 @@ export function PlayerMap() {
   );
 }
 
-export function Ladder() {
-  const lab = usePool();
+function Ladder({ lab }: { lab: Lab }) {
   const top = lab.pool.slice().sort((a, b) => b.gs - a.gs).slice(0, 12);
   const all = top.flatMap((p) => p.games.map((g) => g.gs));
   const nz = all.length ? nice(Math.min(0, ...all), Math.max(...all), 5) : null;
   const f = (v: number) => (nz ? (100 * (v - nz.lo)) / (nz.hi - nz.lo || 1) : 0);
   return (
     <div>
-      <PageHead kicker="Players" title="Impact ladder" sub="Every game each player has played, on one Game Score scale. A tight cluster is steady. A wide spread is boom or bust. About 10 is a solid night." />
       <Filters lab={lab} />
       <Card>
         {!top.length || !nz ? <p className="text-sm text-muted">No players with this many games yet.</p> : (
@@ -228,28 +226,46 @@ export function Ladder() {
 
 const COMPARE: StatKey[] = ['gs', 'pie', 'pts', 'reb', 'ast', 'stl', 'blk', 'ts', 'p3', 'to', 'usg'];
 
-export function Compare() {
+type Picks = { a: string; b: string };
+
+const TAB_NOTE: Record<string, string> = {
+  'head-to-head': 'Bars show where each player ranks among the players in this view. Longer is better, except turnovers, where fewer fills the bar. Usage is a role, not a win.',
+  map: 'Four ways to see how every player gets it done. Tap a dot to pin a player.',
+  ladder: 'Every game each player has played, on one Game Score scale. A tight cluster is steady. A wide spread is boom or bust. About 10 is a solid night.',
+};
+
+export function Compare({ tab = 'head-to-head' }: { tab?: string }) {
   const lab = usePool();
+  const [picks, setPicks] = useState<Picks>({ a: '', b: '' });
+  return (
+    <div>
+      <PageHead kicker="Players" title="Compare" sub="Put two players side by side, or see where everyone stands. Numbers come from the box scores, not a separate rating." />
+      <PageTabs view="players-compare" tab={tab} label="Compare players" />
+      <p className="mb-3 text-sm text-muted">{TAB_NOTE[tab]}</p>
+      {tab === 'map' ? <PlayerMap lab={lab} /> : tab === 'ladder' ? <Ladder lab={lab} /> : <HeadToHead lab={lab} picks={picks} setPicks={setPicks} />}
+    </div>
+  );
+}
+
+function HeadToHead({ lab, picks, setPicks }: { lab: Lab; picks: Picks; setPicks: (p: Picks) => void }) {
   const names = lab.pool.slice().sort((a, b) => b.gs - a.gs).map((p) => p.n);
   const alpha = names.slice().sort((a, b) => a.localeCompare(b));
-  const [a, setA] = useState('');
-  const [b, setB] = useState('');
+  const { a, b } = picks;
   const pa = lab.pool.find((p) => p.n === (a || names[0]));
   const pb = lab.pool.find((p) => p.n === (b || names[1] || names[0]));
   let wa = 0;
   let wb = 0;
   return (
     <div>
-      <PageHead kicker="Players" title="Compare" sub="Bars show where each player ranks among the players in this view. Longer is better, except turnovers, where fewer fills the bar. Usage is a role, not a win." />
       <Filters lab={lab} />
       {!pa || !pb ? <p className="text-sm text-muted">Not enough players with this many games yet.</p> : (
         <Card>
           <div className="mb-4 flex flex-wrap items-center gap-2">
-            <select className="hit rounded-md border border-line bg-elev px-2 py-1.5" aria-label="First player" value={pa.n} onChange={(e) => setA(e.target.value)}>
+            <select className="hit rounded-md border border-line bg-elev px-2 py-1.5" aria-label="First player" value={pa.n} onChange={(e) => setPicks({ ...picks, a: e.target.value })}>
               {alpha.map((n) => <option key={n}>{n}</option>)}
             </select>
             <span className="text-xs font-bold tracking-widest text-muted">VS</span>
-            <select className="hit rounded-md border border-line bg-elev px-2 py-1.5" aria-label="Second player" value={pb.n} onChange={(e) => setB(e.target.value)}>
+            <select className="hit rounded-md border border-line bg-elev px-2 py-1.5" aria-label="Second player" value={pb.n} onChange={(e) => setPicks({ ...picks, b: e.target.value })}>
               {alpha.map((n) => <option key={n}>{n}</option>)}
             </select>
           </div>

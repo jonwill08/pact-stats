@@ -36,6 +36,8 @@ function label(route: Route, seasons: Record<SeasonKey, SeasonData>): string {
       if (route.view === 'my-pact') return 'My Pact';
       const page = NAV.flatMap((n) => n.pages).find((p) => p.id === route.view);
       if (!page) return '';
+      const tab = page.tabs?.find((t) => t.was && t.id === route.tab);
+      if (tab) return `${tab.label} · ${season}`;
       return `${page.label === 'Stats' ? 'Player stats' : page.label} · ${season}`;
     }
   }
