@@ -41,7 +41,14 @@ export const NAV: { id: string; label: string; pages: NavPage[] }[] = [
     id: 'records',
     label: 'Records',
     pages: [
-      { id: 'records-book', label: 'Record book' },
+      {
+        id: 'records-book',
+        label: 'Record book',
+        tabs: [
+          { id: 'single-game', label: 'Single game' },
+          { id: 'single-season', label: 'Single season' },
+        ],
+      },
       { id: 'records-milestones', label: 'Milestones' },
       { id: 'records-streaks', label: 'Streaks' },
       { id: 'records-legacy', label: 'Legacy' },

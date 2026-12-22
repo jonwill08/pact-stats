@@ -77,7 +77,7 @@ function Router() {
         page = <Matchups />;
         break;
       case 'records-book':
-        page = <RecordBook />;
+        page = <RecordBook tab={route.tab} />;
         break;
       case 'records-runs':
         page = <PlayoffRuns />;

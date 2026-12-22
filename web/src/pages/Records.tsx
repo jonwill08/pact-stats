@@ -4,6 +4,8 @@ import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
 import { tagGames } from '../lib/career';
 import { hall, recordBook } from '../lib/records';
+import { averageMin, FG_ATTEMPTS, PLAYOFF_AVG_MIN, seasonRecords, TP_ATTEMPTS, type SeasonRecordMode } from '../lib/seasonRecords';
+import { fmt, shortTeam } from '../lib/format';
 import { SEASON_NAME } from '../types';
 import { viewHash } from '../lib/hash';
 import { Card, Empty, GameLink, PageHead, PageTabs, PlayerLink, Seg } from '../components/ui';
@@ -29,7 +31,58 @@ function Scope({ cut }: { cut: ReturnType<typeof useCut> }) {
   );
 }
 
-export function RecordBook() {
+export function RecordBook({ tab = 'single-game' }: { tab?: string }) {
+  return tab === 'single-season' ? <SeasonRecords /> : <GameRecords />;
+}
+
+function SeasonRecords() {
+  const { seasons } = useLeague();
+  const [phase, setPhase] = useState<'reg' | 'po'>('reg');
+  const [mode, setMode] = useState<SeasonRecordMode>('total');
+  const playoff = phase === 'po';
+  const cards = useMemo(() => seasonRecords(seasons, { playoff, mode }), [seasons, playoff, mode]);
+  const mins = SEASONS.filter((s) => seasons[s].games.some((g) => !g.playoff)).map((s) => `${averageMin(seasons[s], false)} in ${SEASON_NAME[s]}`);
+  const note = mode === 'total'
+    ? playoff ? 'Totals from one playoff run.' : 'Season totals. Seasons differ in length, so check the games played.'
+    : `Minimum games: ${playoff ? PLAYOFF_AVG_MIN : mins.join(', ')}. Shooting also needs ${FG_ATTEMPTS} shots or ${TP_ATTEMPTS} threes attempted per game.`;
+  return (
+    <div>
+      <PageHead kicker="Records" title="Record book" sub="The best single seasons in league history, top five in each stat." />
+      <PageTabs view="records-book" tab="single-season" label="Record book" />
+      <div className="mb-3 flex flex-wrap gap-2">
+        <Seg label="Phase" value={phase} onChange={(id) => setPhase(id as 'reg' | 'po')} options={[{ id: 'reg', label: 'Regular season' }, { id: 'po', label: 'Playoffs' }]} />
+        <Seg label="Numbers" value={mode} onChange={(id) => setMode(id as SeasonRecordMode)} options={[{ id: 'total', label: 'Totals' }, { id: 'avg', label: 'Averages' }]} />
+      </div>
+      <p className="mb-4 text-sm text-muted">{note}</p>
+      {!cards.length ? <Empty>No {playoff ? 'playoff' : 'regular-season'} games yet.</Empty> : (
+        <div className="grid gap-3 md:grid-cols-2">
+          {cards.map((c) => (
+            <Card key={c.id}>
+              <h2 className="font-display text-lg font-bold uppercase">{c.title}</h2>
+              <ol className="mt-2">
+                {c.rows.map((r) => (
+                  <li key={r.player + r.season} className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-2 border-b border-line py-2 last:border-0">
+                    <span className="nums font-display text-lg font-bold text-muted">{r.rank}</span>
+                    <span className="min-w-0">
+                      <PlayerLink name={r.player} season={r.season} className="font-medium" />
+                      <span className="block text-xs text-muted">
+                        {SEASON_NAME[r.season]} · {shortTeam(r.team)} · {r.gp} {r.gp === 1 ? 'game' : 'games'}{r.shots ? ` · ${r.shots}` : ''}
+                      </span>
+                    </span>
+                    <span className={`nums text-right font-mono font-semibold ${r.rank === 1 ? 'text-2xl text-accent' : 'text-base'}`}>{fmt(r.value, c.digits)}{c.suffix}</span>
+                  </li>
+                ))}
+                {!c.rows.length && <li className="text-sm text-muted">Nobody qualifies yet.</li>}
+              </ol>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function GameRecords() {
   const cut = useCut();
   const cards = useMemo(
     () => recordBook(cut.games, cut.all, cut.phase === 'po', cut.all ? null : cut.seasons[cut.season], cut.seasons),
@@ -39,6 +92,7 @@ export function RecordBook() {
   return (
     <div>
       <PageHead kicker="Records" title="Record book" sub={`${scope} Single-game marks include everyone. Season-long marks use the qualified pool.`} />
+      <PageTabs view="records-book" tab="single-game" label="Record book" />
       <Scope cut={cut} />
       {!cards.length ? <Empty>No {cut.phase === 'po' ? 'playoff' : 'regular-season'} games {cut.all ? 'yet' : 'this season yet'}.</Empty> : (
         <div className="grid gap-3 md:grid-cols-2">
