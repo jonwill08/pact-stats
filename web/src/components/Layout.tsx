@@ -37,7 +37,7 @@ function goSeason(next: SeasonKey) {
   else if (r.view === 'home') location.hash = `#${next}-home`;
   else if (r.view === 'league-awards') location.hash = awardsHash(next, r.awardTab);
   else if (r.view === 'league-news') location.hash = newsHash(next, r.filter ?? 'all');
-  else location.hash = viewHash(next, r.view || 'home');
+  else location.hash = viewHash(next, r.tab ? `${r.view}/${r.tab}` : r.view || 'home');
 }
 
 /** Footer wording: a season with no games hasn't started, one whose Final is decided (or that a later season
