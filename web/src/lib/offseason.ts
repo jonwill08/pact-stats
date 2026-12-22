@@ -10,7 +10,7 @@ import rules from '../data/rules.json' with { type: 'json' };
  *  re-signed; 1 token = 1 year; option years cost nothing; captains don't count.
  */
 
-/** Roster size from Season 4 on: 4 to 6 players, not counting the captain (admin ruling, Dec 17). Same as offseason.py. */
+/** Roster size from Season 4 on: at most 8 players including the captain (Jon, Dec 22), so 7 besides the captain. Same as offseason.py. */
 export const ROSTER_MAX = rules.rosterMax;
 
 export type ContractRow = [string, string | null, string, string | null, string, string];

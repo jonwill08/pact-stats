@@ -31,14 +31,14 @@ test('multiple titles, unknown years and free options', () => {
 });
 
 test('overages stay advisory and prior options do not count as new', () => {
-  const contracts = Array.from({ length: 7 }, (_, i) => ({
+  const contracts = Array.from({ length: 8 }, (_, i) => ({
     gamertag: 'Demo' + i, years_left: 2, option: i < 3 ? 'player' : 'team',
-    guaranteed_starter: true, no_trade: true, prior_option: i === 6, confirmed_resign: i < 2,
+    guaranteed_starter: true, no_trade: true, prior_option: i >= 6, confirmed_resign: i < 2,
   }));
   const result = evaluateTeam({ team: 'Club', contracts }, context);
   assert.equal(result.teamOptions, 3);
   assert.equal(result.playerOptions, 3);
-  assert.equal(result.remaining, -2);
+  assert.equal(result.remaining, -4);
   for (const code of ['roster_over','ntc_limit','starter_limit','over_cap','player_option_limit',
     'pending_prior_option','resign_limit']) {
     assert.ok(result.findings.some(f => f.code === code), code);

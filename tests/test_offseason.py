@@ -148,7 +148,7 @@ class JonRules(unittest.TestCase):
         self.assertTrue(r['can_resign'])
         self.assertIn('Rayskii914', self.by['Team Tone']['resign_candidates'])
 
-    def test_roster_max_6_from_season_4(self):
+    def test_roster_max_7_besides_captain_from_season_4(self):
         tone = self.by['Team Tone']
         self.assertEqual(tone['roster_now'], 8)
         self.assertEqual(tone['roster_now_with_captain'], 9)
@@ -156,7 +156,7 @@ class JonRules(unittest.TestCase):
             left = len([x for x in t['carry'] if x['deal'] != 'Captain' and not str(x.get('note', '')).startswith(('player option', 'team option'))])
             # Season 3 sheets aren't checked against the Season 4 limit; Season 4 carry-over is.
             self.assertFalse(any('on the S3 sheet' in f for f in t['flags']), t['team'])
-            self.assertEqual(any('maximum roster is 6' in f for f in t['flags']), left > 6, t['team'])
+            self.assertEqual(any('maximum roster is 7' in f for f in t['flags']), left > 7, t['team'])
 
     def test_released_tokens_not_counted(self):
         # Projected tokens are only the carried years; departed rows never add.

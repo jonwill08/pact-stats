@@ -11,8 +11,9 @@ test('a legal sheet has no warnings', () => {
   assert.deepEqual(sheetWarnings(sheet([1, 2, 3, 4].map((n) => deal(n))), honors), []);
 });
 
-test('a seventh player and a blown cap are named with their limits', () => {
-  assert.deepEqual(sheetWarnings(sheet([1, 2, 3, 4, 5, 6, 7].map((n) => deal(n, { years_left: 2 }))), honors), ['14 tokens, cap 12', '7 players, max 6']);
+test('seven players besides the captain is legal, an eighth and a blown cap are named', () => {
+  assert.deepEqual(sheetWarnings(sheet([1, 2, 3, 4, 5, 6, 7].map((n) => deal(n))), honors), []);
+  assert.deepEqual(sheetWarnings(sheet([1, 2, 3, 4, 5, 6, 7, 8].map((n) => deal(n, { years_left: 2 }))), honors), ['16 tokens, cap 12', '8 players, max 7']);
 });
 
 test('team options are never a breach, whatever the number or length', () => {

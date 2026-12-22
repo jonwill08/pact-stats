@@ -189,7 +189,7 @@ What it works out, using the written contract rules:
 - **Projected S4 tokens**: the sum of S4 years left for players carried over. Captains don't count,
   and option years cost nothing. Tokens spent on released or waived players come back for S4, so
   departed rows are not counted. The S4 cap is the posted cap, except the S3 champion (Team Algorithm)
-  gets a 13th token (`s4_cap`). Roster size is 4 to 6 players from Season 4 on (admin ruling, Dec 17), not counting the captain or retired
+  gets a 13th token (`s4_cap`). Roster size is at most 8 players including the captain from Season 4 on (Jon, Dec 22), so 4 to 7 not counting the captain or retired
   players; `roster_now` counts the S3 sheet without the captain. The reserve minimum (at least 1) is
   not enforced, so there is no warning for it.
 - **Free agents**: expiring players (projected), players released/cut/waived who haven't signed
