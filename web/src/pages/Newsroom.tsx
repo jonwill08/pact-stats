@@ -18,6 +18,7 @@ import {
 } from '../lib/newsroom';
 import { editorialToStory, shareUrl } from '../lib/editorial';
 import { usePublishedEditorial, usePublishedEditorialState } from '../data/editorialFeed';
+import { ColumnArticle } from '../components/ColumnArticle';
 import { JournalistMark } from '../components/JournalistMark';
 import { cx, shortTeam } from '../lib/format';
 import { Empty, PageHead, TeamMark } from '../components/ui';
@@ -243,26 +244,23 @@ export function StoryPage({ id }: { id: string }) {
     );
   }
   const leftover = extraBody(story.summary, story.body);
-  const blocks = story.paragraphs?.length ? story.paragraphs : leftover ? [{ kind: 'fact' as const, text: leftover }] : [];
   return (
     <article className="mx-auto max-w-2xl">
       <a href={newsHash(story.season)} className="hit text-sm font-semibold text-accent">← Newsroom</a>
-      <div className="mt-3 text-[11px] font-semibold uppercase tracking-wider text-muted">{metaLine(story)}</div>
-      <h1 className="mt-2 font-display text-3xl font-extrabold leading-[1.12] tracking-tight sm:text-5xl">{story.headline}</h1>
-      <Byline story={story} />
-      {story.artwork && (
-        <img className="mt-4 w-full rounded-lg border border-line object-cover" src={story.artwork} alt="" />
+      {story.kind === 'editorial' ? <div className="mt-4"><ColumnArticle column={story} /></div> : (
+        <>
+          <div className="mt-3 text-[11px] font-semibold uppercase tracking-wider text-muted">{metaLine(story)}</div>
+          <h1 className="mt-2 font-display text-3xl font-extrabold leading-[1.12] tracking-tight sm:text-5xl">{story.headline}</h1>
+          <Byline story={story} />
+          {story.artwork && (
+            <img className="mt-4 w-full rounded-lg border border-line object-cover" src={story.artwork} alt="" />
+          )}
+          {story.summary && <p className="mt-4 text-base leading-relaxed">{story.summary}</p>}
+          {leftover && <p className="mt-3 text-sm leading-relaxed text-muted">{leftover}</p>}
+          {story.sampleSize && <p className="mt-4 text-xs text-muted">Sample: {story.sampleSize}</p>}
+          {story.leagueRevision != null && <p className="text-xs text-muted">Source: league revision {story.leagueRevision}</p>}
+        </>
       )}
-      {story.summary && <p className="mt-4 text-base leading-relaxed">{story.summary}</p>}
-      {blocks.map((p, i) => (
-        <p key={i} className={cx('mt-3 text-sm leading-relaxed', p.kind === 'opinion' ? 'border-l-2 border-accent pl-3 text-fg' : 'text-muted')}>
-          {p.kind === 'opinion' && <span className="mr-2 text-[10px] font-bold uppercase tracking-wider text-accent">Opinion</span>}
-          {p.kind === 'fact' && story.kind === 'editorial' && <span className="mr-2 text-[10px] font-bold uppercase tracking-wider text-muted">Fact</span>}
-          {p.text}
-        </p>
-      ))}
-      {story.sampleSize && <p className="mt-4 text-xs text-muted">Sample: {story.sampleSize}</p>}
-      {story.leagueRevision != null && <p className="text-xs text-muted">Source: league revision {story.leagueRevision}</p>}
       <StoryLinks story={story} />
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <CopyLink hash={storyHash(story.season, story.id)} />

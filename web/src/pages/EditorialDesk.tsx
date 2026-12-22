@@ -3,6 +3,7 @@ import { JOURNALISTS } from '../lib/journalists';
 import { canGenerateEditorial, loadEditorialQueue, requestGenerate, setEditorialStatus } from '../data/editorialAdmin';
 import type { EditorialArticle } from '../lib/editorial';
 import { storyHash } from '../lib/hash';
+import { ColumnArticle } from '../components/ColumnArticle';
 import { JournalistMark } from '../components/JournalistMark';
 
 const ANGLES = [
@@ -82,20 +83,21 @@ export function EditorialDesk() {
             <JournalistMark id={row.authorId} className="mt-0.5 h-10 w-10" />
             <div className="min-w-0 flex-1">
               <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">{row.status} · {row.author} · {row.authorColumn}</div>
-              {row.status === "published" ? <a className="hit font-display text-lg font-bold leading-snug" href={storyHash(row.season, row.id)}>{row.headline}</a> : <h3 className="font-display text-lg font-bold leading-snug">{row.headline}</h3>}
-              <p className="mt-1 text-sm text-muted">{row.summary}</p>
-              <button type="button" className="hit mt-2 text-xs font-bold text-accent" aria-expanded={expanded === row.id} onClick={() => setExpanded(expanded === row.id ? null : row.id)}>{expanded === row.id ? 'Close draft' : 'Read full article'}</button>
-              {expanded === row.id && <div className="mt-3 space-y-2 rounded-lg border border-line bg-soft p-3">
-                {row.paragraphs.length ? row.paragraphs.map((paragraph, i) => <p key={i} className="text-sm"><span className="mr-2 text-xs font-bold uppercase text-muted">{paragraph.kind}</span>{paragraph.text}</p>) : <p className="whitespace-pre-wrap text-sm">{row.body}</p>}
-                <p className="text-xs text-muted">{row.sampleSize}</p>
-                {row.grounding && <details className="text-xs"><summary className="cursor-pointer font-bold">Verified source packet</summary><pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-words rounded bg-panel p-2">{JSON.stringify(row.grounding, null, 2)}</pre></details>}
-                <p className="break-words text-xs text-muted">Sources: {row.sourceEventIds.join(', ')}{row.leagueRevision !== null ? ` · League revision ${row.leagueRevision}` : ''}</p>
-              </div>}
+              {expanded !== row.id && <>
+                {row.status === "published" ? <a className="hit font-display text-lg font-bold leading-snug" href={storyHash(row.season, row.id)}>{row.headline}</a> : <h3 className="font-display text-lg font-bold leading-snug">{row.headline}</h3>}
+                <p className="mt-1 text-sm text-muted">{row.summary}</p>
+              </>}
+              <button type="button" className="hit mt-2 text-xs font-bold text-accent" aria-expanded={expanded === row.id} onClick={() => setExpanded(expanded === row.id ? null : row.id)}>{expanded === row.id ? 'Close article' : 'Read full article'}</button>
             </div>
             <div className="flex gap-2">
               {(row.status === 'draft' || row.status === 'review') && <button type="button" className="hit rounded-md border border-line px-2 py-1 text-xs font-bold" disabled={!!busy || expanded !== row.id} onClick={() => void act(row.id, 'published')}>Publish</button>}
               {row.status === 'published' && <button type="button" className="hit rounded-md border border-line px-2 py-1 text-xs font-bold" disabled={!!busy} onClick={() => void act(row.id, 'retracted')}>Retract</button>}
             </div>
+            {expanded === row.id && <div className="w-full"><div className="mx-auto max-w-2xl space-y-3 rounded-lg border border-line bg-panel p-4 sm:p-6">
+              <ColumnArticle column={row} draft />
+              {row.grounding && <details className="text-xs"><summary className="cursor-pointer font-bold">Verified source packet</summary><pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-words rounded bg-panel p-2">{JSON.stringify(row.grounding, null, 2)}</pre></details>}
+              <p className="break-words text-xs text-muted">Sources: {row.sourceEventIds.join(', ')}{row.leagueRevision !== null ? ` · League revision ${row.leagueRevision}` : ''}</p>
+            </div></div>}
           </li>
         ))}
       </ul>
