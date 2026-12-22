@@ -40,4 +40,6 @@ test('browser titles name the tab', () => {
   const title = (hash: string) => pageTitle(parseRoute(hash), {} as never);
   assert.equal(title('#s2-records-stinkers'), 'Hall of Stinkers · Season 2 · Pact Elite');
   assert.equal(title('#s2-players-compare'), 'Compare · Season 2 · Pact Elite');
+  assert.equal(title('#s2-records-book'), 'Record book · Season 2 · Pact Elite');
+  assert.equal(title('#s2-records-book/single-season'), 'Single season · Season 2 · Pact Elite');
 });
