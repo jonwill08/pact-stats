@@ -10,7 +10,7 @@ import { TeamMark } from '../components/ui';
 import { emptyPair, locked, readTrade, simulate, tradeSource, tradeHash, bookVersion, type TradeTeam, type Pair } from '../lib/trades';
 
 const messages: Record<string, string> = {
-  roster_under: 'Below the four-player minimum', roster_over: 'Above the six-player limit',
+  roster_under: 'Below the four-player minimum', roster_over: `Above the limit of ${rules.rosterMax} players besides the captain`,
   over_cap: 'Over the token cap', starter_limit: 'More than three guaranteed starters',
   player_option_limit: 'More than two player options',
   ntc_limit: 'More than two no-trade clauses', reserve_limit: 'More than two reserves',

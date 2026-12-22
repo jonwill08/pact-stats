@@ -24,9 +24,9 @@ SAME = {'leek2wavey': 'xieatbotsx', 'smooove': 'whysosmooove'}
 # Contract rows with no gamertag that the sheet itself ties to a box-score player ("Probably", "Assuming").
 PROBABLE = {'blazers': 'vNard0_', 'doublerr': 'Rayskii914'}
 RELEASE_TYPES = ('Released', 'Waived', 'Cut')
-# Roster size from Season 4 on: 4 to 6 players, not counting the captain (admin ruling, Dec 17;
-# every Season 4 sheet posted so far counts to 6). Season 3 sheets aren't checked against it.
-ROSTER_MAX = 6
+# Roster size from Season 4 on: at most 8 players including the captain (Jon, Dec 22), so 4 to 7 besides
+# the captain. Keep in step with web/src/data/rules.json. Season 3 sheets aren't checked against it.
+ROSTER_MAX = 7
 
 
 def norm(name):
