@@ -130,7 +130,7 @@ function emptySeason(games: Game[] = []): SeasonData {
 function priorSeasonData(seasons: Record<SeasonKey, SeasonData>, season: SeasonKey): SeasonData {
   const prev = prevSeason(season);
   if (!prev) return emptySeason();
-  return seasons[prev].games.length ? snapshotSeason(regularSeasonGames(seasons[prev].games)) : seasons[prev];
+  return seasons[prev].games.length ? snapshotSeason(regularSeasonGames(seasons[prev].games), seasons[prev].matchup_rules) : seasons[prev];
 }
 
 function eligibilityPool(current: SeasonData, prior: SeasonData, priorPlayers: Set<string>, needed: number, qp: number): Eligibility[] {
@@ -228,13 +228,13 @@ function analyze(list: RaceList, published: LadderRow[], emerging: EmergingRow[]
   };
 }
 
-function historiesFor(reg: Game[], prior: SeasonData, priorPlayers: Set<string>, qp: number, lists: RaceList[]): Map<string, Map<string, Array<number | null>>> {
+function historiesFor(reg: Game[], prior: SeasonData, priorPlayers: Set<string>, qp: number, lists: RaceList[], rules?: Record<string, number>): Map<string, Map<string, Array<number | null>>> {
   const out = new Map<string, Map<string, Array<number | null>>>();
   for (const list of lists) out.set(list.id, new Map());
   if (reg.length === 0) return out;
   // One snapshot per logged game so charts follow results, not a calendar.
   for (let i = 0; i < reg.length; i++) {
-    const snap = snapshotSeason(reg.slice(0, i + 1));
+    const snap = snapshotSeason(reg.slice(0, i + 1), rules);
     const qa = qualifyMin(snap);
     const now = awardRaceLists(snap, prior, priorPlayers, qa, qp);
     for (const list of lists) {
@@ -304,18 +304,18 @@ export function buildSeasonRaces(
       disclaimer,
     };
   }
-  const current = snapshotSeason(reg);
+  const rules = seasons[season].matchup_rules;
+  const current = snapshotSeason(reg, rules);
   const prior = priorSeasonData(seasons, season);
   const priorPlayers = priorPlayersOf(seasons, season);
   const qa = qualifyMin(current);
   const qp = prior.players.length ? qualifyMin(prior) : 1;
   const lists = awardRaceLists(current, prior, priorPlayers, qa, qp);
   const before = gamesBeforeLast(reg);
-  const previousLists = before.length
-    ? awardRaceLists(snapshotSeason(before), prior, priorPlayers, qualifyMin(snapshotSeason(before)), qp)
-    : [];
+  const past = snapshotSeason(before, rules);
+  const previousLists = before.length ? awardRaceLists(past, prior, priorPlayers, qualifyMin(past), qp) : [];
   const pool = eligibilityPool(current, prior, priorPlayers, qa, qp);
-  const histories = historiesFor(reg, prior, priorPlayers, qp, lists);
+  const histories = historiesFor(reg, prior, priorPlayers, qp, lists, rules);
   return {
     season,
     started: true,

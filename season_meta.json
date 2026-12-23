@@ -271,9 +271,7 @@
    "Team Tone": "Team Crash",
    "Team Mace": "The Akatsuki"
   },
-  "matchup_rules": {
-   "cutcarter": 0
-  },
+  "matchup_rules": {},
   "regular_season_final": true,
   "seeds": [
    "Team Algorithm",

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { normalizeSeason } from '../data/load.ts';
 import type { Consts, Game, SeasonData, SeasonKey } from '../types.ts';
@@ -16,7 +17,7 @@ import {
   regularSeasonGames,
   RACE_DISCLAIMER,
 } from './awardRaces.ts';
-import { gamesBeforeWeek } from './awards.ts';
+import { gamesBeforeWeek, snapshotSeason } from './awards.ts';
 
 function box(p: string, pts: number, extra: Partial<{ reb: number; ast: number; stl: number; blk: number; to: number }> = {}) {
   return {
@@ -280,4 +281,22 @@ test('headline winners come from the vote, in order, and stay empty until record
   ];
   assert.deepEqual(headlineWinners(official).map((a) => a.winners[0]), ['Voted', 'Riser']);
   assert.deepEqual(headlineWinners([]), []);
+});
+
+const S3 = new URL('../../public/data/s3.json', import.meta.url);
+test('real data: races and player pages show the same Matchup +/−', { skip: !existsSync(S3) }, () => {
+  for (const season of ['s1', 's2', 's3']) {
+    const data = normalizeSeason(JSON.parse(readFileSync(new URL(`../../public/data/${season}.json`, import.meta.url), 'utf8')));
+    const races = new Map(snapshotSeason(data.games, data.matchup_rules).players.map((p) => [p.player, p.mpm]));
+    for (const p of data.players) assert.equal(races.get(p.player), p.mpm, `${season} ${p.player}`);
+  }
+});
+
+test('a reported matchup only applies in the season that lists it', () => {
+  const night = (id: number, second: string, b0: number) =>
+    game(id, 'Dec 1', 'Team A', 'Team B', 20, 20, [box('a0', 10), box(second, 10)], [box('b0', b0), box('b1', 2)]);
+  const games = [night(1, 'a1', 30), night(2, 'a2', 10), night(3, 'a2', 10)];
+  const mpm = (rules?: Record<string, number>) => snapshotSeason(games, rules).players.find((p) => p.player === 'a1')?.mpm;
+  assert.equal(mpm(), 0); // his own slot: b1 scored his usual 2
+  assert.equal(mpm({ a1: 0 }), 5); // reported on b0: 20 over his usual 10, over 1 game + 3
 });

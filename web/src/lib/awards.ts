@@ -137,13 +137,11 @@ export function awardRace(current: SeasonData, prior: SeasonData, priorPlayers: 
 }
 
 const MSHRINK = 3;
-/** Matches season_meta.json s3: cutcarter guards the opposing point guard. */
-const MATCHUP_RULES: Record<string, number> = { cutcarter: 0 };
 
-function assignSlots(players: BoxPlayer[]) {
+function assignSlots(players: BoxPlayer[], rules: Record<string, number>) {
   const a = players.map((_, i) => i);
   players.forEach((p, k) => {
-    const t = MATCHUP_RULES[p.p];
+    const t = rules[p.p];
     if (t != null && t !== k && t < a.length) {
       const j = a.indexOf(t);
       const tmp = a[j];
@@ -154,8 +152,9 @@ function assignSlots(players: BoxPlayer[]) {
   return a;
 }
 
-/** Player and team numbers from a slice of regular-season games, rounded like compute2. */
-export function snapshotSeason(games: Game[]): SeasonData {
+/** Player and team numbers from a slice of regular-season games, rounded like compute2.
+ *  `rules` is the season's `matchup_rules`. */
+export function snapshotSeason(games: Game[], rules: Record<string, number> = {}): SeasonData {
   const stand: Record<string, { w: number; l: number; gp: number; pf: number; pa: number }> = {};
   const log: Record<string, { id: number; pts: number }[]> = {};
   for (const g of games) {
@@ -185,7 +184,7 @@ export function snapshotSeason(games: Game[]): SeasonData {
     }
     g.sides.forEach((s, si) => {
       const o = g.sides[1 - si];
-      const slots = assignSlots(s.players);
+      const slots = assignSlots(s.players, rules);
       s.players.forEach((p, r) => {
         const d = (P[p.p] ||= { gp: 0, gsn: 0, gs: 0, pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, teams: {}, msum: 0, mn: 0 });
         d.gp++;

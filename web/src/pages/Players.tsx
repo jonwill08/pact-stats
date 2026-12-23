@@ -170,7 +170,7 @@ export function Players() {
         <div className="mt-2 grid max-w-3xl gap-2">
           <p><b className="text-fg">Game Score</b> = PTS + 0.4×FGM − 0.7×FGA − 0.4×missed FT + 0.5×REB + STL + 0.7×AST + 0.7×BLK − TO. Around 10 is a solid night.</p>
           <p><b className="text-fg">PIE</b> is a player’s share of the good things in a game. 10% is an even share of ten players. <b className="text-fg">PIE+</b>, <b className="text-fg">GmSc+</b> and <b className="text-fg">TS+</b> use 100 as league average. PIE+ is adjusted for the lineup slots he actually played.</p>
-          <p><b className="text-fg">Matchup +/−</b> is how many points the player he guarded scored versus that man’s usual. Negative is better. It is shrunk toward zero on short samples. cutcarter’s matchup is the opposing point guard when the season says so.</p>
+          <p><b className="text-fg">Matchup +/−</b> is how many points the player in his opposite lineup slot scored versus that man’s usual in his other regular-season games. Playoff games never count toward it. Negative is better. It is shrunk toward zero on short samples.</p>
           <p>Per 36 multiplies counting stats by 1.8 because games are 20 minutes. Shooting percentages use season totals. A star means at least one partial box score. Qualified means at least half the average team schedule, rounded up ({qmAll} games this season).</p>
         </div>
       </details>
