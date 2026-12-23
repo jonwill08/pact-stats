@@ -16,7 +16,6 @@ export function sheetWarnings(team: TradeTeam, consts: Honors): string[] {
       ...consts.AW.filter((a) => a.name !== 'Champions').flatMap((a) => a.players.map((p) => p[0])),
       ...[...consts.AW2O, ...consts.AW3O].filter((a) => !a.pending).flatMap((a) => a.w ?? []),
     ],
-    box_players: [],
     aliases: {},
   });
   const text: Record<string, string> = {

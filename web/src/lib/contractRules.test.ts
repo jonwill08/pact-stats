@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fixtures from './fixtures/league_rule_fixtures.json' with { type: 'json' };
 import { evaluateTeam } from './contractRules.ts';
 
-const context = { aliases: {}, titles: {}, award_names: [], box_players: [] };
+const context = { aliases: {}, titles: {}, award_names: [] };
 for (const item of fixtures.cases) {
   test('B2 fixture · ' + item.id, () => {
     const original = structuredClone(item);
@@ -46,10 +46,9 @@ test('overages stay advisory and prior options do not count as new', () => {
   assert.equal(result.findings.some(f => /^(team_option|player_option_limit)/.test(f.code)), false);
 });
 
-test('only an immediate verified rookie without a reserve deal gets flagged', () => {
-  const contracts = ['New', 'Unverified', 'Vet', 'Reserve'].map((display, i) => ({
-    display, gamertag: i === 1 || i === 2 ? null : display, years_left: 1, immediate_signing: true, reserve: i === 3,
+test('a new player signed in the offseason needs no reserve deal, and a team needs no reserves', () => {
+  const contracts = ['New', 'B', 'C', 'D'].map((gamertag) => ({
+    gamertag, years_left: 1, deal: '1 yr · signed Dec 17', note: 'New to the league: no box scores under this name.',
   }));
-  const result = evaluateTeam({ team: 'Club', contracts }, { ...context, aliases: { vet: 'Played' }, box_players: ['Played'] });
-  assert.deepEqual(result.findings.filter(f => f.code === 'rookie_not_reserve').map(f => f.player), ['New']);
+  assert.deepEqual(evaluateTeam({ team: 'Club', contracts }, context).findings, []);
 });
