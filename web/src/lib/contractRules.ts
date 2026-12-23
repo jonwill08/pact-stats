@@ -89,6 +89,7 @@ export function evaluateTeam(sheet: Sheet, context: Context) {
       } else used += years * rules.tokensPerGuaranteedYear;
     }
     if (kind === 'player' && !prior) {
+      // No limit on how many a team holds; each one just has to go to an award winner.
       playerOptions++;
       if (tag && !awards.has(resolve(tag))) report('player_option_ineligible', name);
     }
@@ -108,7 +109,6 @@ export function evaluateTeam(sheet: Sheet, context: Context) {
   if (!incomplete && sheet.used != null && used !== sheet.used) report('posted_used_mismatch');
   if (roster > rules.rosterMax) report('roster_over');
   if (roster < rules.rosterMin) report('roster_under');
-  if (playerOptions > rules.playerOptionMax) report('player_option_limit');
   if (reserves > rules.reserveMax) report('reserve_limit');
   if (starters > rules.starterMax) report('starter_limit');
   if (ntcs > rules.noTradeMax) report('ntc_limit');

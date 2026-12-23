@@ -24,6 +24,8 @@ test('a player option is only legal for an award winner', () => {
   const rows = [deal(1, { deal: '2 yrs + player option' }), deal(2), deal(3), deal(4)];
   assert.deepEqual(sheetWarnings(sheet(rows), honors), ['P1 has a player option but no award']);
   assert.deepEqual(sheetWarnings(sheet(rows), { ...honors, AW3O: [{ name: 'MVP', w: ['P1'] }] }), []);
+  const three = [1, 2, 3].map((n) => deal(n, { deal: '2 yrs + player option' }));
+  assert.deepEqual(sheetWarnings(sheet([...three, deal(4)]), { ...honors, AW3O: [{ name: 'All-Pact 1st Team', w: ['P1', 'P2', 'P3'] }] }), []);
 });
 
 test('unverified tags and open rulings are not called breaches', () => {

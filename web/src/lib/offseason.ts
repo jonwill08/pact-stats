@@ -188,8 +188,6 @@ export function project(moves: Moves, boxPlayers: [string, string][] = [], alias
     t.unknown_carry = unknownCarry;
     t.resign_candidates = t.expiring.filter((e) => e.can_resign).map((e) => e.player);
     if (t.reserve_count > 2) t.flags.push(`${t.reserve_count} reserve contracts listed; the max is 2.`);
-    const po = t.options.filter((o) => o.option === 'player').length;
-    if (po > 2) t.flags.push(`${po} player options listed; the max is 2.`);
     const playersLeft = t.carry.filter((x) => x.deal !== 'Captain' && !/^(player|team) option/.test(x.note || '')).length;
     if (playersLeft < 4) t.flags.push(`${playersLeft} players under contract for S4 before the captain, re-signings and free agency; the minimum roster is 4.`);
     if (playersLeft > ROSTER_MAX) t.flags.push(`${playersLeft} players under contract for S4 before the captain; the maximum roster is ${ROSTER_MAX}, not counting the captain.`);

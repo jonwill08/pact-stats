@@ -23,7 +23,6 @@ export function sheetWarnings(team: TradeTeam, consts: Honors): string[] {
     roster_over: `${result.roster} players, max ${rules.rosterMax}`,
     over_cap: `${result.used} tokens, cap ${result.cap}`,
     starter_limit: `${result.starters} guaranteed starters, max ${rules.starterMax}`,
-    player_option_limit: `${result.playerOptions} player options, max ${rules.playerOptionMax}`,
     ntc_limit: `${result.ntcs} no-trade clauses, max ${rules.noTradeMax}`,
     reserve_limit: `${result.reserves} reserves, max ${rules.reserveMax}`,
   };

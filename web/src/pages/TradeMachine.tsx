@@ -12,7 +12,6 @@ import { emptyPair, locked, readTrade, simulate, tradeSource, tradeHash, bookVer
 const messages: Record<string, string> = {
   roster_under: 'Below the four-player minimum', roster_over: `Above the limit of ${rules.rosterMax} players besides the captain`,
   over_cap: 'Over the token cap', starter_limit: 'More than three guaranteed starters',
-  player_option_limit: 'More than two player options',
   ntc_limit: 'More than two no-trade clauses', reserve_limit: 'More than two reserves',
   player_option_ineligible: 'Check player option eligibility', pending_prior_option: 'Prior option ruling pending',
   pending_resign: 'Re-sign ruling pending', unverified_identity: 'Unverified gamertag',
@@ -138,7 +137,7 @@ function TradeWorkspace({book,revision}:{book:TradeTeam[];revision?:number}){
               ['Tokens used', before.used, after.used, after.cap],
               ['Roster', before.roster, after.roster, rules.rosterMax],
               ['Starters', before.starters, after.starters, rules.starterMax],
-              ['Player options', before.playerOptions, after.playerOptions, rules.playerOptionMax],
+              ['Player options', before.playerOptions, after.playerOptions, null],
               ['Team options', before.teamOptions, after.teamOptions, null],
               ['No-trade', before.ntcs, after.ntcs, rules.noTradeMax],
             ].map(([label, from, to, limit]) => <div key={label} className="py-1">
