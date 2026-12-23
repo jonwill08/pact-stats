@@ -105,8 +105,9 @@ def _assign(side):
             j = a.index(t); a[j], a[k] = a[k], a[j]
     return a
 
+# A man's usual: his regular-season games only (league rule, Dec 23 2026), so the board never moves once playoffs start.
 _LOG = defaultdict(list)
-for _g in GM:
+for _g in reg:
     for _s in _g["sides"]:
         for _p in _s["players"]:
             if _p.get("note") != "Graded out":
@@ -240,6 +241,7 @@ data["playoff_run_min"] = MIN_GAMES
 data["final"] = bool(META.get("regular_season_final"))
 data["seeds"] = META.get("seeds", [])
 data["unplayed"] = META.get("unplayed", [])
+data["matchup_rules"] = MATCHUP_RULES  # the site's award races assign matchups from the same list
 data["playoff_note"] = META.get("playoff_note", "")
 json.dump(data, open(OUT[SEASON], "w"))
 print(SEASON, len(reg), "reg games,", len(po), "playoff games,", len(data["players"]), "players")

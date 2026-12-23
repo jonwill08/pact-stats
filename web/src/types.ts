@@ -175,6 +175,8 @@ export interface SeasonData {
   /** Matchups that were never played: [team, team, games]. */
   unplayed?: [string, string, number][];
   playoff_note?: string;
+  /** Player to the lineup slot he guards (0 = PG), from season_meta.json. Everyone else guards his own slot. */
+  matchup_rules?: Record<string, number>;
 }
 
 export interface PlayoffRun {

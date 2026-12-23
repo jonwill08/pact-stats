@@ -125,7 +125,7 @@ node extract.js && python3 export_bot.py league.json   # confirms the bot export
 - **Game Score** = PTS + 0.4·FGM − 0.7·FGA − 0.4·(FTA−FTM) + 0.5·REB + STL + 0.7·AST + 0.7·BLK − TO
 - **Relative stats:** PIE+, GmSc+, TS+ and DRtg+ use 100 = league average. PIE+ is adjusted for position (slot).
 - **DRtg** = 500 × points scored by the player's man / opponent possessions, where possessions = FGA + 0.44·FTA + TO.
-- **Matchup +/−** = points a player's man scored vs that man's own average in his other games, shrunk toward 0 for small samples. Negative is good.
+- **Matchup +/−** = points a player's man scored vs that man's own average in his other regular-season games (playoffs never count, Jon's rule Dec 23 2026), shrunk toward 0 for small samples. Negative is good.
 
 ### Teams and captains (S3)
 Team EJ (wristfroze5379), Team Vee (LILVEEJR), Team Tone (ToneeSpinabenz), Team Ahmad (ahmadbratton), Team Cut (cutcarter), Team Mace (SonSonder), Team Tre (szning), Team Algorithm (SLIMEMAL80, formerly "Team Mal").

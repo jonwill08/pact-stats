@@ -27,7 +27,7 @@ These notes are the bot's background knowledge. Stats, contracts, transactions, 
 - **Positions** come from the order players appear in the box score: slot 1 PG, 2 SG, 3 SF, 4 PF, 5 C.
 - **Matchup stats** assume each player guards the opponent in the same slot, unless a team has reported otherwise (cutcarter guards the opposing PG).
 - Game Score = PTS + 0.4·FGM − 0.7·FGA − 0.4·(FTA−FTM) + 0.5·REB + STL + 0.7·AST + 0.7·BLK − TO.
-- GmSc+, TS+, PIE+ are 100 = league average (PIE+ is position-adjusted). Matchup +/- = points a player's man scored vs that man's own average (negative is better).
+- GmSc+, TS+, PIE+ are 100 = league average (PIE+ is position-adjusted). Matchup +/- = points a player's man scored vs that man's own average in his other regular-season games; playoff games never count toward that average (negative is better).
 - **Hidden players**: none right now. Sam_iwnl1 was hidden for a while and is visible again, with a WHINER tag on the site.
 
 ## Storylines worth knowing
