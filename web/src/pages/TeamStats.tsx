@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
 import { cx, fmt, signed } from '../lib/format';
+import { compareCells } from '../lib/sortRows';
 import { ratings, teamStats, teamView, type TeamRow } from '../lib/teamStats';
 import { PageHead, Seg, TeamLink } from '../components/ui';
 
@@ -49,12 +50,7 @@ export function TeamStats() {
   const cols = mode === 'adv' ? ADV : BOX;
   const sortKey = cols.some((c) => c.k === key) || key === 'team' || key === 'gp' || key === 'wp' ? key : 'wp';
 
-  const rows = all.slice().sort((a, b) => {
-    const x = value(a, sortKey, mode);
-    const y = value(b, sortKey, mode);
-    const cmp = typeof x === 'string' || typeof y === 'string' ? String(x).localeCompare(String(y)) : ((x as number) ?? -1) - ((y as number) ?? -1);
-    return cmp * dir || ratings(b).margin - ratings(a).margin;
-  });
+  const rows = all.slice().sort((a, b) => compareCells(value(a, sortKey, mode), value(b, sortKey, mode), dir) || ratings(b).margin - ratings(a).margin);
 
   function sortBy(k: Key) {
     if (sortKey === k) setDir((d) => -d);
