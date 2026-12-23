@@ -87,7 +87,7 @@ export function TeamPage({ team }: { team: string }) {
     const past=SEASONS.slice().reverse().filter(k=>k!=='s4'&&seasons[k].standings.some(t=>t.team===team&&t.gp>0));
     return <div className="grid gap-4">
       <PageHead kicker="Season 4" title={team} sub="No regular-season games recorded yet. Current roster and contract details are available."/>
-      <SeasonRosterCard sheet={sheet} linkTeam={false}/>
+      <SeasonRosterCard sheet={sheet}/>
       <TeamPowerLine team={team} season={season} />
       <TeamFrontOfficeLine team={team} season={season} />
       {past.length>0&&<Card><h2 className="font-display text-xl font-bold uppercase">Previous seasons</h2><div className="mt-3 flex flex-wrap gap-2">{past.map(k=><a key={k} className="hit rounded-lg border border-line px-3 py-2 text-sm font-semibold text-accent" href={teamHash(k,team)}>{SEASON_NAME[k]} team stats →</a>)}</div></Card>}
@@ -191,7 +191,7 @@ export function TeamPage({ team }: { team: string }) {
         </Card>
       )}
 
-      {sheet&&<SeasonRosterCard sheet={sheet} linkTeam={false}/>}
+      {sheet&&<SeasonRosterCard sheet={sheet}/>}
       {roster.length > 0 && (
         <Card>
           <h2 className="mb-2 font-display text-xl font-bold uppercase">Players who appeared</h2>

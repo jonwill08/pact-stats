@@ -286,11 +286,10 @@ export function AnalysisDesk({ season }: { season: SeasonKey }) {
   );
 }
 
-export function ColumnistArchives({ season }: { season: SeasonKey }) {
+export function Columnists({ season }: { season: SeasonKey }) {
   return (
-    <section className="mb-6">
-      <h2 className="font-display text-2xl font-extrabold uppercase italic tracking-wide">Columnist archives</h2>
-      <p className="mt-1 text-sm text-muted">AI columns stay in the draft/review desk until an editor publishes them. Automatic publishing stays off.</p>
+    <section className="mt-8">
+      <h2 className="font-display text-2xl font-extrabold uppercase italic tracking-wide">Columnists</h2>
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">
         {JOURNALISTS.map((j) => (
           <li key={j.id} className="flex items-center gap-3 rounded-lg border border-line bg-panel p-3">
@@ -304,10 +303,6 @@ export function ColumnistArchives({ season }: { season: SeasonKey }) {
       </ul>
     </section>
   );
-}
-
-export function NewsroomRankTeaser({ season }: { season: SeasonKey }) {
-  return <div className="mb-6"><PowerRankingsStrip season={season} /></div>;
 }
 
 function CoverageLinks({ season, team, player }: { season: SeasonKey; team?: string; player?: string }) {

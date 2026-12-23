@@ -3,7 +3,7 @@ import { useLeague } from '../data/LeagueContext';
 import { useFreeAgentPosts } from '../data/freeAgentPosts';
 import { EMPTY_FA_FILTERS, displayNote, postFor, postLine, postMatches, type FaFilters } from '../lib/freeAgentPosts';
 import { FreeAgentFilters } from '../components/FreeAgentFilters';
-import { Card, PageHead, PlayerLink, Seg, TeamLink } from '../components/ui';
+import { Card, PageHead, PageTabs, PlayerLink, Seg, TeamLink } from '../components/ui';
 import { tagGames } from '../lib/career';
 import { cx, fmt } from '../lib/format';
 import { averages, freeAgentRows, hardware, type FaAvg, type FaRow } from '../lib/freeAgents';
@@ -135,15 +135,15 @@ export function FreeAgents() {
     <div>
       <PageHead
         kicker="League"
-        title="Free agents"
-        sub={`${all.length} currently available · ${vets.length} returning · ${newcomers.length} without matched games. Stats below are ${viewLabel}, per game.`}
-      >
-        <Seg label="Stats from" value={view} onChange={(id) => setView(id as View)} options={viewOptions} />
-      </PageHead>
+        title="Moves"
+        sub={`${all.length} free agents can sign now. ${vets.length} have played in the league. Stats are ${viewLabel}, per game.`}
+      />
+      <PageTabs view="league-moves" tab="free-agents" label="Moves" />
+      <div className="mb-3"><Seg label="Stats from" value={view} onChange={(id) => setView(id as View)} options={viewOptions} /></div>
 
-      {note && <p className="mb-3 text-xs text-muted">Original snapshot: {note} See the <a className="text-accent hover:underline" href="#league-offseason">offseason projection</a> for who each team can still re-sign.</p>}
+      {note && <p className="mb-3 text-xs text-muted">Original snapshot: {note}</p>}
       {postError && <p className="mb-3 text-sm text-muted">{postError}</p>}
-      <FreeAgentFilters filters={filters} onChange={setFilters} />
+      {posts.length > 0 && <FreeAgentFilters filters={filters} onChange={setFilters} />}
       {!rows.length && <p className="mb-3 text-sm text-muted">No returning free agents match these filters.</p>}
       <p className="mb-2 text-xs text-muted sm:hidden">Swipe the table. The player column stays put.</p>
 
@@ -179,7 +179,7 @@ export function FreeAgents() {
                   ) : <span className="text-muted">–</span>}
                 </td>
                 <td className="!whitespace-normal !text-left font-normal">
-                  <div className="w-max min-w-[12rem] max-w-[24rem] whitespace-normal leading-snug text-muted">{r.note || '–'}</div>
+                  <div className="w-max min-w-[12rem] max-w-[24rem] whitespace-normal leading-snug text-muted">{statusNote(r.note) || '–'}</div>
                 </td>
               </tr>
             ))}
@@ -195,7 +195,7 @@ export function FreeAgents() {
             <li key={r.name} className="min-w-0">
               <span className="font-semibold">{r.name}</span>
               {r.gamertag && r.gamertag !== r.name && <span className="ml-1 text-xs text-muted">({r.gamertag})</span>}
-              {r.note && <span className="block text-xs leading-snug text-muted">{r.note}</span>}
+              {r.note && <span className="block text-xs leading-snug text-muted">{statusNote(r.note)}</span>}
               {postLine(postFor(posts, r.gamertag)) && <span className="block text-xs leading-snug text-muted">{postLine(postFor(posts, r.gamertag))}</span>}
               {displayNote(postFor(posts, r.gamertag)) && <span className="block text-xs leading-snug text-muted">{displayNote(postFor(posts, r.gamertag))}</span>}
             </li>
@@ -214,6 +214,8 @@ export function FreeAgents() {
     </div>
   );
 }
+
+const statusNote = (note: string) => note.replace('unverified identity', 'Gamertag not confirmed yet');
 
 function value(r: Row & { avg: FaAvg | null }, k: Key): number | string | null {
   if (k === 'name') return r.gamertag ?? r.name;

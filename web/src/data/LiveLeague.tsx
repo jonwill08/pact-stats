@@ -7,13 +7,13 @@ import { offseasonHome } from '../lib/homeSeason';
 
 type State = { current: LeagueSnapshot | null; stale: boolean };
 const initial: State = { current: null, stale: false };
-const routes = ['league-contracts', 'league-rosters', 'league-free-agents', 'league-moves', 'league-news', 'home', 'my-pact', 'league-trade'];
+const routes = ['league-contracts', 'league-moves', 'league-news', 'home', 'my-pact', 'league-trade'];
 
 export function LiveLeague({ data, render }: { data: LeagueData; render: (value: LeagueData) => ReactNode }) {
   const route = useRoute();
   const enabled = import.meta.env.VITE_PACT_LIVE === '1' && (
     (route.kind==='team'||route.kind==='player'||route.kind==='story'||route.kind==='author')&&route.season==='s4'||route.kind==='view'&&routes.includes(route.view)&&
-    (route.view==='my-pact'||route.view==='league-free-agents'||route.season==='s4'||offseasonHome(route.raw,data.seasons.s4.games.length)));
+    (route.view==='my-pact'||route.view==='league-moves'&&route.tab==='free-agents'||route.season==='s4'||offseasonHome(route.raw,data.seasons.s4.games.length)));
   const [state, setState] = useState<State>(initial);
 
   const connection = useMemo(() => {

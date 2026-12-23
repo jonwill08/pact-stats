@@ -261,16 +261,6 @@ export function project(moves: Moves, boxPlayers: [string, string][] = [], alias
   };
 }
 
-export async function loadOffseason(): Promise<Offseason | null> {
-  try {
-    const res = await fetch(`${import.meta.env.BASE_URL}data/offseason.json`);
-    if (!res.ok) return null;
-    return (await res.json()) as Offseason;
-  } catch {
-    return null;
-  }
-}
-
 /** S3 champion: the team that won 2 games of the Final series (season_meta.json s3.series + games_s3.json). */
 export function s3Champions(
   meta: { s3?: { series?: { round?: string; ids?: number[]; a?: string; b?: string }[] } },

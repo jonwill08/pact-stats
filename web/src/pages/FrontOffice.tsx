@@ -124,38 +124,6 @@ export function FrontOfficeBoard({ season }: { season: SeasonKey }) {
   );
 }
 
-export function FrontOfficeStrip({ season }: { season: SeasonKey }) {
-  const board = useOffice(season);
-  const href = newsHash(season, 'office');
-  const rows = board.ranked.slice(0, 3);
-  return (
-    <section className="mb-6 rounded-lg border border-line bg-panel p-4 shadow-card">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <div className="kicker">Pact Network</div>
-          <h2 className="font-display text-xl font-extrabold uppercase italic tracking-wide">Front Office</h2>
-          <p className="mt-1 text-xs text-muted">{SEASON_NAME[season]} · unofficial GM rankings</p>
-        </div>
-        <a href={href} className="hit text-sm font-semibold text-accent">Full report cards →</a>
-      </div>
-      {rows.length ? (
-        <ol className="mt-3 divide-y divide-line">
-          {rows.map((row) => (
-            <li key={row.team} className="flex items-center gap-2 py-2 text-sm">
-              <span className="nums w-5 text-muted">{row.rank}</span>
-              <TeamMark team={row.team} className="h-6 w-6" />
-              <TeamLink team={row.team} season={season} className="min-w-0 flex-1 truncate font-semibold" />
-              <span className="text-xs text-muted">{row.captain || 'Captain unverified'}</span>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p className="mt-3 text-sm text-muted">{board.limitations[0]}</p>
-      )}
-    </section>
-  );
-}
-
 export function TeamFrontOfficeLine({ team, season }: { team: string; season: SeasonKey }) {
   const board = useOffice(season);
   const card = board.cards.find((c) => c.team === team);

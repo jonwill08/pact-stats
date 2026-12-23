@@ -171,8 +171,9 @@ When Season 4 starts, an admin adds `"recording_season": "4"` at the top level o
 `offseason.py` reads `league_moves.json` (contracts, captains, transactions) plus the Season 3 box
 scores and writes a **projection** of the offseason. It never edits `league_moves.json`.
 
-- `scripts/stage-data.mjs` runs it and writes `web/public/data/offseason.json`, which the
-  **League → Offseason** page (`#league-offseason`) shows.
+- `scripts/stage-data.mjs` runs it and writes `web/public/data/offseason.json`, which the tests compare
+  with the TypeScript port. The site no longer has an Offseason page: every team has a Season 4 sheet, so
+  old `#league-offseason` links open **League → Contracts**.
 - `export_bot.py` adds the same result to `league.json` as a new top-level `offseason` key
   (`teams`, `expiring`, `free_agents`, `free_agent_count`), so PactBot can answer who is a free agent.
   No existing key changes. If the projection fails, the key is left out and the export still builds.

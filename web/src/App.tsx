@@ -20,9 +20,8 @@ import { Milestones } from './pages/Milestones';
 import { Streaks } from './pages/Streaks';
 import { Legacy } from './pages/Legacy';
 import { PlayoffRuns } from './pages/PlayoffRuns';
-import { Offseason } from './pages/Offseason';
-import { FreeAgents } from './pages/FreeAgents';
-import { Awards, Contracts, Leaders, Rosters, Transactions } from './pages/LeaguePages';
+import { Contracts } from './pages/Contracts';
+import { Awards, Moves } from './pages/LeaguePages';
 import { Newsroom, StoryPage } from './pages/Newsroom';
 import { AuthorPage } from './pages/AuthorPage';
 
@@ -97,26 +96,14 @@ function Router() {
       case 'league-awards':
         page = <Awards />;
         break;
-      case 'league-leaders':
-        page = <Leaders />;
-        break;
-      case 'league-rosters':
-        page = <Rosters />;
-        break;
       case 'league-trade':
         page = <TradeMachine />;
         break;
       case 'league-contracts':
-        page = <Contracts />;
-        break;
-      case 'league-offseason':
-        page = <Offseason />;
-        break;
-      case 'league-free-agents':
-        page = <FreeAgents />;
+        page = <Contracts tab={route.tab} />;
         break;
       case 'league-moves':
-        page = <Transactions />;
+        page = <Moves tab={route.tab} />;
         break;
       case 'league-news':
         page = <Newsroom />;

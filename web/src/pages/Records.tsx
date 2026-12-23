@@ -8,6 +8,7 @@ import { averageMin, FG_ATTEMPTS, PLAYOFF_AVG_MIN, seasonRecords, TP_ATTEMPTS, t
 import { fmt, shortTeam } from '../lib/format';
 import { SEASON_NAME } from '../types';
 import { viewHash } from '../lib/hash';
+import { Leaders } from './LeaguePages';
 import { Card, Empty, GameLink, PageHead, PageTabs, PlayerLink, Seg } from '../components/ui';
 
 function useCut() {
@@ -32,7 +33,7 @@ function Scope({ cut }: { cut: ReturnType<typeof useCut> }) {
 }
 
 export function RecordBook({ tab = 'single-game' }: { tab?: string }) {
-  return tab === 'single-season' ? <SeasonRecords /> : <GameRecords />;
+  return tab === 'career' ? <Leaders /> : tab === 'single-season' ? <SeasonRecords /> : <GameRecords />;
 }
 
 function SeasonRecords() {

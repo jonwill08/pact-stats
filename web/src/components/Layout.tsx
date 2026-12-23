@@ -7,7 +7,7 @@ import { CURRENT, SEASON_NAME, SEASONS, type SeasonKey } from '../types';
 import { useLeague } from '../data/LeagueContext';
 import { cx, shortTeam } from '../lib/format';
 import { authorHash, awardsHash, gameHash, newsHash, parseRoute, playerHash, teamHash, trophyHash, viewHash } from '../lib/hash';
-import { NAV } from '../lib/nav';
+import { NAV, hiddenPage } from '../lib/nav';
 import { useRoute } from '../lib/useRoute';
 import { PactMark } from './ui';
 import { buildBracket } from '../lib/bracket';
@@ -33,7 +33,7 @@ function goSeason(next: SeasonKey) {
   else if (r.kind === 'game') location.hash = viewHash(next, 'games-scores');
   else if (r.kind === 'story') location.hash = newsHash(next);
   else if (r.kind === 'author') location.hash = authorHash(next, r.id);
-  else if (r.view === 'league-trade' && next !== 's4') location.hash = viewHash(next, next === 's1' ? 'league-rosters' : 'league-contracts');
+  else if (r.view === 'league-trade' && next !== 's4') location.hash = viewHash(next, 'league-contracts');
   else if (r.view === 'home') location.hash = `#${next}-home`;
   else if (r.view === 'league-awards') location.hash = awardsHash(next, r.awardTab);
   else if (r.view === 'league-news') location.hash = newsHash(next, r.filter ?? 'all');
@@ -59,7 +59,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const data = seasons[season];
   const view = route.kind === 'view' ? route.view : (route.kind === 'player' || route.kind === 'trophies') ? 'players-stats' : route.kind === 'team' ? 'teams-stats' : route.kind === 'story' || route.kind === 'author' ? 'league-news' : 'games-scores';
   const tab = NAV.find((n) => n.pages.some((p) => p.id === view)) ?? NAV[0];
-  const sub = tab.pages.filter(p => p.id !== 'league-trade' || season === 's4').filter((p) => season !== 's1' || (p.id !== 'league-contracts' && p.id !== 'league-moves' && p.id !== 'league-offseason'));
+  const sub = tab.pages.filter((p) => !hiddenPage(p.id, season));
   const games = data.games.slice(-12).reverse();
 
   const [q, setQ] = useState('');
@@ -114,7 +114,7 @@ export function Layout({ children }: { children: ReactNode }) {
   }
 
   function sectionHref(id: string) {
-    const first = NAV.find((n) => n.id === id)?.pages.find((p) => season !== 's1' || (p.id !== 'league-contracts' && p.id !== 'league-moves' && p.id !== 'league-offseason'));
+    const first = NAV.find((n) => n.id === id)?.pages.find((p) => !hiddenPage(p.id, season));
     return viewHash(season, first?.id ?? id);
   }
 
@@ -206,11 +206,11 @@ export function Layout({ children }: { children: ReactNode }) {
         </nav>
         {sub.length > 1 && (
           <nav className="h-scroll border-t border-line" aria-label="Pages">
-            <div className="mx-auto flex max-w-site overflow-x-auto gap-1 px-3">
+            <div className="mx-auto flex max-w-site overflow-x-auto px-1.5 sm:gap-1 sm:px-3">
             {sub.map((p) => {
               const on = (route.kind === 'view' && route.view === p.id) || (route.kind === 'story' && p.id === 'league-news');
               return (
-                <a key={p.id} href={viewHash(season, p.id)} aria-current={on ? 'page' : undefined} className={cx('hit shrink-0 border-b-2 px-3 py-2 text-xs font-semibold uppercase tracking-wide', on ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg')}>
+                <a key={p.id} href={viewHash(season, p.id)} aria-current={on ? 'page' : undefined} className={cx('hit shrink-0 border-b-2 px-2.5 py-2 text-xs font-semibold uppercase sm:px-3 tracking-wide', on ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg')}>
                   {p.label}
                 </a>
               );
