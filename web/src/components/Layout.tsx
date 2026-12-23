@@ -144,7 +144,7 @@ export function Layout({ children }: { children: ReactNode }) {
               {theme === 'dark' ? 'Light' : 'Dark'}
             </button>
           </div>
-          <div ref={box} className="relative w-full min-w-0 sm:ml-auto sm:w-72" role="search">
+          <div ref={box} className="relative w-full min-w-0 sm:ml-auto sm:w-72" role="search" onKeyDown={(e) => { if (e.key === 'Escape') { input.current?.focus(); setOpen(false); } }} onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
             <input
               ref={input}
               value={q}
@@ -163,9 +163,6 @@ export function Layout({ children }: { children: ReactNode }) {
                 } else if (e.key === 'Enter') {
                   pick(active);
                   e.preventDefault();
-                } else if (e.key === 'Escape') {
-                  setOpen(false);
-                  input.current?.blur();
                 }
               }}
               placeholder="Search players and teams"
@@ -174,11 +171,11 @@ export function Layout({ children }: { children: ReactNode }) {
             />
             <kbd className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded border border-line px-1 text-[10px] text-muted sm:inline">/</kbd>
             {open && q.trim() && (
-              <ul className="absolute z-50 mt-1 max-h-80 w-full overflow-auto rounded-md border border-line bg-panel shadow-card" role="listbox">
+              <ul className="absolute z-50 mt-1 max-h-80 w-full overflow-auto rounded-md border border-line bg-panel shadow-card" aria-label="Search results">
                 {hits.length ? (
                   hits.map((h, i) => (
                     <li key={h.hash + h.label}>
-                      <button type="button" className={cx('hit flex w-full items-baseline gap-2 px-3 py-2 text-left text-sm', i === active && 'bg-soft')} onMouseDown={(e) => { e.preventDefault(); pick(i); }}>
+                      <button type="button" className={cx('hit flex w-full items-baseline gap-2 px-3 py-2 text-left text-sm', i === active && 'bg-soft')} onFocus={() => setActive(i)} onClick={() => pick(i)}>
                         <span className="kicker !text-[10px]">{h.kind === 't' ? 'Team' : 'Player'}</span>
                         <span className="font-semibold">{h.kind === 't' ? shortTeam(h.label) : h.label}</span>
                         <span className="ml-auto truncate text-xs text-muted">{h.sub}</span>

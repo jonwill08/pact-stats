@@ -3,6 +3,7 @@ import { POS, type PlayerAvg } from '../types';
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
 import { cx, fmt, gradeValue, per36, signed } from '../lib/format';
+import { compareCells } from '../lib/sortRows';
 import { qualifyMin } from '../lib/standings';
 import { PageHead, PlayerLink, Seg, TeamLink, teamPillClass } from '../components/ui';
 import { useThemeTeam } from '../data/TeamTheme';
@@ -12,10 +13,10 @@ type Key = 'player' | 'team' | 'gp' | 'gs' | 'gsp' | 'pie' | 'piep' | 'tsp' | 'p
 const COUNTING = new Set<Key>(['pts', 'reb', 'ast', 'stl', 'blk', 'to']);
 
 function num(p: PlayerAvg, k: Key, scale: boolean) {
-  if (k === 'grd') return gradeValue(p.grd);
+  if (k === 'grd') return p.grd ? gradeValue(p.grd) : null;
   if (k === 'player' || k === 'team') return k === 'player' ? p.player : p.team;
   const v = p[k];
-  if (v == null) return -1;
+  if (v == null) return null;
   return typeof v === 'number' && scale && COUNTING.has(k) ? per36(v, true) : v;
 }
 
@@ -49,12 +50,7 @@ export function Players() {
   const rows = source
     .filter((p) => (teamFilter === 'All' || p.team === teamFilter) && (phase !== 'reg' || !qualified || p.gp >= qm))
     .slice()
-    .sort((a, b) => {
-      const x = num(a, key, scale);
-      const y = num(b, key, scale);
-      const cmp = typeof x === 'string' || typeof y === 'string' ? String(x).localeCompare(String(y)) : (x as number) - (y as number);
-      return cmp * dir || b.pts - a.pts;
-    });
+    .sort((a, b) => compareCells(num(a, key, scale), num(b, key, scale), dir) || b.pts - a.pts);
 
   function sortBy(k: Key) {
     if (key === k) setDir((d) => -d);

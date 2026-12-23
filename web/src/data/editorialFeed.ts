@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { parseEditorialList, type EditorialArticle } from '../lib/editorial.ts';
+import { feedAfter, parseEditorialList, type EditorialArticle, type EditorialFeed } from '../lib/editorial.ts';
 
 function config() {
   const origin = import.meta.env.VITE_PACT_SUPABASE_URL || '';
@@ -24,7 +24,13 @@ async function previewSamples() {
   }));
 }
 
-export async function loadPublishedEditorial(signal?: AbortSignal): Promise<EditorialArticle[]> {
+/** The preview samples stand in for a failed load in development. On the real site a failure is `null`, never an empty list. */
+async function samplesOrFailed() {
+  const samples = await previewSamples();
+  return samples.length ? samples : null;
+}
+
+export async function loadPublishedEditorial(signal?: AbortSignal): Promise<EditorialArticle[] | null> {
   const ready = config();
   if (!ready) return previewSamples();
   try {
@@ -36,17 +42,21 @@ export async function loadPublishedEditorial(signal?: AbortSignal): Promise<Edit
       headers: { apikey: ready.key, Authorization: `Bearer ${ready.key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ p_season: null }),
     });
-    if (!res.ok) return previewSamples();
-    const rows = parseEditorialList(await res.json()).filter((row) => row.status === 'published' && !!row.published_at);
+    if (!res.ok) return samplesOrFailed();
+    const list: unknown = await res.json();
+    if (!Array.isArray(list)) return samplesOrFailed();
+    const rows = parseEditorialList(list).filter((row) => row.status === 'published' && !!row.published_at);
     return rows.length ? rows : previewSamples();
   } catch {
-    return previewSamples();
+    return samplesOrFailed();
   }
 }
 
+/** Shared by every page, so moving around the site during an outage keeps the columns too. */
+let lastFeed: EditorialFeed = { articles: [], loading: true, failed: false };
+
 export function usePublishedEditorialState() {
-  const [articles, setArticles] = useState<EditorialArticle[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [feed, setFeed] = useState<EditorialFeed>(lastFeed);
   useEffect(() => {
     const controller = new AbortController();
     let running = false;
@@ -55,10 +65,12 @@ export function usePublishedEditorialState() {
       running = true;
       try {
         const rows = await loadPublishedEditorial(controller.signal);
-        if (!controller.signal.aborted) setArticles(rows);
+        if (!controller.signal.aborted) {
+          lastFeed = feedAfter(lastFeed, rows);
+          setFeed(lastFeed);
+        }
       } finally {
         running = false;
-        if (!controller.signal.aborted) setLoading(false);
       }
     }
     const wake = () => { if (!document.hidden) void refresh(); };
@@ -75,7 +87,7 @@ export function usePublishedEditorialState() {
       document.removeEventListener('visibilitychange', wake);
     };
   }, []);
-  return { articles, loading };
+  return feed;
 }
 
 export function usePublishedEditorial() {

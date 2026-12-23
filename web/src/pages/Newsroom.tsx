@@ -17,7 +17,7 @@ import {
   type StoryFilter,
 } from '../lib/newsroom';
 import { editorialToStory, shareUrl } from '../lib/editorial';
-import { usePublishedEditorial, usePublishedEditorialState } from '../data/editorialFeed';
+import { usePublishedEditorialState } from '../data/editorialFeed';
 import { ColumnArticle } from '../components/ColumnArticle';
 import { JournalistMark } from '../components/JournalistMark';
 import { cx, shortTeam } from '../lib/format';
@@ -201,7 +201,7 @@ export function LeagueStories({ stories, href, title = 'League stories' }: { sto
 export function StoryPage({ id }: { id: string }) {
   const { seasons, consts, live } = useLeague();
   const { season } = useRoute();
-  const { articles: editorial, loading } = usePublishedEditorialState();
+  const { articles: editorial, loading, failed } = usePublishedEditorialState();
   const extra = useMemo(() => editorial.map(editorialToStory), [editorial]);
   const story = useMemo(() => lookupStory(id, season, seasons, newsroomMoves(consts.TX, live), consts, extra), [id, season, seasons, consts, live, extra]);
   const related = useMemo(() => {
@@ -211,6 +211,7 @@ export function StoryPage({ id }: { id: string }) {
   }, [story, seasons, consts, live, extra]);
   if (!story) {
     if (loading) return <p role="status" className="p-4 text-sm text-muted">Loading story…</p>;
+    if (failed) return <p role="status" className="p-4 text-sm text-muted">Pact Network columns aren’t loading right now. Trying again…</p>;
     return (
       <Empty>
         That story isn’t here. <a className="text-accent" href={newsHash(season)}>Back to the Newsroom</a>
@@ -262,7 +263,7 @@ export function Newsroom() {
   const route = useRoute();
   const season = route.season;
   const kind: StoryFilter = route.kind === 'view' ? (route.filter ?? 'all') : 'all';
-  const editorial = usePublishedEditorial();
+  const { articles: editorial, failed } = usePublishedEditorialState();
   const extra = useMemo(() => editorial.map(editorialToStory), [editorial]);
   const feed = useMemo(() => mergeEditorial(buildNewsroom(season, seasons, newsroomMoves(consts.TX, live), consts), extra), [season, seasons, consts, live, extra]);
   const stories = filterStories(feed.stories, kind);
@@ -292,6 +293,10 @@ export function Newsroom() {
           </a>
         ))}
       </nav>
+
+      {failed && !editorial.length && (kind === 'all' || kind === 'editorial') && (
+        <p role="status" className="mb-4 text-sm text-muted">Pact Network columns aren’t loading right now. Trying again…</p>
+      )}
 
       {ranks && (
         <div className="grid gap-10">
