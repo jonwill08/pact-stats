@@ -1,5 +1,6 @@
 import type { LeagueSnapshot } from './leagueSnapshot.ts';
 import type { Consts, Contract, Tx } from '../types.ts';
+import { importedMove, kindLabel } from '../lib/liveMoves.ts';
 
 export function resolvedTag(person: {player_id:string;gamertag:string;unresolved:readonly string[]}) {
   return person.player_id.startsWith('u')||person.unresolved.includes('unverified_identity')?null:person.gamertag;
@@ -26,10 +27,11 @@ export function seasonFields(snapshot: LeagueSnapshot): Pick<Consts, 'CONTRACTS4
         c.unresolved.length||!resolvedTag(c)||c.status==='pending'||c.years_left===null ? 'Review' : '—', c.unresolved.join(', ').replaceAll('_', ' ')];
     }),
   }));
-  const moves: Tx[] = orderedMoves(snapshot).map(m => ({
-    d: m.display_date ?? m.date ?? 'Undated', team: teams.get(m.team_id ?? '') ?? 'League',
-    type: m.kind, who: [m.display ?? 'Recorded move'], note: m.note ?? undefined, player_id:m.player_id,
-  }));
+  const moves: Tx[] = orderedMoves(snapshot).map(m => {
+    const team = teams.get(m.team_id ?? '') ?? 'League';
+    const move = importedMove(m.display, team) ?? { type: kindLabel(m.kind), who: [m.display ?? 'Recorded move'] };
+    return { d: m.display_date ?? m.date ?? 'Undated', team, ...move, note: m.note ?? undefined, player_id: m.player_id };
+  });
   return {
     CONTRACTS4: book, TX: moves, FREE_AGENTS_NOTE: '',
     FREE_AGENTS: snapshot.free_agents.map(a => [a.gamertag, resolvedTag(a), a.unresolved.join(', ').replaceAll('_', ' ')]),

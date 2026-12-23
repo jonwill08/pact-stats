@@ -88,11 +88,15 @@ const ALIAS: Record<string, string> = {
   playoffs: 'games-playoffs',
   games: 'games-scores',
   records: 'records-book',
-  offseason: 'league-rosters',
+  offseason: 'league-contracts',
+  // Rosters is part of Contracts, and the Season 3 projection was removed once every team had a Season 4 sheet.
+  'league-offseason': 'league-contracts',
+  'league-rosters': 'league-contracts',
   media: 'league-awards',
   league: 'league-awards',
   'free-agents': 'league-free-agents',
   fa: 'league-free-agents',
+  leaders: 'league-leaders',
   news: 'league-news',
   newsroom: 'league-news',
 };

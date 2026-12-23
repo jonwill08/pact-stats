@@ -47,6 +47,7 @@ export const NAV: { id: string; label: string; pages: NavPage[] }[] = [
         tabs: [
           { id: 'single-game', label: 'Single game' },
           { id: 'single-season', label: 'Single season' },
+          { id: 'career', label: 'Career', was: 'league-leaders' },
         ],
       },
       { id: 'records-milestones', label: 'Milestones' },
@@ -69,17 +70,32 @@ export const NAV: { id: string; label: string; pages: NavPage[] }[] = [
     label: 'League',
     pages: [
       { id: 'league-news', label: 'Newsroom' },
+      {
+        id: 'league-contracts',
+        label: 'Contracts',
+        tabs: [
+          { id: 'teams', label: 'Teams' },
+          { id: 'rules', label: 'Rules' },
+        ],
+      },
+      {
+        id: 'league-moves',
+        label: 'Moves',
+        tabs: [
+          { id: 'transactions', label: 'Transactions' },
+          { id: 'free-agents', label: 'Free agents', was: 'league-free-agents' },
+        ],
+      },
+      { id: 'league-trade', label: 'Trades' },
       { id: 'league-awards', label: 'Awards' },
-      { id: 'league-leaders', label: 'Leaders' },
-      { id: 'league-rosters', label: 'Rosters' },
-      { id: 'league-contracts', label: 'Contracts' },
-      { id: 'league-trade', label: 'Trade Machine' },
-      { id: 'league-moves', label: 'Transactions' },
-      { id: 'league-offseason', label: 'Offseason' },
-      { id: 'league-free-agents', label: 'Free agents' },
     ],
   },
 ];
+
+/** Pages that don't exist in a season: the move log starts after Season 1, and trades need live Season 4 terms. */
+export function hiddenPage(id: string, season: string) {
+  return (id === 'league-moves' && season === 's1') || (id === 'league-trade' && season !== 's4');
+}
 
 const PAGES = NAV.flatMap((n) => n.pages);
 

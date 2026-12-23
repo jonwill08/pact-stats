@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { SEASONS, SEASON_NAME, prevSeason } from '../types';
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
-import { authorHash, awardsHash, gameHash, newsHash, playerHash, storyHash, teamHash, type NewsFilter } from '../lib/hash';
+import { authorHash, gameHash, newsHash, playerHash, storyHash, teamHash } from '../lib/hash';
 import {
   buildNewsroom,
   extraBody,
@@ -22,23 +22,22 @@ import { ColumnArticle } from '../components/ColumnArticle';
 import { JournalistMark } from '../components/JournalistMark';
 import { cx, shortTeam } from '../lib/format';
 import { Empty, PageHead, TeamMark } from '../components/ui';
-import { AnalysisDesk, ColumnistArchives, NewsroomRankTeaser, PowerRankingsBoard } from './PowerRankings';
-import { FrontOfficeBoard, FrontOfficeStrip } from './FrontOffice';
+import { AnalysisDesk, Columnists, PowerRankingsBoard } from './PowerRankings';
+import { FrontOfficeBoard } from './FrontOffice';
 import { GraphicDownload } from '../components/LeagueGraphic';
 import { storyGraphic } from '../lib/graphics';
 
 const FILTERS: { id: StoryFilter; label: string }[] = [
-  { id: 'all', label: 'Latest Stories' },
-  { id: 'rankings', label: 'Power Rankings' },
-  { id: 'office', label: 'Front Office' },
+  { id: 'all', label: 'Latest' },
+  { id: 'rankings', label: 'Rankings' },
   { id: 'analysis', label: 'Analysis' },
-  { id: 'award', label: 'Awards Coverage' },
-  { id: 'transaction', label: 'Transactions' },
-  { id: 'editorial', label: 'Columnist archives' },
+  { id: 'editorial', label: 'Columns' },
 ];
+/** Older links can still ask for one kind of story. It shows as an extra chip while it is on. */
+const LINKED_FILTER: Partial<Record<StoryFilter, string>> = { transaction: 'Moves', award: 'Awards', game: 'Games', record: 'Records' };
 
 const CATEGORY_LABEL: Record<Story['category'], string> = {
-  transaction: 'Transaction',
+  transaction: 'Move',
   game: 'Game',
   record: 'Record',
   award: 'Award',
@@ -159,44 +158,19 @@ function TopStory({ story }: { story: Story }) {
   );
 }
 
-function BreakingRow({ story }: { story: Story }) {
+function StoryRow({ story }: { story: Story }) {
   return (
-    <article className="border-b border-line py-2.5 last:border-b-0">
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">{metaLine(story)}</div>
-      <h3 className="mt-0.5 font-display text-lg font-extrabold leading-snug tracking-tight">
-        <StoryHeadline story={story} />
-      </h3>
-      {story.author && <div className="text-xs text-muted">{story.author}</div>}
-    </article>
-  );
-}
-
-function AroundItem({ story }: { story: Story }) {
-  return (
-    <li className="flex gap-2 py-2">
-      {story.relatedTeams[0] ? <TeamMark team={story.relatedTeams[0]} className="mt-0.5 h-6 w-6" /> : <span className="mt-0.5 inline-flex h-6 w-6 items-center justify-center rounded-md bg-navy font-display text-[9px] font-extrabold text-gold">PN</span>}
+    <li className="flex gap-3 py-3">
+      {story.authorId ? <JournalistMark id={story.authorId} className="mt-0.5 h-8 w-8 shrink-0" />
+        : story.relatedTeams[0] ? <TeamMark team={story.relatedTeams[0]} className="mt-0.5 h-8 w-8" />
+        : <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-navy font-display text-[10px] font-extrabold text-gold">PN</span>}
       <div className="min-w-0">
-        <h3 className="font-semibold leading-snug">
-          <StoryHeadline story={story} />
-        </h3>
-        {story.author && <div className="text-[11px] text-muted">{story.author}</div>}
-        <div className="text-[11px] text-muted">{story.publishedAt ? `${story.publishedAt} · ${SEASON_NAME[story.season]}` : SEASON_NAME[story.season]}</div>
+        <h3 className="font-display text-lg font-bold leading-snug tracking-tight"><StoryHeadline story={story} /></h3>
+        <div className="mt-0.5 text-xs text-muted">
+          {[story.author || CATEGORY_LABEL[story.category], story.publishedAt].filter(Boolean).join(' · ')}
+        </div>
       </div>
     </li>
-  );
-}
-
-function LatestRow({ story }: { story: Story }) {
-  return (
-    <article className="grid grid-cols-[1fr_auto] items-baseline gap-3 border-b border-line py-2.5 last:border-b-0">
-      <h3 className="font-display text-base font-bold leading-snug tracking-tight">
-        <StoryHeadline story={story} />
-      </h3>
-      <span className="shrink-0 text-right text-[11px] font-semibold uppercase tracking-wider text-muted">
-        {story.author || story.publishedAt || (story.kind === 'editorial' ? (story.authorColumn || 'Column') : CATEGORY_LABEL[story.category])}
-        <span className="mt-0.5 block font-medium normal-case tracking-normal">{SEASON_NAME[story.season]}</span>
-      </span>
-    </article>
   );
 }
 
@@ -292,100 +266,62 @@ export function Newsroom() {
   const extra = useMemo(() => editorial.map(editorialToStory), [editorial]);
   const feed = useMemo(() => mergeEditorial(buildNewsroom(season, seasons, newsroomMoves(consts.TX, live), consts), extra), [season, seasons, consts, live, extra]);
   const stories = filterStories(feed.stories, kind);
-  const earlier = filterStories(feed.earlier, kind);
   const layout = layoutNewsroom(stories, feed.phase);
-  const copy = phaseCopy(feed.phase, season, feed.emptyGames);
-  const showEmptyFilter = !stories.length;
   const [shown, setShown] = useState(PAGE);
   useEffect(() => { setShown(PAGE); }, [kind, season]);
   const more = layout.latest.length - shown;
   const prior = prevSeason(season);
-  const archiveHref = prior ? newsHash(prior, kind as NewsFilter) : newsHash(season);
+  // The two rankings share one page, with the one that was asked for on top.
+  const ranks = kind === 'rankings' || kind === 'office';
+  const chip = ranks ? 'rankings' : kind;
+  const linked = LINKED_FILTER[kind];
+  const filters = linked ? [...FILTERS, { id: kind, label: linked }] : FILTERS;
 
   return (
     <div>
-      <PageHead kicker="Pact Network" title="Newsroom" sub={copy.sub} />
-      <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-muted">{copy.kicker}</p>
+      <PageHead kicker="Pact Network" title="Newsroom" sub={phaseCopy(feed.phase, season, feed.emptyGames)} />
       <nav className="mb-4 flex flex-wrap gap-2" aria-label="Story type">
-        {FILTERS.map((f) => (
+        {filters.map((f) => (
           <a
             key={f.id}
             href={newsHash(season, f.id)}
-            className={cx('hit shrink-0 rounded-full border px-3 py-1 text-xs font-semibold', kind === f.id ? 'border-accent bg-accent text-ink' : 'border-line text-muted')}
-            aria-current={kind === f.id ? 'page' : undefined}
+            className={cx('hit shrink-0 rounded-full border px-3 py-1 text-xs font-semibold', chip === f.id ? 'border-accent bg-accent text-ink' : 'border-line text-muted')}
+            aria-current={chip === f.id ? 'page' : undefined}
           >
             {f.label}
           </a>
         ))}
       </nav>
 
-      {kind === 'award' && <a className="hit mb-4 inline-block text-sm font-semibold text-accent" href={awardsHash(season)}>Awards Center →</a>}
-      {kind === 'all' && <NewsroomRankTeaser season={season} />}
-      {kind === 'all' && <FrontOfficeStrip season={season} />}
-      {kind === 'rankings' && <PowerRankingsBoard season={season} />}
-      {kind === 'office' && <FrontOfficeBoard season={season} />}
-      {kind === 'analysis' && <AnalysisDesk season={season} />}
-      {kind === 'editorial' && <ColumnistArchives season={season} />}
-      {feed.emptyGames && kind === 'all' && (
-        <p className="mb-4 text-sm text-muted">No {SEASON_NAME[season]} games logged yet. Transactions below are from the recorded league log.</p>
-      )}
-
-      {showEmptyFilter && kind !== 'rankings' && kind !== 'analysis' && kind !== 'office' && (
-        <Empty>
-          {kind === 'award' && <a className="hit mb-4 inline-block text-sm font-semibold text-accent" href={awardsHash(season)}>Awards Center →</a>}
-      {feed.emptyGames && kind !== 'all' && kind !== 'transaction' && kind !== 'editorial'
-            ? `No ${FILTERS.find((f) => f.id === kind)?.label.toLowerCase()} stories for ${SEASON_NAME[season]} until games are logged.`
-            : `No ${kind === 'all' ? '' : FILTERS.find((f) => f.id === kind)?.label.toLowerCase() + ' '}stories for ${SEASON_NAME[season]} yet.`}
-        </Empty>
-      )}
-
-      {layout.top && layout.breaking.length > 0 && (
-        <div className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-          <TopStory story={layout.top} />
-          <section>
-            <h2 className="font-display text-xl font-extrabold uppercase italic tracking-wide">{copy.breaking}</h2>
-            <div className="mt-1">
-              {layout.breaking.map((story) => <BreakingRow key={story.id} story={story} />)}
-            </div>
-          </section>
+      {ranks && (
+        <div className="grid gap-10">
+          {kind === 'office' ? <><FrontOfficeBoard season={season} /><PowerRankingsBoard season={season} /></> : <><PowerRankingsBoard season={season} /><FrontOfficeBoard season={season} /></>}
         </div>
       )}
-      {layout.top && layout.breaking.length === 0 && <TopStory story={layout.top} />}
 
-      {layout.around.length > 0 && (
-        <section className="mt-6">
-          <h2 className="font-display text-xl font-extrabold uppercase italic tracking-wide">{copy.around}</h2>
-          <ul className="mt-1 divide-y divide-line">
-            {layout.around.map((story) => <AroundItem key={story.id} story={story} />)}
-          </ul>
-        </section>
-      )}
-
+      {kind === 'analysis' && !feed.emptyGames && <div className="mb-8"><AnalysisDesk season={season} /></div>}
+      {layout.top && <TopStory story={layout.top} />}
       {layout.latest.length > 0 && (
-        <section className="mt-6">
-          <h2 className="font-display text-xl font-extrabold uppercase italic tracking-wide">Latest stories</h2>
-          <div className="mt-1">
-            {layout.latest.slice(0, shown).map((story) => <LatestRow key={story.id} story={story} />)}
-          </div>
+        <>
+          <ol className="mt-4 divide-y divide-line">
+            {layout.latest.slice(0, shown).map((story) => <StoryRow key={story.id} story={story} />)}
+          </ol>
           {more > 0 && (
             <button type="button" className="hit mt-3 rounded-md border border-line px-3 py-1.5 text-sm font-semibold" onClick={() => setShown((n) => n + PAGE)}>
-              Load {Math.min(PAGE, more)} more · {more} remaining
+              Show {Math.min(PAGE, more)} more · {more} older
             </button>
           )}
-        </section>
+        </>
+      )}
+      {!stories.length && !ranks && kind !== 'analysis' && (
+        <Empty>No {kind === 'all' ? 'stories' : (linked ?? 'Columns').toLowerCase()} from {SEASON_NAME[season]} yet.</Empty>
       )}
 
-      {feed.emptyGames && earlier.length > 0 && (
-        <section className="mt-8 rounded-lg border border-line bg-soft px-3 py-4">
-          <h2 className="font-display text-xl font-extrabold uppercase italic tracking-wide">From earlier seasons</h2>
-          <p className="mt-1 text-sm text-muted">
-            Not {SEASON_NAME[season]}. These {kind === 'all' || kind === 'analysis' ? 'stories' : FILTERS.find((f) => f.id === kind)?.label.toLowerCase()} are from seasons that already have logged results.
-            {prior ? <> <a className="hit font-semibold text-accent" href={archiveHref}>Open the {SEASON_NAME[prior]} Newsroom</a> to read them in that season.</> : null}
-          </p>
-          <div className="mt-2">
-            {earlier.slice(0, 8).map((story) => <LatestRow key={'earlier-' + story.id} story={story} />)}
-          </div>
-        </section>
+      {kind === 'analysis' && feed.emptyGames && <AnalysisDesk season={season} />}
+      {kind === 'editorial' && <Columnists season={season} />}
+
+      {feed.emptyGames && prior && !ranks && (
+        <a className="hit mt-6 inline-block text-sm font-semibold text-accent" href={newsHash(prior, kind)}>{SEASON_NAME[prior]} stories →</a>
       )}
     </div>
   );

@@ -3,7 +3,7 @@ import { SEASON_NAME, type SeasonKey } from '../types';
 import { CHAMPION } from '../lib/awards';
 import { useLeague } from '../data/LeagueContext';
 import { useRoute } from '../lib/useRoute';
-import { awardsHash, newsHash } from '../lib/hash';
+import { awardsHash } from '../lib/hash';
 import {
   buildSeasonRaces,
   FRONTRUNNER_MIN_GP,
@@ -360,7 +360,6 @@ export function AwardRaces() {
         title={SEASON_NAME[season] + " races"}
         sub={`Latest and previous game rankings from ${races.gamesLogged} logged regular-season games (${races.previousGamesLogged} in the previous snapshot). Projection cutoff: ${races.qualifyMin}+ games (not the official ballot minimum). Movement is reconstructed after each logged game, not archived weekly. ${RACE_DISCLAIMER}`}
       >
-        <a href={newsHash(season, 'award')} className="hit rounded-md border border-line bg-soft px-3 py-1.5 text-sm font-semibold text-accent">Newsroom coverage →</a>
         {(focus === 'mvp' || focus === 'dpoy') && <GraphicDownload graphic={mediaGraphic(focus, season, races.gamesLogged)} />}
       </PageHead>
 

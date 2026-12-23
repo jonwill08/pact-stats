@@ -391,13 +391,6 @@ export function Home() {
                 <span><span className="block font-display text-xl font-extrabold uppercase">Trade Machine</span><span className="text-xs text-muted">Swap players and compare budgets</span></span>
                 <span aria-hidden="true">→</span>
               </a>
-              <a href={viewHash('s3', 'league-offseason')} className="hit flex items-center justify-between rounded-lg border border-line bg-panel px-3 py-3">
-                <span>
-                  <span className="block font-display text-xl font-extrabold uppercase">Offseason board</span>
-                  <span className="text-xs text-muted">Expiring deals and projected tokens</span>
-                </span>
-                <span aria-hidden="true">→</span>
-              </a>
             </div>
 
           </section>

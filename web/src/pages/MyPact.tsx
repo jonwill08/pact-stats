@@ -235,7 +235,7 @@ export function MyPact() {
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             {player&&stats&&<a href={playerHash(statSeason,player)} className="hit rounded-lg bg-baby px-4 py-2 text-sm font-bold text-navy">Player profile →</a>}
-            {team&&<a href={viewHash(season, season==='s4'?'league-contracts':'league-rosters')} className="hit rounded-lg border border-white/30 px-4 py-2 text-sm font-bold text-white">League roster →</a>}
+            {team&&<a href={viewHash(season, 'league-contracts')} className="hit rounded-lg border border-white/30 px-4 py-2 text-sm font-bold text-white">All rosters →</a>}
           </div>
         </div>
         {(stats||player)&&<div className="relative z-10 mt-7">
@@ -319,7 +319,7 @@ export function MyPact() {
             <div className="space-y-2">
               {sheet?roster.map((r,i)=><div className="flex justify-between gap-3 text-sm" key={i}>{r[1]?<span className="min-w-0 break-words font-semibold">{r[1]}</span>:<span className="text-muted">Unverified player</span>}<span className="shrink-0 text-muted">{r[3]||'–'}</span></div>):historical.slice(0,8).map(p=><a className="block break-words text-sm font-semibold hover:text-accent" key={p.player} href={playerHash(season,p.player)}>{p.player}</a>)}
             </div>
-            <a className={action+' mt-4'} href={standing?.gp?teamHash(season,team):viewHash(season,'league-rosters')}>Full team view →</a>
+            <a className={action+' mt-4'} href={standing?.gp?teamHash(season,team):viewHash(season,'league-contracts')}>Full team view →</a>
             
           </section>}
           {player&&<section className={panel}>

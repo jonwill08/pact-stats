@@ -1,3 +1,4 @@
+import { importedMove } from './liveMoves.ts';
 import { SEASONS, SEASON_NAME, seasonNum, seasonsThroughKey, type AwardS1, type AwardS2, type Consts, type Game, type SeasonData, type SeasonKey, type TaggedGame, type Tx } from '../types.ts';
 import { gameScore, shortTeam } from './format.ts';
 import type { LeagueSnapshot } from '../data/leagueSnapshot.ts';
@@ -63,8 +64,6 @@ export interface NewsroomFeed {
 
 export interface NewsroomLayout {
   top: Story | null;
-  breaking: Story[];
-  around: Story[];
   latest: Story[];
 }
 
@@ -260,15 +259,13 @@ export function newsroomMoves(fallback: Tx[], live?: LeagueSnapshot): Tx[] {
   for (const t of live.teams) {
     if (t.captain_player_id && t.captain_gamertag) players.set(t.captain_player_id, t.captain_gamertag);
   }
-  const importedVerb = /^(Re-signed|Un-retired|Signed|Waived|Released|Trade|Cut|Retired|Returned|Ownership|Ruling|Option|Extension|Announced)(?: |$)/;
   return live.transactions.map(m => {
     const team = teams.get(m.team_id ?? '') ?? 'League';
     const display = (m.display ?? '').trim();
-    const tail = display.startsWith(team + ' ') ? display.slice(team.length + 1) : '';
-    const imported = importedVerb.exec(tail);
+    const imported = importedMove(display, team);
     const date = m.display_date ?? m.date ?? 'Undated';
     if (imported) return {
-      d: date, team, type: imported[1], who: tail.slice(imported[0].length).split(',').map(n => n.trim()).filter(Boolean),
+      d: date, team, ...imported,
       note: m.note ?? undefined, player_id: m.player_id, source_date: m.date ?? undefined,
     };
     const player = m.player_id && m.kind !== 'trade' ? players.get(m.player_id) : undefined;
@@ -743,20 +740,7 @@ export function layoutNewsroom(stories: Story[], phase: SeasonPhase): NewsroomLa
     return dated.find((s) => s.category === 'game') ?? dated[0] ?? stories[0];
   };
   const top = pickTop();
-  const rest = stories.filter((s) => s.id !== top?.id);
-  const breaking = rest.filter((s) => s.sortTime != null).slice(0, 4);
-  const used = new Set(breaking.map((s) => s.id));
-  const around: Story[] = [];
-  for (const story of rest) {
-    if (used.has(story.id)) continue;
-    const team = story.relatedTeams[0];
-    if (team && around.some((s) => s.relatedTeams[0] === team)) continue;
-    around.push(story);
-    used.add(story.id);
-    if (around.length >= 6) break;
-  }
-  const latest = rest.filter((s) => !used.has(s.id));
-  return { top, breaking, around, latest };
+  return { top, latest: stories.filter((s) => s.id !== top?.id) };
 }
 
 export function storyMentionsUpcoming(story: Story) {
@@ -787,26 +771,7 @@ export function mergeEditorial(feed: NewsroomFeed, editorial: Story[]): Newsroom
 }
 
 export function phaseCopy(phase: SeasonPhase, season: SeasonKey, emptyGames: boolean) {
-  if (phase === 'offseason' || emptyGames) {
-    return {
-      kicker: `${SEASON_NAME[season]} offseason`,
-      sub: `Recorded transactions while ${SEASON_NAME[season]} has no logged games. Recaps and records appear after a game is saved.`,
-      breaking: 'Breaking news',
-      around: 'Around the league',
-    };
-  }
-  if (phase === 'playoffs') {
-    return {
-      kicker: `${SEASON_NAME[season]} playoffs`,
-      sub: 'Logged playoff games, records, awards, and transactions from the season file.',
-      breaking: 'Breaking news',
-      around: 'Around the league',
-    };
-  }
-  return {
-    kicker: `${SEASON_NAME[season]}`,
-    sub: 'Logged games, records, awards, and transactions. A story appears only after the game or move is saved.',
-    breaking: 'Breaking news',
-    around: 'Around the league',
-  };
+  const name = SEASON_NAME[season];
+  if (phase === 'offseason' || emptyGames) return `Moves and columns from the ${name} offseason. Game stories start with the first game.`;
+  return `Games, records, awards, moves and columns from ${name}.`;
 }
