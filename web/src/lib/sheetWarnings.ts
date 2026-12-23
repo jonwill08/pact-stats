@@ -23,9 +23,11 @@ export function sheetWarnings(team: TradeTeam, consts: Honors): string[] {
     roster_over: `${result.roster} players, max ${rules.rosterMax}`,
     over_cap: `${result.used} tokens, cap ${result.cap}`,
     starter_limit: `${result.starters} guaranteed starters, max ${rules.starterMax}`,
-    player_option_limit: `${result.playerOptions} player options, max ${rules.playerOptionMax}`,
     ntc_limit: `${result.ntcs} no-trade clauses, max ${rules.noTradeMax}`,
     reserve_limit: `${result.reserves} reserves, max ${rules.reserveMax}`,
   };
-  return result.findings.flatMap((f) => (text[f.code] ? [text[f.code]] : []));
+  return result.findings.flatMap((f) => {
+    if (f.code === 'player_option_ineligible') return [`${f.player} has a player option but no award`];
+    return text[f.code] ? [text[f.code]] : [];
+  });
 }

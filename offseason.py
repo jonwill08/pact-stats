@@ -169,9 +169,6 @@ def project(moves, box_players=(), aliases=None, s3_champions=None):
         t['resign_candidates'] = [e['player'] for e in open_exp]
         if t['reserve_count'] > 2:
             t['flags'].append('%d reserve contracts listed; the max is 2.' % t['reserve_count'])
-        po = sum(1 for o in t['options'] if o['option'] == 'player')
-        if po > 2:
-            t['flags'].append('%d player options listed; the max is 2.' % po)
         players_left = len([x for x in t['carry'] if x['deal'] != 'Captain' and not str(x.get('note', '')).startswith(('player option', 'team option'))])
         if players_left < 4:
             t['flags'].append('%d players under contract for S4 before the captain, re-signings and free agency; the minimum roster is 4.' % players_left)
