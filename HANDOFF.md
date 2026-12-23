@@ -119,7 +119,7 @@ node extract.js && python3 export_bot.py league.json   # confirms the bot export
 
 ### Matchup defense
 - **Default:** each player guards the opponent in the same slot.
-- **Exception:** **cutcarter always guards the opposing PG**, stored as `matchup_rules: {"cutcarter": 0}` in S3.
+- **Exceptions:** none. The old "cutcarter guards the opposing PG" entry was only an example, and Jon removed it on Dec 23 2026. `matchup_rules` in `season_meta.json` stays empty unless Jon asks for one.
 
 ### Formulas
 - **Game Score** = PTS + 0.4·FGM − 0.7·FGA − 0.4·(FTA−FTM) + 0.5·REB + STL + 0.7·AST + 0.7·BLK − TO

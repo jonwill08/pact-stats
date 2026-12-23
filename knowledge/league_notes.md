@@ -25,7 +25,7 @@ These notes are the bot's background knowledge. Stats, contracts, transactions, 
 - **Graded out**: a player shown greyed out in the box score gets all zeros and an F, whatever 2K graded him. The team's score stays as shown.
 - **Team turnovers**: when a team's turnover total is higher than its players' sum, the difference is team turnovers (shot-clock violations etc.). Use the player numbers.
 - **Positions** come from the order players appear in the box score: slot 1 PG, 2 SG, 3 SF, 4 PF, 5 C.
-- **Matchup stats** assume each player guards the opponent in the same slot, unless a team has reported otherwise (cutcarter guards the opposing PG).
+- **Matchup stats** assume each player guards the opponent in the same slot. There are no exceptions.
 - Game Score = PTS + 0.4·FGM − 0.7·FGA − 0.4·(FTA−FTM) + 0.5·REB + STL + 0.7·AST + 0.7·BLK − TO.
 - GmSc+, TS+, PIE+ are 100 = league average (PIE+ is position-adjusted). Matchup +/- = points a player's man scored vs that man's own average in his other regular-season games; playoff games never count toward that average (negative is better).
 - **Hidden players**: none right now. Sam_iwnl1 was hidden for a while and is visible again, with a WHINER tag on the site.
