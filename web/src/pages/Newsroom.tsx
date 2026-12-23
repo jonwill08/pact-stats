@@ -21,7 +21,7 @@ import { usePublishedEditorialState } from '../data/editorialFeed';
 import { ColumnArticle } from '../components/ColumnArticle';
 import { JournalistMark } from '../components/JournalistMark';
 import { cx, shortTeam } from '../lib/format';
-import { Empty, PageHead, TeamMark } from '../components/ui';
+import { Empty, PageHead, SectionHead, TeamMark } from '../components/ui';
 import { AnalysisDesk, Columnists, PowerRankingsBoard } from './PowerRankings';
 import { FrontOfficeBoard } from './FrontOffice';
 import { GraphicDownload } from '../components/LeagueGraphic';
@@ -174,26 +174,21 @@ function StoryRow({ story }: { story: Story }) {
   );
 }
 
-export function LeagueStories({ stories, href, title = 'League stories' }: { stories: Story[]; href: string; title?: string }) {
-  if (!stories.length) return null;
+/** Home's news: the newest story with its summary, then headlines. */
+export function LeagueStories({ stories, href }: { stories: Story[]; href: string }) {
+  const [top, ...rest] = stories;
   return (
     <section>
-      <div className="flex items-end justify-between gap-2">
-        <h2 className="font-display text-2xl font-extrabold uppercase italic tracking-wide">{title}</h2>
-        <a href={href} className="hit text-sm font-semibold text-accent">Newsroom →</a>
-      </div>
-      <ol className="mt-3 divide-y divide-line">
-        {stories.map((story) => (
-          <li key={story.id} className="py-2.5">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">{metaLine(story)}</div>
-            <h3 className="mt-0.5 font-display text-lg font-extrabold leading-snug tracking-tight">
-              <StoryHeadline story={story} />
-            </h3>
-            {story.author && <div className="mt-0.5 text-xs text-muted">{story.author}{story.authorColumn ? ` · ${story.authorColumn}` : ''}</div>}
-            {story.summary && <p className="mt-1 text-sm leading-relaxed text-muted">{story.summary}</p>}
-          </li>
-        ))}
-      </ol>
+      <SectionHead title="News" href={href} link="Newsroom" />
+      {!top && <p className="mt-2 text-sm text-muted">No stories yet.</p>}
+      {top && (
+        <div className="mt-3 pb-3">
+          <h3 className="font-display text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl"><StoryHeadline story={top} /></h3>
+          {top.summary && <p className="mt-1.5 text-sm leading-relaxed text-muted">{top.summary}</p>}
+          <p className="mt-1.5 text-xs text-muted">{[top.author || CATEGORY_LABEL[top.category], top.publishedAt].filter(Boolean).join(' · ')}</p>
+        </div>
+      )}
+      {rest.length > 0 && <ol className="divide-y divide-line border-t border-line">{rest.map((story) => <StoryRow key={story.id} story={story} />)}</ol>}
     </section>
   );
 }
