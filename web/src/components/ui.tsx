@@ -89,6 +89,16 @@ export function Card({ children, className }: { children: ReactNode; className?:
   return <section className={cx('rounded-lg border border-line p-4 shadow-card', className?.includes('bg-') ? className : cx('bg-panel', className))}>{children}</section>;
 }
 
+/** Section title with one link to the full page. The link keeps a thumb-sized tap area without adding height. */
+export function SectionHead({ title, href, link }: { title: string; href?: string; link?: string }) {
+  return (
+    <div className="flex items-end justify-between gap-2">
+      <h2 className="font-display text-2xl font-extrabold uppercase italic tracking-wide">{title}</h2>
+      {href && <a href={href} className="hit -my-2.5 shrink-0 py-3 text-sm font-semibold text-accent">{link} →</a>}
+    </div>
+  );
+}
+
 export function teamPillClass(team: string, selected: boolean, userTeam: string) {
   if (selected) return 'border-accent bg-accent text-ink';
   if (userTeam && team === userTeam) return 'border-accent text-accent';

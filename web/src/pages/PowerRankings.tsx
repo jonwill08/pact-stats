@@ -97,44 +97,6 @@ export function PowerRankingsBoard({ season }: { season: SeasonKey }) {
   );
 }
 
-export function PowerRankingsStrip({ season, compact = true }: { season: SeasonKey; compact?: boolean }) {
-  const { board } = usePower(season);
-  const href = newsHash(season, 'rankings');
-  if (!board.started) {
-    return (
-      <Card>
-        <div className="kicker">Pact Network</div>
-        <h2 className="mt-1 font-display text-xl font-extrabold uppercase italic">Power Rankings</h2>
-        <p className="mt-2 text-sm text-muted">{SEASON_NAME[season]} rankings wait on a logged game.</p>
-        <a href={href} className="hit mt-3 inline-flex text-sm font-semibold text-accent">Newsroom rankings →</a>
-      </Card>
-    );
-  }
-  const rows = compact ? board.rows.slice(0, 3) : board.rows;
-  return (
-    <section className="rounded-lg border border-line bg-panel p-4 shadow-card">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <div className="kicker">Pact Network</div>
-          <h2 className="font-display text-xl font-extrabold uppercase italic tracking-wide">Power Rankings</h2>
-          <p className="mt-1 text-xs text-muted">{SEASON_NAME[season]} · reconstructed · not standings</p>
-        </div>
-        <a href={href} className="hit text-sm font-semibold text-accent">Full rankings →</a>
-      </div>
-      <ol className="mt-3 divide-y divide-line">
-        {rows.map((row) => (
-          <li key={row.team} className="flex items-center gap-2 py-2 text-sm">
-            <span className="nums w-5 text-muted">{row.rank}</span>
-            <TeamMark team={row.team} className="h-6 w-6" />
-            <TeamLink team={row.team} season={season} className="min-w-0 flex-1 truncate font-semibold" />
-            <MoveMark move={row.move} />
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
 export function TeamPowerLine({ team, season }: { team: string; season: SeasonKey }) {
   const { board } = usePower(season);
   const row = board.rows.find((r) => r.team === team);

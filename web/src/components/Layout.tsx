@@ -217,7 +217,7 @@ export function Layout({ children }: { children: ReactNode }) {
         )}
       </header>
 
-      {games.length > 0 && !bareHome && (
+      {games.length > 0 && view !== 'home' && (
         <div className="h-scroll border-b border-line bg-soft/80">
           <div className="mx-auto flex w-max gap-2 px-4 py-2" aria-label="Latest scores">
             {games.map((g) => {
@@ -239,7 +239,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <main className={cx('page pb-24 md:pb-6', bareHome ? '' : 'mx-auto max-w-site px-4 py-6')}>{children}</main>
       <footer className="mx-auto max-w-site px-4 pb-24 text-xs text-muted md:pb-10">
         Stats are computed from the league’s box scores. {SEASON_NAME[season]}
-        {bareHome ? ' is in the offseason.' : seasonStatus(season, data)} PactBot reads <span className="font-mono">league.json</span> from this site.
+        {bareHome ? ' is in the offseason.' : seasonStatus(season, data)}
       </footer>
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-elev/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" aria-label="Mobile sections">
         <div className="grid grid-cols-6">

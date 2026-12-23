@@ -17,7 +17,7 @@ import {
   type SeasonRaces,
 } from '../lib/awardRaces';
 import type { RankMove } from '../lib/rankMove';
-import { Card, Empty, PageHead, PlayerLink, TeamMark } from '../components/ui';
+import { Card, Empty, PageHead, PlayerLink, SectionHead, TeamMark } from '../components/ui';
 import { cx, fmt } from '../lib/format';
 import { GraphicDownload } from '../components/LeagueGraphic';
 import { mediaGraphic } from '../lib/graphics';
@@ -152,7 +152,7 @@ function BoardCard({ board, season }: { board: RaceBoard; season: SeasonKey }) {
   );
 }
 
-export function AwardRaceFrontrunners({ season, compact = false }: { season: SeasonKey; compact?: boolean }) {
+export function AwardRaceFrontrunners({ season }: { season: SeasonKey }) {
   const { seasons, consts } = useLeague();
   const races = useSeasonRaces(season);
   const href = awardsHash(season, 'races');
@@ -160,26 +160,22 @@ export function AwardRaceFrontrunners({ season, compact = false }: { season: Sea
   if (winners.length) {
     const teamOf = (name: string) => seasons[season].players.find((p) => p.player === name)?.team;
     return (
-      <section className={compact ? '' : 'rounded-lg border border-line bg-panel p-4 shadow-card'}>
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <div className="kicker">Official results</div>
-            <h2 className="font-display text-2xl font-extrabold uppercase italic tracking-wide">{SEASON_NAME[season]} award winners</h2>
-          </div>
-          <a href={awardsHash(season, 'official')} className="hit text-sm font-semibold text-accent">All awards →</a>
-        </div>
-        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+      <Card>
+        <SectionHead title="Award winners" href={awardsHash(season, 'official')} link="All awards" />
+        <ul className="mt-2 divide-y divide-line">
           {winners.map((award) => (
-            <li key={award.name} className="rounded-md border border-line bg-soft px-3 py-2">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-gold">{award.name}</div>
-              {award.winners.map((name) => {
-                const team = teamOf(name);
-                return <span key={name} className="mt-1 flex items-center gap-2">{team && <TeamMark team={team} className="h-8 w-8" />}<PlayerLink name={name} season={season} /></span>;
-              })}
+            <li key={award.name} className="flex items-center justify-between gap-3 py-2.5">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-gold">{award.name}</span>
+              <span className="grid shrink-0 justify-items-end gap-1 text-right text-sm">
+                {award.winners.map((name) => {
+                  const team = teamOf(name);
+                  return <span key={name} className="flex items-center gap-2"><PlayerLink name={name} season={season} />{team && <TeamMark team={team} className="h-7 w-7" />}</span>;
+                })}
+              </span>
             </li>
           ))}
         </ul>
-      </section>
+      </Card>
     );
   }
   if (!races.started) {
@@ -194,32 +190,19 @@ export function AwardRaceFrontrunners({ season, compact = false }: { season: Sea
   }
   const leads = raceFrontrunners(races).filter((row) => row.gp >= FRONTRUNNER_MIN_GP);
   return (
-    <section className={compact ? '' : 'rounded-lg border border-line bg-panel p-4 shadow-card'}>
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <div className="kicker">Pact Network</div>
-          <h2 className="font-display text-2xl font-extrabold uppercase italic tracking-wide">Award race frontrunners</h2>
-          <p className="mt-1 text-xs text-muted">{SEASON_NAME[season]} · {CHAMPION[season] ? "Historical projection" : "Unofficial"} · {races.gamesLogged} logged regular-season games.</p>
-        </div>
-        <a href={href} className="hit text-sm font-semibold text-accent">Full ladders →</a>
-      </div>
-      {!leads.length && <p className="mt-3 text-sm text-muted">Frontrunners appear once someone leading a race has played {FRONTRUNNER_MIN_GP} games.</p>}
-      <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+    <Card>
+      <SectionHead title="Award races" href={href} link="Full races" />
+      <p className="mt-1 text-xs text-muted">{CHAMPION[season] ? 'Who led each race' : 'Who leads right now'}. Calculated, not official votes.</p>
+      {!leads.length && <p className="mt-3 text-sm text-muted">Leaders appear once someone leading a race has played {FRONTRUNNER_MIN_GP} games.</p>}
+      <ul className="mt-2 divide-y divide-line">
         {leads.map((row) => (
-          <li key={row.name + row.raceId} className="rounded-md border border-line bg-soft px-3 py-2">
-            <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-muted">
-              <span>{row.raceTitle}</span>
-              <MoveMark move={row.move} />
-            </div>
-            <span className="mt-1 flex items-center gap-2">{row.team&&<TeamMark team={row.team} className="h-8 w-8"/>}<PlayerLink name={row.name} season={season} /></span>
-            <div className="mt-1 flex items-center justify-between gap-2">
-              <span className="nums text-xs text-muted">{row.value}</span>
-              <RankSpark history={row.history} />
-            </div>
+          <li key={row.name + row.raceId} className="flex items-center justify-between gap-3 py-2.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-gold">{row.raceTitle}</span>
+            <span className="flex shrink-0 items-center gap-2 text-right text-sm"><PlayerLink name={row.name} season={season} />{row.team && <TeamMark team={row.team} className="h-7 w-7" />}</span>
           </li>
         ))}
       </ul>
-    </section>
+    </Card>
   );
 }
 

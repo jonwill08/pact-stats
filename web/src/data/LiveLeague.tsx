@@ -99,8 +99,8 @@ export function LiveLeague({ data, render }: { data: LeagueData; render: (value:
   if (!connection) return <><div role="status">Live connection unavailable · Showing saved GitHub data</div>{render(data)}</>;
   return <>
     <div role="status" className="bg-soft px-3 py-2 text-center text-xs font-semibold">
-      {state.current ? (state.stale ? 'Updates delayed' : 'Season 4') + ' · Updated ' +
-        new Date(state.current.updated_at).toLocaleString() + ' · Revision ' + state.current.revision
+      {state.current ? (state.stale ? 'Updates delayed · Last update ' : 'Season 4 updated ') +
+        new Date(state.current.updated_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
         : state.stale ? 'Live updates unavailable · Showing saved GitHub data · Retrying…' : 'Loading Season 4…'}
     </div>
     {(state.current || state.stale) && render(value)}
