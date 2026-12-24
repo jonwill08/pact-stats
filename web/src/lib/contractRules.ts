@@ -72,9 +72,9 @@ export function evaluateTeam(sheet: Sheet, context: Context) {
     for(const flag of row.unresolved??[])if(!['sheet_warning','unverified_identity','pending_prior_option','pending_resign'].includes(flag))report(flag,name);
     if (prior) report('pending_prior_option', name);
     if (row.confirmed_resign) resigns++;
-    else if (row.returning_expired || /deal ended|back on a|signed back|back from|returning|after his .* ended/i.test(note + ' ' + deal)) {
-      report('pending_resign', name);
-    }
+    // Signing a player whose deal expired doesn't use up the re-signing in the offseason (Jon, Dec 24),
+    // so only a flag someone set counts here, not the wording of a sheet note.
+    else if (row.returning_expired) report('pending_resign', name);
 
     const captain = !!tag && !!sheet.captain && resolve(tag) === resolve(sheet.captain);
     const bench = row.bench_status === 'commissioner_benched';
