@@ -19,6 +19,8 @@ These notes are the bot's background knowledge. Stats, contracts, transactions, 
 - Offseason: the finished season comes off every contract. Each team can **re-sign 1** expiring player and **extend 1** player; those are separate.
 - Reserve contracts: at most 2 per team, with no minimum. A free agent who is new to the league and signed during the season must be on a reserve contract. In the offseason a new player can sign any deal. A reserve can't be re-signed during the season or playoffs, but can sign a new deal in the offseason, including with the same team.
 - Guaranteed starters: at most 3 per team.
+- Waives: each team gets 1 free waive per season. Every waive after that costs a token, unless the player refuses to play or never played a game for the team. A player on a reserve contract can be cut at any time and it never costs a token.
+- Trade deadline: when the playoffs start.
 - No-trade clauses: at most 2 per team.
 - Player options are only allowed for award winners. There is no limit on how many a team has.
 - Team options: any number, on a deal of any length.
