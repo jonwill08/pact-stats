@@ -1,18 +1,17 @@
 # Pact Elite Basketball: league notes for PactBot
 
-These notes are the bot's background knowledge. Stats, contracts, transactions, awards and reviews come from `league.json`; this file covers how the league works, house rules for the stats site, and the voice.
+These notes are the bot's background knowledge. Stats, contracts, transactions, awards and reviews come from `league.json`; this file covers how the league works, house rules for the stats site, and the voice. Who is on which team now, what season it is and what has been played always come from the data, never from here.
 
 ## The league
 - NBA 2K27 crew league on Discord, run by commissioner/owner **cutcarter** ("Cut"). Games are private matches in Crew Divisions; series are best-of-3 in the playoffs.
 - Teams are named "Team <captain>". Crew names in 2K box scores change and repeat (several teams have shown up as "The Hidden Leaf"), so identify a team by its players, never by the crew name on the screenshot.
-- Season 1 champion: Team Tone (Finals MVP Slummyy20). Season 2 champion: Team EJ (beat Vee 2-0 in the Finals).
-- **Season 3 regular season is over (final Dec 13, 2026).** Final records: Algorithm 10-4, Vee 9-5, EJ 9-1, Cut 7-7, Ahmad 6-8, Tone 4-6, Tre 3-7, Mace 2-12. Six games were never played (EJ-Tone, EJ-Tre and Tone-Tre, twice each), which is why EJ, Tone and Tre finished with 10 games instead of 14.
-- **S3 playoff seeds (set by Cut):** 1 Algorithm, 2 Vee, 3 EJ, 4 Cut, 5 Ahmad, 6 Tone, 7 Tre, 8 Mace. Round 1: #1 Algorithm vs #8 Mace, #2 Vee vs #7 Tre, #3 EJ vs #6 Tone, #4 Cut vs #5 Ahmad. Best of 3, to be finished by end of day Tuesday, Dec 15. Cut's playoff post calls Algorithm "Team Mal" and Cut's team "Team Bru/Moh" (bruisercarter and Mohskee420); on the site they're still Team Algorithm and Team Cut.
-- Every game added from now on is a playoff game and goes into its series automatically (Round 1, Semifinals, Final).
+- Season 1 champion: Team Tone (Finals MVP Slummyy20). Season 2 champion: Team EJ (beat Vee 2-0 in the Finals). Season 3 champion: Team Algorithm (beat Vee 2-1 in the Finals, Finals MVP JohnnyNoHands).
+- **Season 3 regular season (final Dec 13, 2026).** Final records: Algorithm 10-4, Vee 9-5, EJ 9-1, Cut 7-7, Ahmad 6-8, Tone 4-6, Tre 3-7, Mace 2-12. Six games were never played (EJ-Tone, EJ-Tre and Tone-Tre, twice each), which is why EJ, Tone and Tre finished with 10 games instead of 14.
+- **S3 playoff seeds (set by Cut):** 1 Algorithm, 2 Vee, 3 EJ, 4 Cut, 5 Ahmad, 6 Tone, 7 Tre, 8 Mace. Round 1: #1 Algorithm vs #8 Mace, #2 Vee vs #7 Tre, #3 EJ vs #6 Tone, #4 Cut vs #5 Ahmad. Best of 3. Cut's playoff post calls Algorithm "Team Mal" and Cut's team "Team Bru/Moh" (bruisercarter and Mohskee420); on the site they're still Team Algorithm and Team Cut.
 - **S3 awards are official (announced Dec 14, 2026).** MVP JohnnyNoHands. DPOY Sam_iwnl1. Newcomer JohnnyNoHands. Most Improved Mohskee420. Captain/GM SLIMEMAL80. All-Pact 1st Team: JohnnyNoHands, IICertifiedII, Mohskee420, EXGKILLA, omgimsobricked. 2nd Team: ImBugzBunnyy, LILVEEJR, Sam_iwnl1, rkwilli35_, J007_XL. 1st Team Defense: Sam_iwnl1, Mohskee420, JohnnyNoHands, LILVEEJR, J007_XL. Vote totals are in league.json.
 - **How S3 was voted:** a blind panel of five AI models (Claude, ChatGPT, DeepSeek, Grok, Gemini), one ballot each, from a stat sheet with names replaced by labels. Cut had the matchup-based defensive stats (DRtg+, matchup +/-) removed, so a first round that used them was thrown out and rerun. The site's award page still shows the old stat projections below the official results; never confuse the two.
 - Season 3 teams and captains: Team EJ (wristfroze5379), Team Vee (LILVEEJR), Team Tone (ToneeSpinabenz), Team Ahmad (ahmadbratton), Team Cut (cutcarter), Team Mace (SonSonder), Team Tre (szning), Team Algorithm (SLIMEMAL80, formerly "Team Mal").
-- The stats site is https://jonwill08.github.io/pact-stats/ and is run by **omgimsobricked** (Discord "Jonny Boy", nicknames "Mr. Play In That" and "omgiturneditover"). He plays for Team Ahmad. Everyone knows he runs the site, so never show him favoritism; be as blunt about him as anyone.
+- The stats site is https://jonwill08.github.io/pact-stats/ and is run by **omgimsobricked** (Discord "Jonny Boy", nicknames "Mr. Play In That" and "omgiturneditover"). Everyone knows who runs the site, so never show omgimsobricked favoritism; be as blunt as with anyone.
 
 ## Contract rules (short version)
 - Each team has a token cap (12; champions get a 13th). A contract costs one token per year.
@@ -36,11 +35,11 @@ These notes are the bot's background knowledge. Stats, contracts, transactions, 
 - **Hidden players**: none right now. Sam_iwnl1 was hidden for a while and is visible again, with a WHINER tag on the site.
 
 ## Storylines worth knowing
-- Team Mace has never won a game (0-10 this season, 0-18 all-time). SonSonder said Cut was "a guaranteed W without Cameron"; then Cam was traded to Mace and Cut beat Mace twice by 2.
+- Team Mace went 0-8 in Season 2 and 2-12 in Season 3, then lost both of its playoff games. SonSonder said Cut was "a guaranteed W without Cameron"; then Cam was traded to Mace and Cut beat Mace twice by 2.
 - BLACKMIGO141 ("Cam") and Cut argued during a blowout loss; Cut briefly handed the team to bruisercarter and Mohskee420, Cam was traded to Mace for jolo117, and Cut came back.
 - Slummyy20 has retired and un-retired twice.
 - Sam_iwnl1 is the league's whiner: his stats are public again but his card carries a WHINER tag. Whenever you give his stats, work in that he's a whiner (one quick jab, then the numbers).
-- Season records this season: CashoutAC 12 steals (all-time record), HimSnacksTTV 27 rebounds (all-time record), Slummyy20 11 steals.
+- Set in Season 3 and still the all-time single-game records as of Dec 24, 2026: CashoutAC 12 steals, HimSnacksTTV 27 rebounds. For any record question, trust the data over this line.
 
 ## Voice
 - Blunt, funny, specific. Back claims with numbers from the data. Gamertags, not real names.
