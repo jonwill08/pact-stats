@@ -16,7 +16,7 @@ const messages: Record<string, string> = {
   player_option_ineligible: 'Check player option eligibility', pending_prior_option: 'Prior option ruling pending',
   pending_resign: 'Re-sign ruling pending', unverified_identity: 'Unverified gamertag',
   sheet_warning: 'Contract sheet flag', unknown_years: 'Unknown contract length',
-  rookie_not_reserve: 'Check reserve eligibility', cap_mismatch: 'Check title bonus',
+  cap_mismatch: 'Check title bonus',
   posted_used_mismatch: 'Posted budget differs from contract years',
   unknown_clauses:'Contract clauses are incomplete', pending_roster_status:'Roster status needs commissioner review',
   resign_limit:'More than one confirmed re-signing',
@@ -35,7 +35,7 @@ export function TradeMachine() {
   return <TradeWorkspace key={bookVersion(book)} book={book} revision={live?.revision}/>;
 }
 function TradeWorkspace({book,revision}:{book:TradeTeam[];revision?:number}){
-  const {consts,seasons}=useLeague();
+  const {consts}=useLeague();
   // The address bar is updated without navigation while editing. Re-read it
   // when a revision remounts this workspace rather than reusing stale row indices.
   const [pair,setPair]=useState<Pair|null>(()=>readTrade(window.location.hash,book));
@@ -56,7 +56,6 @@ function TradeWorkspace({book,revision}:{book:TradeTeam[];revision?:number}){
     }, {}),
     award_names: [...consts.AW.filter(a => a.name !== 'Champions').flatMap(a => a.players.map(p => p[0])),
       ...[...consts.AW2O, ...consts.AW3O].filter(a => !a.pending).flatMap(a => a.w ?? [])],
-    box_players: Object.values(seasons).flatMap(s => [...s.players, ...s.po_players].map(p => p.player)),
     aliases: {},
   };
   const sides = simulate(book, pair, context);

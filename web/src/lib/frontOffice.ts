@@ -164,15 +164,6 @@ function awardNamesThrough(season: SeasonKey, consts: Consts): string[] {
   return names;
 }
 
-function boxPlayersThrough(season: SeasonKey, seasons: Record<SeasonKey, SeasonData>): string[] {
-  const names: string[] = [];
-  for (const k of seasonsThroughKey(season)) {
-    for (const p of seasons[k].players) names.push(p.player);
-    for (const p of seasons[k].po_players) names.push(p.player);
-  }
-  return names;
-}
-
 function dealsOf(sheet: TradeTeam): Deal[] {
   return sheet.contracts.filter((d) => {
     const status = d.status;
@@ -339,7 +330,6 @@ export function buildFrontOffice(
   const playoffs = playoffTeams(seasons, season);
   const priorTitles = titlesBefore(season);
   const awardCtx = awardNamesThrough(season, consts);
-  const boxCtx = boxPlayersThrough(season, seasons);
   const limitations = new Set<string>();
   if (!gamesLogged) limitations.add(`${SEASON_NAME[season]} has no logged games, so there is no team-performance ranking.`);
   if (season !== 's4') limitations.add('The posted transaction log is not a complete in-season history, so transaction grades are omitted.');
@@ -374,7 +364,7 @@ export function buildFrontOffice(
     const evalResult = sheet
       ? evaluateTeam(
         { team, captain, cap: sheet.cap, used: sheet.used, contracts: dealsOf(sheet) },
-        { titles, award_names: awardCtx, box_players: boxCtx, aliases: {} },
+        { titles, award_names: awardCtx, aliases: {} },
       )
       : undefined;
     const values: ContractValue[] = [];

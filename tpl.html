@@ -1661,7 +1661,7 @@ const CTERM={},CTEAM={};(SEASON==="s3"?CONTRACTS3:CONTRACTS).forEach(c=>{CTEAM[c
 const CAPT3=LEAGUE_MOVES.CAPT3;
 const S3R=CONTRACTS3.map(c=>({team:c.team,champ:c.team==="Team EJ",players:[[CAPT3[c.team],"C"],...c.rows.filter(r=>r[1]!==CAPT3[c.team]).filter(r=>!["Released","Cut","Gone"].includes(r[0])&&!/expired/.test(r[2])).map(r=>[r[1]||r[0],r[1]?"":"?"])]}));
 const CRULES=[
- ["Offseason","<ul><li>The season that just ended comes off every contract, and those tokens come back.</li><li>Each team can <b>re-sign 1</b> expiring player <b>and extend 1</b> other player in the offseason. These are separate. Everyone else with an expiring deal becomes a free agent.</li><li>A <b>reserve contract</b> (at least 1, at most 2) sends that player to free agency when it ends.</li><li>A player who is <b>new to the league</b> and signed right away must be signed to a reserve contract.</li><li>A player who never played a regular-season game can be cut for free.</li></ul>",1],
+ ["Offseason","<ul><li>The season that just ended comes off every contract, and those tokens come back.</li><li>Each team can <b>re-sign 1</b> expiring player <b>and extend 1</b> other player in the offseason. These are separate. Everyone else with an expiring deal becomes a free agent.</li><li>A <b>reserve contract</b> sends that player to free agency when it ends.</li><li>A player who never played a regular-season game can be cut for free.</li></ul>",1],
  ["Tokens","Every team has <b>12 tokens</b>. Each championship adds 1, so Algorithm, EJ and Tone have 13. <b>1 token = 1 year on one player's contract</b>, so a 3-year deal costs 3. Option years and no-trade clauses cost nothing. Captains don't count. Each season, the year everyone just played comes back.",1],
  ["Roster size","<b>At most 8 players, captain included.</b> That is 4 to 7 players besides the captain. Retired players don't count."],
  ["Contract length","Anyone can get <b>1 to 3 years</b>. <b>4 years</b> (a max deal) only goes to award winners and first-round picks."],
@@ -1670,7 +1670,7 @@ const CRULES=[
  ["Team options","<b>No limit.</b> A team can have as many as it wants, on any deal."],
  ["No-trade clauses","<b>Max 2 per team.</b>"],
  ["Guaranteed starters","<b>Max 3 per team.</b> If the team is playing and that player is available, he plays."],
- ["Reserve contracts","<b>Max 2 per team.</b> Can't be re-signed. The player goes to free agency when it ends."],
+ ["Reserve contracts","<b>Max 2 per team, no minimum.</b> A free agent who is <b>new to the league</b> and signed <b>during the season</b> must be on one. Offseason signings can be on any deal. Can't be re-signed. The player goes to free agency when it ends."],
  ["Extensions and re-signing","When a contract ends, the player goes to free agency or expansion. Each team can <b>re-sign 1 player</b> in his final year <b>and extend 1 player</b> per offseason. The two are separate."],
  ["Waives","<b>1 free waive per season.</b> Every waive after that costs a token, unless the player never played a game for you. Waive counts reset on Nov 10, 2026, so earlier releases don't count."],
  ["Trades","A traded player's <b>tokens go with him</b>. Both rosters have to stay legal."],

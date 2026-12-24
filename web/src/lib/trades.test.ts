@@ -10,7 +10,7 @@ const book = tradeBook(['A', 'B'].map((team, i) => ({
     ['Cap','Cap','1 yr','1 yr','ok',''],
   ],
 })), { A:'Cap', B:'Cap' });
-const ctx = { award_names: [], box_players: [], aliases: {}, titles: {} };
+const ctx = { award_names: [], aliases: {}, titles: {} };
 const pair = emptyPair();
 pair[0].out.push(0);
 pair[1].out.push(0);

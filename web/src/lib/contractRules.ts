@@ -17,7 +17,6 @@ export interface Deal {
   reserve?: boolean | null;
   sheet_status?: string;
   note?: string;
-  immediate_signing?: boolean;
   confirmed_resign?: boolean;
   prior_option?: boolean;
   returning_expired?: boolean;
@@ -35,7 +34,6 @@ interface Context {
   titles: Record<string, number>;
   // Include every completed season, including Season 1.
   award_names: readonly string[];
-  box_players: readonly string[];
   aliases: Record<string, string>;
 }
 
@@ -46,7 +44,6 @@ export function evaluateTeam(sheet: Sheet, context: Context) {
   const aliases = new Map(Object.entries(context.aliases).map(([a, tag]) => [key(a), tag]));
   const resolve = (s: string) => key(aliases.get(key(s)) || s);
   const awards = new Set(context.award_names.map(resolve));
-  const played = new Set(context.box_players.map(resolve));
   const cap = rules.baseCap + (context.titles[sheet.team] ?? 0) * rules.tokensPerTitle;
   const findings: { code: string; player?: string }[] = [];
   function report(code: string, player?: string) {
@@ -101,8 +98,6 @@ export function evaluateTeam(sheet: Sheet, context: Context) {
     if(row.no_trade===null)unknownNTCs=true;
     if (row.guaranteed_starter!==null&&(row.guaranteed_starter ?? deal.includes('guaranteed starter'))) starters++;
     if (row.no_trade!==null&&(row.no_trade ?? /ntc|no[- ]trade/.test(deal))) ntcs++;
-    const immediate = row.immediate_signing ?? /new to the league|no box scores/i.test(note);
-    if (immediate && tag && !played.has(resolve(tag)) && !reserve) report('rookie_not_reserve', name);
   }
 
   if (used > cap) report('over_cap');
