@@ -1,3 +1,5 @@
+import { SEASONS, type SeasonKey } from '../types.ts';
+
 /** A tab inside a menu page. `was` is the page id it had when it was its own menu page, so shared links keep working. */
 export type PageTab = { id: string; label: string; was?: string };
 export type NavPage = { id: string; label: string; tabs?: PageTab[] };
@@ -31,6 +33,7 @@ export const NAV: { id: string; label: string; pages: NavPage[] }[] = [
     id: 'games',
     label: 'Games',
     pages: [
+      { id: 'games-center', label: 'Game Center' },
       { id: 'games-scores', label: 'Box scores' },
       { id: 'games-playoffs', label: 'Playoffs' },
       { id: 'games-bracket', label: 'Bracket' },
@@ -92,8 +95,13 @@ export const NAV: { id: string; label: string; pages: NavPage[] }[] = [
   },
 ];
 
-/** Pages that don't exist in a season: the move log starts after Season 1, and trades need live Season 4 terms. */
-export function hiddenPage(id: string, season: string) {
+/** Set in web/.env.production. Undefined in tests, which pass it themselves. */
+export const GAME_CENTER_ON = import.meta.env?.VITE_PACT_GAME_CENTER === '1';
+
+/** Pages that don't exist in a season: the move log starts after Season 1, and trades need live Season 4 terms.
+ *  Game Center only ever shows the newest season, which can be open for booking before it has a game. */
+export function hiddenPage(id: string, season: SeasonKey, gameCenter = GAME_CENTER_ON) {
+  if (id === 'games-center') return !gameCenter || season !== SEASONS[SEASONS.length - 1];
   return (id === 'league-moves' && season === 's1') || (id === 'league-trade' && season !== 's4');
 }
 
