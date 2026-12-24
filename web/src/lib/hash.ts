@@ -122,6 +122,7 @@ export function parseRoute(hash: string): Route {
   if (h.startsWith('author/')) return { kind: 'author', season, id: decode(h.slice('author/'.length)), raw };
   if (h.startsWith('p/')) return { kind: 'player', season, name: decode(h.slice(2)), raw };
   if (h.startsWith('t/')) return { kind: 'team', season, team: decode(h.slice(2)), raw };
+  if (h === 'game-center' || h === 'games-center') return { kind: 'view', season: SEASONS[SEASONS.length - 1], view: 'games-center', raw };
   if (h.startsWith('game-')) return { kind: 'game', season, key: h.slice('game-'.length), raw };
   if (/^(network-races|races|award-races|award-race)$/.test(h)) return { kind: 'view', season, view: 'league-awards', awardTab: 'races', raw };
   const awards = /^league-awards(?:\/(races|official|all-time))?$/.exec(h);

@@ -10,7 +10,9 @@ import { Home } from './pages/Home';
 import { Players } from './pages/Players';
 import { Duos } from './pages/Duos';
 import { Compare } from './pages/Lab';
+import { GameCenter } from './pages/GameCenter';
 import { GamePage, Games, Matchups, Playoffs } from './pages/Games';
+import { GAME_CENTER_ON } from './lib/nav';
 import { Bracket } from './pages/Bracket';
 import { PlayerPage } from './pages/PlayerPage';
 import { TeamPage } from './pages/TeamPage';
@@ -30,6 +32,12 @@ import { AuthorPage } from './pages/AuthorPage';
 const MyPact=lazy(()=>import('./pages/MyPact').then(m=>({default:m.MyPact})));
 const TradeMachine=lazy(()=>import('./pages/TradeMachine').then(m=>({default:m.TradeMachine})));
 const TrophyCase=lazy(()=>import('./pages/TrophyCase').then(m=>({default:m.TrophyCase})));
+
+const missing = (
+  <Empty>
+    That page isn’t here. <a className="text-accent" href="#home">Back to home</a>
+  </Empty>
+);
 
 function Router() {
   const route = useRoute();
@@ -62,6 +70,9 @@ function Router() {
         break;
       case 'teams-stats':
         page = <TeamStats />;
+        break;
+      case 'games-center':
+        page = GAME_CENTER_ON ? <GameCenter /> : missing;
         break;
       case 'games-scores':
         page = <Games />;
@@ -109,11 +120,7 @@ function Router() {
         page = <Newsroom />;
         break;
       default:
-        page = (
-          <Empty>
-            That page isn’t here. <a className="text-accent" href="#home">Back to home</a>
-          </Empty>
-        );
+        page = missing;
     }
   }
   // Tabs of one page share a key, so filters carry over when switching between them.

@@ -34,6 +34,7 @@ function goSeason(next: SeasonKey) {
   else if (r.kind === 'story') location.hash = newsHash(next);
   else if (r.kind === 'author') location.hash = authorHash(next, r.id);
   else if (r.view === 'league-trade' && next !== 's4') location.hash = viewHash(next, 'league-contracts');
+  else if (r.view === 'games-center' && hiddenPage(r.view, next)) location.hash = viewHash(next, 'games-scores');
   else if (r.view === 'home') location.hash = `#${next}-home`;
   else if (r.view === 'league-awards') location.hash = awardsHash(next, r.awardTab);
   else if (r.view === 'league-news') location.hash = newsHash(next, r.filter ?? 'all');
