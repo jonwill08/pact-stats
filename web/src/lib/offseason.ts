@@ -6,8 +6,8 @@ import rules from '../data/rules.json' with { type: 'json' };
  *  (offseason.test.ts checks the staged file against them). Keep the two in step.
  *
  *  Rules used (tpl.html "Contract rules"): the season that just ended comes off every contract; each team can
- *  re-sign 1 expiring player and extend 1 other; reserves go to free agency when they end and can't be
- *  re-signed; 1 token = 1 year; option years cost nothing; captains don't count.
+ *  re-sign 1 expiring player and extend 1 other; reserves go to free agency when they end and
+ *  can sign a new deal there; 1 token = 1 year; option years cost nothing; captains don't count.
  */
 
 /** Roster size from Season 4 on: at most 8 players including the captain (Jon, Dec 22), so 7 besides the captain. Same as offseason.py. */
@@ -198,7 +198,7 @@ export function project(moves: Moves, boxPlayers: [string, string][] = [], alias
   const seen = new Set<string>();
   for (const e of expiringAll) {
     const why = e.reserve
-      ? "reserve contract ends after S3 (reserves go to free agency and can't be re-signed)"
+      ? 'reserve contract ends after S3 (reserves go to free agency and can sign a new deal there)'
       : e.option
         ? `contract ends after S3 unless the ${e.option} option is exercised`
         : 'contract ends after S3';

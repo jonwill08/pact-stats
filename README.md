@@ -181,7 +181,7 @@ scores and writes a **projection** of the offseason. It never edits `league_move
 What it works out, using the written contract rules:
 
 - **Expiring after S3**: active contract rows with 1 year left. Reserve deals are marked, since a
-  reserve goes to free agency and can't be re-signed. An open team or player option on a 1-year deal
+  reserve goes to free agency, and can sign a new deal there. An open team or player option on a 1-year deal
   is marked with who holds it. A player with an open team option can also be re-signed.
   A 1-year deal whose option is marked exercised or opted in (M50, Mr_Henry504, EmanDaGawd2140)
   is treated as expiring but marked "needs admin confirmation".
