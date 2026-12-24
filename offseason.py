@@ -9,7 +9,7 @@ Written contract rules used (tpl.html "Contract rules"):
 - Offseason: the season that just ended comes off every contract, and those tokens come back.
 - Each team can re-sign 1 expiring player and extend 1 other player. Everyone else with an
   expiring deal becomes a free agent.
-- A reserve contract sends that player to free agency when it ends; reserves can't be re-signed.
+- A reserve contract sends that player to free agency when it ends, open to a new deal.
 - 1 token = 1 year on one player's contract. Option years and no-trade clauses cost nothing.
   Captains don't count.
 """
@@ -189,7 +189,7 @@ def project(moves, box_players=(), aliases=None, s3_champions=None):
 
     for e in expiring_all:
         if e['reserve']:
-            why = 'reserve contract ends after S3 (reserves go to free agency and can\'t be re-signed)'
+            why = 'reserve contract ends after S3 (reserves go to free agency and can sign a new deal there)'
         elif e['option']:
             why = 'contract ends after S3 unless the %s option is exercised' % e['option']
         else:

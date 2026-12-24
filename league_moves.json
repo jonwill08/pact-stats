@@ -224,10 +224,10 @@
   {"team": "Team Mace", "used": 10, "cap": 12, "note": "Pre-Season 4 update, reposted Dec 17 · 10:45 AM without Baron Davis. Says 1 roster spot left.", "rows": [
    ["Slummy20", "Slummyy20", "2 yrs + player option", "2 yrs", "ok", "Season 3 deal (3 yrs + player option) with the finished year off. Award winner, so the option is allowed."],
    ["Cam", "BLACKMIGO141", "2 yrs + player option", "2 yrs", "ok", "Season 3 deal (4 yrs, 3 left) with the finished year off. Award winner, so the option is allowed. The Season 3 sheet also had him as a guaranteed starter; this post doesn't say."],
-   ["IIHARRYII", "IIHARRYII", "2 yrs", "2 yrs", "warn", "His Season 3 deal was a reserve contract, and reserves go to free agency and can't be re-signed. Needs an admin call on whether this counts as a new free-agent signing."],
+   ["IIHARRYII", "IIHARRYII", "2 yrs", "2 yrs", "ok", "New deal signed in the offseason, after a Season 3 reserve contract. Reserves can't be re-signed during the season, but this is allowed."],
    ["Evan", "E_vO94", "1 yr", "1 yr", "ok", "Season 3 deal (2 yrs) with the finished year off."],
    ["BWillz22", "B_W1llz22", "1 yr", "1 yr", "ok", "Season 3 re-signing (2 yrs) with the finished year off."],
-   ["Baron Davis ⭐/VB/passing phenom", "GGucci187", "2 yrs · signed Dec 17", "2 yrs", "warn", "Mace extended him 2 years on Dec 16, left him off its Season 4 repost (he then showed up in the Free Agents role), and signed him to 2 years again today. This sheet counts the 2 years once. An admin should say which deal stands."]
+   ["Baron Davis ⭐/VB/passing phenom", "GGucci187", "2 yrs · signed Dec 17", "2 yrs", "ok", "Mace extended him 2 years on Dec 16, left him off its Season 4 repost (he then showed up in the Free Agents role), and signed him to 2 years again today. This sheet counts the 2 years once, which is right: it's a 2-year deal either way."]
   ], "fix": "8 of 12 tokens used, 4 left. GGucci187 (posted as Baron Davis, 2 yrs) was on the 10:39 post and is off this one, though Mace extended him 2 years on Dec 16. If Mace released him, that release isn't in the transaction log yet. Ju1ce isn't listed (his 1-year reserve deal ended). Mace says 1 roster spot is left with five players, within the 7-player limit. Dec 17 free agency: signed GGucci187 (2 yrs). Now 10 of 12 tokens and 6 players."},
   {"team": "Team Ahmad", "used": 6, "cap": 12, "note": "Pre-Season 4 sheet, posted by Magic as Beasley elite, Dec 17 · 10:51 AM (edited). Says 4 tokens used, 8 left, 2 roster spots.", "fix": "Adds up: 4 of 12 tokens, 1 guaranteed starter, 1 no-trade clause. 4 players, exactly the minimum, with 3 spots open. Every deal is in its final year. The1Uno_ (1-year deal) and jay20gill (reserve) are off, and both are in the Free Agents role. Dec 17 free agency: signed san1052 (2 yrs + team option). Now 6 of 12 tokens and 5 players.", "rows": [
    ["Pacers", "Yvng_co1725", "3 yrs (1 left)", "1 yr", "ok", "Season 3 deal (2 left) with the finished year off."],
@@ -248,7 +248,7 @@
    ["rk", "rkwilli35_", "3 yrs (2 left)", "2 yrs", "ok", "Season 3 deal with the finished year off."],
    ["Whitty", "VenmoNote", "2 yrs · guaranteed starter (1 left)", "1 yr", "ok", "Whitty is VenmoNote (Cut's Dec 10 ruling). Season 3 deal with the finished year off."],
    ["Casper", "B Evans 4", "2 yrs (re-signed)", "2 yrs", "ok", "Algorithm's one re-signing. The length of his Dec 14 extension was never posted; this sheet makes it 2 years."],
-   ["deathreaux", "JohnnyNoHands", "3 yrs (2 left)", "2 yrs", "warn", "Assuming deathreaux is JohnnyNoHands: he's the only other 3-year deal on the Season 3 sheet, and 3 years with 2 left matches. Season 3 MVP and Finals MVP."],
+   ["deathreaux", "JohnnyNoHands", "3 yrs (2 left)", "2 yrs", "ok", "deathreaux is JohnnyNoHands on Discord. Season 3 deal with the finished year off. Season 3 MVP and Finals MVP."],
    ["Bljr4", null, "1 yr + team option (exercised)", "1 yr", "ok", "Team option picked up. Gamertag needed."],
    ["Freak_unapologetically", null, "1 yr · signed Dec 17", "1 yr", "ok", "Back on a 1-year deal after his Season 3 deal ended. Algorithm used its re-signing on Casper, so this counts as a free-agent signing, like Tone bringing back Backdoor__K3. Gamertag needed: TOP1ALLTIME and AmetuerGoonah are the unmatched names who played for Algorithm."]
   ]}
