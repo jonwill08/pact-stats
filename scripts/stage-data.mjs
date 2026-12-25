@@ -10,8 +10,6 @@ mkdirSync(out, { recursive: true });
 // Season 4 and later are computed here, so the deploy workflow needs no change (and no workflow-scope token).
 import { execFileSync } from 'child_process';
 for (const s of ['s4']) execFileSync('python3', ['compute2.py', s], { cwd: root, stdio: 'inherit' });
-// Offseason projection (Season 3 -> 4), computed from league_moves.json by offseason.py.
-execFileSync('python3', ['offseason.py', 'web/public/data/offseason.json'], { cwd: root, stdio: 'inherit' });
 
 const map = {
   'data2.json': 's1.json',
