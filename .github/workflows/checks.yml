@@ -1,0 +1,63 @@
+# Shows pass or fail on pull requests. It never publishes the site; deploy.yml does that.
+name: Checks
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    name: Site tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Prepare league data
+        run: |
+          pip install -r requirements-graphics.txt pytest==8.4.2
+          python compute2.py s1
+          python compute2.py s2
+          python compute2.py s3
+          node extract.js
+          python export_bot.py league.json
+          node scripts/stage-data.mjs
+      - name: Stats and graphics tests
+        run: python -m pytest -q
+      - name: Site app tests
+        working-directory: web
+        run: npm test
+  build:
+    name: Site builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Prepare league data
+        run: |
+          pip install -r requirements-graphics.txt
+          python compute2.py s1
+          python compute2.py s2
+          python compute2.py s3
+          node extract.js
+          python export_bot.py league.json
+      - name: Build the site without publishing it
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
