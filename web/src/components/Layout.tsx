@@ -52,10 +52,10 @@ function seasonStatus(season: SeasonKey, data: SeasonData) {
 
 export function Layout({ children }: { children: ReactNode }) {
   const route = useRoute();
-  const { seasons, consts, live } = useLeague();
+  const { seasons, unavailable, consts, live } = useLeague();
   const account=useMyPactAuth();
   const themeTeam = useThemeTeam();
-  const bareHome = route.kind === 'view' && route.view === 'home' && offseasonHome(route.raw, seasons.s4.games.length);
+  const bareHome = !unavailable.includes('s4') && route.kind === 'view' && route.view === 'home' && offseasonHome(route.raw, seasons.s4.games.length);
   const season = bareHome ? 's4' : route.season;
   const data = seasons[season];
   const view = route.kind === 'view' ? route.view : (route.kind === 'player' || route.kind === 'trophies') ? 'players-stats' : route.kind === 'team' ? 'teams-stats' : route.kind === 'story' || route.kind === 'author' ? 'league-news' : 'games-scores';
@@ -240,7 +240,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <main className={cx('page pb-24 md:pb-6', bareHome ? '' : 'mx-auto max-w-site px-4 py-6')}>{children}</main>
       <footer className="mx-auto max-w-site px-4 pb-24 text-xs text-muted md:pb-10">
         Stats are computed from the league’s box scores. {SEASON_NAME[season]}
-        {bareHome ? ' is in the offseason.' : seasonStatus(season, data)}
+        {unavailable.includes(season) ? ' stats didn’t load.' : bareHome ? ' is in the offseason.' : seasonStatus(season, data)}
       </footer>
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-elev/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" aria-label="Mobile sections">
         <div className="grid grid-cols-6">

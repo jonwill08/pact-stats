@@ -101,7 +101,7 @@ cd web && npm install && npm run dev
 
 Open http://localhost:5173/pact-stats/ . `npm run dev` copies the generated JSON
 into `web/public/data/` (gitignored). Hash routes match the old site: `#home`,
-`#players-stats`, `#s2-home`, `#p/<gamertag>`, `#t/<team>`, `#game-g37`.
+`#players-stats`, `#s2-home`, `#s4-p/<gamertag>`, `#s4-t/<team>`, `#s3-game-g37`.
 
 ## Build
 
@@ -147,7 +147,7 @@ Season 4 is wired in but empty until games are recorded.
 
 **Files.** `games_s4.json` (committed, starts as `[]`) holds Season 4 box scores. `python3 compute2.py s4` writes `data_s4.json` (gitignored), and `scripts/stage-data.mjs` copies it to `web/public/data/s4.json`. `season_meta.json` has an `s4` block (playoff ids, labels, series, crews, matchup rules), empty for now. A missing games file or meta block is treated as an empty season, and an empty season no longer crashes `compute2.py`. Until Season 4 has a real sample, its PIE+ / DRtg+ slot averages borrow every earlier season's games.
 
-**Default season on the site.** The site shows the newest season that has at least one game. While `games_s4.json` is empty, Season 3 stays the default and Season 4 is reachable with the S4 button or `#s4-...` links. The first Season 4 game switches the default to Season 4. Unprefixed links (`#home`) always mean the current season.
+**Default season on the site.** The site shows the newest season that has at least one game. While `games_s4.json` is empty, Season 3 stays the default and Season 4 is reachable with the S4 button or `#s4-...` links. The first Season 4 game switches the default to Season 4. Unprefixed page links (`#home`) mean the current season. The site puts the season in every other link it makes. Older player, team, game and trophy links without a season (`#game-p365`) always open Season 3, because that was the current season when they were shared. If the Season 4 stats file fails to load, the site says so and offers a retry; it never shows that as a season with no games.
 
 **Qualification and season labels in `league.json`.** `qualify_games.regular` and each season's
 `status` follow the newest season that has games, the same rule as the site's default view. During the

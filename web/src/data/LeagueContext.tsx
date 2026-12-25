@@ -6,10 +6,10 @@ const Ctx = createContext<LeagueData | null>(null);
 
 export function LeagueProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<LeagueData | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    loadLeague().then(setData).catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
+    loadLeague().then(setData).catch((e: unknown) => { console.error(e); setFailed(true); });
   }, []);
 
   if (!data) {
@@ -18,7 +18,10 @@ export function LeagueProvider({ children }: { children: ReactNode }) {
         <div>
           <div className="kicker">Pact Elite</div>
           <h1 className="mt-2 font-display text-5xl font-extrabold uppercase leading-none tracking-wide">Basketball</h1>
-          {error ? <p className="mx-auto mt-4 max-w-md text-sm text-bad">{error}</p> : <p className="mt-4 text-sm text-muted">Loading box scores…</p>}
+          {failed ? <div role="alert">
+            <p className="mx-auto mt-4 max-w-md text-sm text-bad">The stats didn’t load. Check your connection and try again.</p>
+            <button type="button" className="hit mt-4 rounded-md bg-fg px-4 py-2 text-sm font-semibold text-bg" onClick={() => location.reload()}>Try again</button>
+          </div> : <p className="mt-4 text-sm text-muted">Loading box scores…</p>}
         </div>
       </div>
     );
