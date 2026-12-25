@@ -1675,7 +1675,7 @@ const CRULES=[
  ["Waives","<b>1 free waive per season.</b> Every waive after that costs a token, unless the player <b>refuses to play</b> or never played a game for you. A player on a <b>reserve contract</b> can be cut at any time and it never costs a token. Waive counts reset on Nov 10, 2026, so earlier releases don't count."],
  ["Trades","A traded player's <b>tokens go with him</b>. Both rosters have to stay legal. The <b>trade deadline</b> is when the playoffs start."],
  ["Not allowed","<ul><li><b>Renegotiating</b> a signed contract, including buyouts and “extend any time”</li><li><b>Auto-signing</b> or conditional years</li><li><b>Trade kickers</b> or package deals</li><li><b>Extra perks</b>: ownership, roster input, lineup input</li></ul>",1],
- ["Refusing to play","A player under contract who refuses to play (retiring counts) is <b>benched</b>. His team gets those tokens back and he <b>doesn't take a roster spot</b> until he returns. He can't sign anywhere else. The only way to move him is a <b>trade</b>.",1]];
+ ["Refusing to play","A player under contract who refuses to play (retiring counts) is <b>benched</b>. His team gets those tokens back and he <b>doesn't take a roster spot</b> until he returns. He can't sign anywhere else while he's under contract. His team can <b>trade</b> him or <b>waive him for free</b>.",1]];
 function renderContracts(){
  const SL={ok:"✓ Fits the rules",bad:"✕ Breaks a rule",warn:"⚠ Needs an answer"},MAXT=18;
  const ctHTML=L=>L.map(c=>`<article class="ctc"><div class="cth"><h3>${c.team}</h3><span class="cttok ${c.used===null?"na":c.used>c.cap?"bad":"ok"}">${c.used===null?"Not posted":`${c.used} of ${c.cap} tokens${c.used>c.cap?" · over":""}`}${c.note?" · "+c.note:""}</span></div>
