@@ -5,7 +5,7 @@ import { LeagueProvider, useLeague } from './data/LeagueContext';
 import { Layout } from './components/Layout';
 import { pageTitle } from './lib/pageTitle';
 import { useRoute } from './lib/useRoute';
-import { Empty } from './components/ui';
+import { Empty, StatsUnavailable } from './components/ui';
 import { Home } from './pages/Home';
 import { Players } from './pages/Players';
 import { Duos } from './pages/Duos';
@@ -33,6 +33,9 @@ const MyPact=lazy(()=>import('./pages/MyPact').then(m=>({default:m.MyPact})));
 const TradeMachine=lazy(()=>import('./pages/TradeMachine').then(m=>({default:m.TradeMachine})));
 const TrophyCase=lazy(()=>import('./pages/TrophyCase').then(m=>({default:m.TrophyCase})));
 
+/** Pages that run on live rosters or the live board, so they still work when a season's stats didn't load. */
+const LIVE_VIEWS = ['games-center', 'league-contracts', 'league-moves', 'league-trade'];
+
 const missing = (
   <Empty>
     That page isn’t here. <a className="text-accent" href="#home">Back to home</a>
@@ -41,13 +44,15 @@ const missing = (
 
 function Router() {
   const route = useRoute();
-  const { seasons } = useLeague();
+  const { seasons, unavailable } = useLeague();
   const title = pageTitle(route, seasons);
+  const blocked = unavailable.includes(route.season) && !(route.kind === 'view' && LIVE_VIEWS.includes(route.view));
   useEffect(() => {
     document.title = title;
   }, [title]);
   let page;
-  if (route.kind === 'player') page = <PlayerPage key={route.raw} name={route.name} />;
+  if (blocked) page = <StatsUnavailable season={route.season} />;
+  else if (route.kind === 'player') page = <PlayerPage key={route.raw} name={route.name} />;
   else if (route.kind === 'trophies') page = <TrophyCase key={route.raw} name={route.name} />;
   else if (route.kind === 'team') page = <TeamPage key={route.raw} team={route.team} />;
   else if (route.kind === 'game') page = <GamePage key={route.raw} gameKey={route.key} />;
@@ -127,6 +132,7 @@ function Router() {
   const pageId = route.kind === 'view' && route.tab ? `${route.season}:${route.view}` : route.raw;
   return (
     <Layout>
+      {!blocked && unavailable.map((s) => <StatsUnavailable key={s} season={s} compact />)}
       <div key={pageId}><Suspense fallback={<p role="status" className="py-10 text-center text-sm text-muted">Loading page…</p>}>{page}</Suspense></div>
     </Layout>
   );

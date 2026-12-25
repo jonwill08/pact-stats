@@ -109,13 +109,17 @@ function decode(s: string) {
   }
 }
 
+/** Player, team, game and trophy links without a season were all made while Season 3 was current, so they stay there. */
+const BARE_LINK_SEASON: SeasonKey = 's3';
+
 export function parseRoute(hash: string): Route {
   const raw = hash || '#home';
   let h = raw.replace(/^#/, '');
   const m = /^(s\d+)(?:-|$)/.exec(h);
-  // An unknown season (e.g. #s9-home) falls back to the current season.
-  const season = (m && isSeasonKey(m[1]) ? m[1] : CURRENT) as SeasonKey;
   h = h.replace(/^s\d+-?/, '');
+  const bareLink = !m && /^(?:p\/|t\/|trophy-case\/|game-(?!center$))/.test(h);
+  // An unknown season (e.g. #s9-home) falls back to the current season.
+  const season = (m && isSeasonKey(m[1]) ? m[1] : bareLink ? BARE_LINK_SEASON : CURRENT) as SeasonKey;
   if (h.startsWith('league-trade/')) return { kind: 'view', season, view: 'league-trade', raw };
   if (h.startsWith('trophy-case/')) return { kind: 'trophies', season, name: decode(h.slice('trophy-case/'.length)), raw };
   if (h.startsWith('story/')) return { kind: 'story', season, id: decode(h.slice('story/'.length)), raw };
@@ -135,22 +139,21 @@ export function parseRoute(hash: string): Route {
   return { kind: 'view', season, view, raw };
 }
 
+/** Links name their season, so they open the same page after a new season starts. Only home and My Pact follow the current one. */
 export function viewHash(season: SeasonKey, view: string) {
-  return season === CURRENT ? `#${view}` : `#${season}-${view}`;
+  return season === CURRENT && (view === 'home' || view === 'my-pact') ? `#${view}` : `#${season}-${view}`;
 }
 
 export function playerHash(season: SeasonKey, name: string) {
-  const p = `p/${encodeURIComponent(name)}`;
-  return season === CURRENT ? `#${p}` : `#${season}-${p}`;
+  return `#${season}-p/${encodeURIComponent(name)}`;
 }
 
 export function teamHash(season: SeasonKey, team: string) {
-  const p = `t/${encodeURIComponent(team)}`;
-  return season === CURRENT ? `#${p}` : `#${season}-${p}`;
+  return `#${season}-t/${encodeURIComponent(team)}`;
 }
 
 export function gameHash(season: SeasonKey, key: string) {
-  return season === CURRENT ? `#game-${key}` : `#${season}-game-${key}`;
+  return `#${season}-game-${key}`;
 }
 
 export function trophyHash(season: SeasonKey, name: string) {

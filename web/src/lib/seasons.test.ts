@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CURRENT, SEASONS, setCurrentSeason, seasonsThroughKey, prevSeason } from '../types.ts';
-import { authorHash, awardsHash, newsHash, parseRoute, storyHash, viewHash } from './hash.ts';
+import { authorHash, awardsHash, gameHash, newsHash, parseRoute, playerHash, storyHash, teamHash, trophyHash, viewHash } from './hash.ts';
 import { hofFloor } from './eras.ts';
-import { normalizeSeason } from '../data/load.ts';
+import { defaultSeason, fetchSeason, normalizeSeason } from '../data/load.ts';
 import { buildBracket } from './bracket.ts';
 
 test('season list includes Season 4', () => {
@@ -89,6 +89,42 @@ test('an empty or missing Season 4 file normalizes to empty lists', () => {
     for (const k of ['players', 'po_players', 'games', 'standings', 'series', 'playoff_runs'] as const) assert.ok(Array.isArray(s[k]), k);
     assert.equal(buildBracket(s), null);
   }
+});
+
+test('links keep their season when Season 4 becomes current', () => {
+  setCurrentSeason('s3');
+  const made = [gameHash('s3', 'p365'), gameHash('s3', 'g5'), playerHash('s3', 'EXGKILLA'), teamHash('s3', 'Team EJ'), trophyHash('s3', 'EXGKILLA'), viewHash('s3', 'games-bracket')];
+  // Shared before links named their season.
+  const old = ['#game-p365', '#game-g5', '#p/EXGKILLA', '#t/Team%20EJ', '#trophy-case/EXGKILLA'];
+  setCurrentSeason('s4');
+  try {
+    for (const link of [...made, ...old]) assert.equal(parseRoute(link).season, 's3', link);
+    assert.equal(parseRoute(gameHash('s4', 'g5')).season, 's4');
+    assert.equal(parseRoute('#game-center').season, 's4');
+    for (const link of ['', '#home', '#my-pact', '#players-stats']) assert.equal(parseRoute(link).season, 's4', link);
+  } finally {
+    setCurrentSeason('s3');
+  }
+});
+
+test('a season that fails to load is never mistaken for one with no games', async () => {
+  const real = globalThis.fetch;
+  const load = (reply: () => Response) => {
+    globalThis.fetch = async () => reply();
+    return fetchSeason('s4.json');
+  };
+  try {
+    assert.equal(await load(() => { throw new TypeError('offline'); }), null);
+    assert.equal(await load(() => new Response('', { status: 500 })), null);
+    assert.equal(await load(() => new Response('{"games":[')), null);
+    assert.equal(await load(() => new Response('{}')), null);
+    assert.deepEqual(await load(() => new Response('{"games":[]}')), { games: [] });
+  } finally {
+    globalThis.fetch = real;
+  }
+  const seasons = Object.fromEntries(SEASONS.map((k) => [k, normalizeSeason({ games: k === 's4' ? [] : [{} as never] })])) as Parameters<typeof defaultSeason>[0];
+  assert.equal(defaultSeason(seasons, []), 's3');
+  assert.equal(defaultSeason(seasons, ['s4']), 's4');
 });
 
 test('Hall of Fame floor: 21 through Season 3, 31 in Season 4', () => {

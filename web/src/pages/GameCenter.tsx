@@ -13,7 +13,7 @@ const day = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString([], { mo
 
 export function GameCenter() {
   const { feed, now } = useGameCenter();
-  const { seasons } = useLeague();
+  const { seasons, unavailable } = useLeague();
   const own = useMyPactAuth().profile?.captain_team_name || '';
   const [team, setTeam] = useState<string | null>(null);
   const board = boardNow(feed, now, own);
@@ -29,7 +29,7 @@ export function GameCenter() {
   const picked = team ?? own;
   const teams = [...new Set(board.remaining.flatMap((p) => p.teams))].sort();
   const shown = board.remaining.filter((p) => !picked || p.teams.includes(picked));
-  const started = seasons[season].games.some((g) => !g.playoff);
+  const started = unavailable.includes(season) || seasons[season].games.some((g) => !g.playoff);
   return (
     <div>
       {head(`${intro} ${feed.failed ? '' : `Updated ${clock(feed.at)}.`}`)}

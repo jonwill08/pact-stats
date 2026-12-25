@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import type { SeasonKey } from '../types';
+import { SEASON_NAME, prevSeason, type SeasonKey } from '../types';
 import { cx, shortTeam } from '../lib/format';
 import { gameHash, playerHash, teamHash, viewHash } from '../lib/hash';
 import { pageTabs } from '../lib/nav';
@@ -64,6 +64,28 @@ export function PageHead({ kicker, title, sub, children }: { kicker?: string; ti
         {sub && <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{sub}</p>}
       </div>
       {children}
+    </div>
+  );
+}
+
+/** Says a season's stats didn't load, so a failed download never reads as "no games". Compact is the notice above a page that still works. */
+export function StatsUnavailable({ season, compact = false }: { season: SeasonKey; compact?: boolean }) {
+  const name = SEASON_NAME[season];
+  const previous = prevSeason(season);
+  const retry = <button type="button" className="hit min-h-11 shrink-0 rounded-md bg-fg px-4 py-2 text-sm font-semibold text-bg" onClick={() => location.reload()}>Try again</button>;
+  if (compact) {
+    return (
+      <div role="status" className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-gold bg-soft px-3 py-2 text-sm font-semibold">
+        <span>{name} stats didn’t load, so its games are missing here.</span>{retry}
+      </div>
+    );
+  }
+  return (
+    <div role="alert" className="py-12 text-center">
+      <h1 className="font-display text-3xl font-extrabold uppercase">{name} stats didn’t load</h1>
+      <p className="mx-auto mb-4 mt-2 max-w-md text-sm text-muted">This is a loading problem, not the real record. Check your connection and try again.</p>
+      {retry}
+      {previous && <p className="mt-4 text-sm"><a className="hit font-semibold text-accent" href={viewHash(previous, 'home')}>Open {SEASON_NAME[previous]} →</a></p>}
     </div>
   );
 }
