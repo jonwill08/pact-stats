@@ -1,9 +1,7 @@
 """Offseason projection from league_moves.json (Season 3 -> Season 4).
 
 Read-only: nothing here rewrites the Season 3 contract book. export_bot.py adds the result to
-league.json as "offseason", and scripts/stage-data.mjs writes it to web/public/data/offseason.json
-for the site's Offseason page. web/src/lib/offseason.test.ts checks the same rules on the TS port
-(web/src/lib/offseason.ts); keep the two in step.
+league.json as "offseason", which is how PactBot knows who is a free agent.
 
 Written contract rules used (tpl.html "Contract rules"):
 - Offseason: the season that just ended comes off every contract, and those tokens come back.

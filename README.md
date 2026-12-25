@@ -171,10 +171,9 @@ When Season 4 starts, an admin adds `"recording_season": "4"` at the top level o
 `offseason.py` reads `league_moves.json` (contracts, captains, transactions) plus the Season 3 box
 scores and writes a **projection** of the offseason. It never edits `league_moves.json`.
 
-- `scripts/stage-data.mjs` runs it and writes `web/public/data/offseason.json`, which the tests compare
-  with the TypeScript port. The site no longer has an Offseason page: every team has a Season 4 sheet, so
-  old `#league-offseason` links open **League → Contracts**.
-- `export_bot.py` adds the same result to `league.json` as a new top-level `offseason` key
+- The site has no Offseason page: every team has a Season 4 sheet, so old `#league-offseason` links open
+  **League → Contracts**.
+- `export_bot.py` adds the result to `league.json` as a top-level `offseason` key
   (`teams`, `expiring`, `free_agents`, `free_agent_count`), so PactBot can answer who is a free agent.
   No existing key changes. If the projection fails, the key is left out and the export still builds.
 
@@ -201,9 +200,7 @@ Rows with no gamertag are matched to box-score players through `knowledge/aliase
 the sheet's own "probably"/"assuming" notes (Blazers → vNard0_, Double RR → Rayskii914). Those
 matches are marked unclear.
 
-`web/src/lib/offseason.ts` is a TypeScript port of the same rules, used only by the tests;
-`web/src/lib/offseason.test.ts` checks that the staged JSON matches it. `tests/test_offseason.py`
-tests the Python.
+`tests/test_offseason.py` tests these rules.
 
 **Doing the real rollover.** Nothing is decremented yet. When an admin says go, the rollover should be
 one reviewed commit (a script such as `python3 offseason.py --rollover`, or a PactBot admin action):
